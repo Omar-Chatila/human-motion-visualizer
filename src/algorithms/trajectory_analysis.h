@@ -4,6 +4,8 @@
 #include <functional>
 #include "trajectories.h"
 #include "util.h"
+#include <array>
+#include "distance_functions.h"
 #include "distance_measures.h"
 #include "dtw.h"
 #include <vector>
@@ -11,14 +13,6 @@
 #include "lcss.h"
 #include "frechet.h"
 #include "error_distances.h"
-
-// For Minkonwski
-const float p = 3;
-
-extern std::vector<std::function<float(const Vec3D &, const Vec3D &)>> vec_dist_measures;
-extern std::function<float(const Quaternion *, const Quaternion *)> quaternion_dist;
-extern std::function<float(const Vec3D *, const Vec3D *)> vector_dist;
-extern std::vector<std::function<float(const Quaternion *, const Quaternion *)>> error_dist;
 
 class Trajectoy_analysis {
 private:
@@ -28,18 +22,35 @@ public:
     Trajectoy_analysis(const Trajectories &p_input, const Trajectories &p_reference)
             : input_trajectories{p_input}, reference_trajectories{p_reference} {}
 
-    ~Trajectoy_analysis() {};
-
-    std::tuple<float, std::vector<int>, float *> perform_DTW(Joint::Type joint, Distances type);
+    ~Trajectoy_analysis() = default;
 
     std::tuple<float, std::vector<int>, float *>
-    perform_DTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj);
-    
+    perform_DTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj, Distances dist);
+
+    std::tuple<float, std::vector<int>, float *>
+    perform_SSC1_DTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+                     Distances dist);
+
+    std::tuple<float, std::vector<int>, float *>
+    perform_SSC2_DTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+                     Distances dist);
+
+    std::tuple<float, std::vector<int>, float *>
+    perform_LW_DTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+                   Distances dist, Vec3D &localWeights);
+
+    std::tuple<float, std::vector<int>, float *>
+    perform_standardized_DTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+                             Distances dist);
+
     std::tuple<float, std::vector<int>, float *>
     perform_WDTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj, float g,
-                 float w_max);
+                 float w_max,
+                 Distances dist);
 
-    float perform_EDR(Joint::Type joint, Distances type, float epsilon);
+    std::tuple<float, std::vector<int>, float *>
+    perform_WDDTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj, float g,
+                  float w_max, Distances dist);
 
     float perform_EDR_Pos(Distances type, float epsilon);
 
@@ -52,9 +63,6 @@ public:
     float perform_FRECHET_Quat(Distances type);
 
     float perform_FRECHET_Pos(Distances type);
-
-    float perform_ErrorDetection(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                                 ErrorPattern errorPattern);
 
 };
 
