@@ -1,5 +1,10 @@
 build/project.exe
 build/
-resources/
+.vscode
+.idea
+cmake-build-debug
+cmake-build-debug-coverage
+
+*.o
 src/benchmarks/mybenchmark.o
 src/benchmarks/mybenchmark.exe
