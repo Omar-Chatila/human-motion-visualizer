@@ -30,8 +30,19 @@ void TrajectoryAnalysisManager::performAnalysis() {
     wddtw_alignment = analysis->perform_WDDTW(inputTrajectories->get_anglesTrajectories(),
                                               refTrajectories->get_anglesTrajectories(), settings.wddtw_g,
                                               settings.wddtw_w_max, settings.wddtw_distance);
+    ssc1_alignment = analysis->perform_SSC1_DTW(inputTrajectories->get_anglesTrajectories(),
+                                                refTrajectories->get_anglesTrajectories(), settings.dtw_distance);
+    ssc2_alignment = analysis->perform_SSC2_DTW(inputTrajectories->get_anglesTrajectories(),
+                                                refTrajectories->get_anglesTrajectories(), settings.dtw_distance);
+    lw_alignment = analysis->perform_LW_DTW(inputTrajectories->get_anglesTrajectories(),
+                                            refTrajectories->get_anglesTrajectories(), settings.dtw_distance,
+                                            settings.localWeights);
+
 
     algorithms_results[DTW] = std::get<0>(alignment);
+    algorithms_results[SSC1_DTW] = std::get<float>(ssc1_alignment);
+    algorithms_results[SSC2_DTW] = std::get<float>(ssc2_alignment);
+    algorithms_results[LW_DTW] = std::get<float>(lw_alignment);
     algorithms_results[WDTW] = std::get<float>(wdtw_alignment);
     algorithms_results[EDR] = analysis->perform_EDR_Quat(settings.edr_distance,
                                                          settings.edr_epsilon);
@@ -71,6 +82,15 @@ void TrajectoryAnalysisManager::setSegmentsAndMatchings() {
                                        n,
                                        m, std::get<0>(wddtw_alignment));
     this->matching_algorithms[WEIGHTDDTW] = wddtw_matching;
+
+    // LW-DTW
+    auto lwdtw_segments = calcSegmentsAligned(std::get<1>(lw_alignment), inputFrames, refFrames);
+    auto lwdtw_matching = new Matching(LOCAL_WEIGHTS_DTW, std::get<2>(lw_alignment), std::get<1>(lw_alignment),
+                                       lwdtw_segments, n, m,
+                                       std::get<0>(lw_alignment));
+    this->matching_algorithms[LW_DTW] = lwdtw_matching;
+
+    // Calculate segments for reference and input (unaligned)
     this->inpSegments = calculateSegments(inputFrames);
     this->refSegments = calculateSegments(refFrames);
 }

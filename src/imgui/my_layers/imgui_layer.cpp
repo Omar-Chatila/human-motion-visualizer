@@ -241,7 +241,10 @@ void ImGuiLayer::show_DTW_Options() {
     if (ImGui::CollapsingHeader("Dynamic Time Warping", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Checkbox("DTW Aligned", &data->mainLayerContext->aligned);
         static int selectedDtw = 0;
-        static const char *dtwOptions[] = {"Classic DTW", "Weighted DTW", "Weighted Derivative DTW"};
+        static const char *dtwOptions[] = {"Classic DTW", "Weighted DTW", "Weighted Derivative DTW", "SSC1 DTW",
+                                           "SSC2 DTW",
+                                           "LW_DTW"};
+
         ImGui::SameLine();
         ImGui::PushItemWidth(150.0f);
         if (ImGui::Combo("##dtwVariant", &selectedDtw, dtwOptions, IM_ARRAYSIZE(dtwOptions))) {
@@ -253,6 +256,39 @@ void ImGuiLayer::show_DTW_Options() {
                     this->data->bestMatch = kNNResults.front();
                     data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = CLASSIC;
+                    data->mainLayerContext->mousePos = {0.0f, 0.0f};
+                    precomputePathDeviation();
+                }
+                    break;
+                case 3: // SSC1_DTW
+                {
+                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(16, data->bestMatch->inputFile,
+                                                                                    SSC1_DTW);
+                    this->data->bestMatch = kNNResults.front();
+                    data->bestMatch->setSegmentsAndMatchings();
+                    this->data->mainLayerContext->dtwVariant = SSC1DTW;
+                    data->mainLayerContext->mousePos = {0.0f, 0.0f};
+                    precomputePathDeviation();
+                }
+                    break;
+                case 4: // SSC2_DTW
+                {
+                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(16, data->bestMatch->inputFile,
+                                                                                    SSC2_DTW);
+                    this->data->bestMatch = kNNResults.front();
+                    data->bestMatch->setSegmentsAndMatchings();
+                    this->data->mainLayerContext->dtwVariant = SSC2DTW;
+                    data->mainLayerContext->mousePos = {0.0f, 0.0f};
+                    precomputePathDeviation();
+                }
+                    break;
+                case 5: // LW_DTW
+                {
+                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(16, data->bestMatch->inputFile,
+                                                                                    LW_DTW);
+                    this->data->bestMatch = kNNResults.front();
+                    data->bestMatch->setSegmentsAndMatchings();
+                    this->data->mainLayerContext->dtwVariant = LWDTW;
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
@@ -280,6 +316,7 @@ void ImGuiLayer::show_DTW_Options() {
                 }
                     break;
             }
+
         }
         ImGui::PopItemWidth();
 
