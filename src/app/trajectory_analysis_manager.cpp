@@ -89,6 +89,12 @@ void TrajectoryAnalysisManager::setSegmentsAndMatchings() {
                                       m, std::get<0>(ssc1_alignment));
     this->matching_algorithms[SSC1_DTW] = ssc1_matching;
 
+    auto ssc2_segments = calcSegmentsSSC2Aligned(std::get<1>(ssc2_alignment), inputFrames, refFrames);
+    auto ssc2_matching = new Matching(CDTW, std::get<2>(ssc2_alignment), std::get<1>(ssc2_alignment), ssc2_segments,
+                                      n,
+                                      m, std::get<0>(ssc2_alignment));
+    this->matching_algorithms[SSC2_DTW] = ssc2_matching;
+
     // LW-DTW
     auto lwdtw_segments = calcSegmentsAligned(std::get<1>(lw_alignment), inputFrames, refFrames);
     auto lwdtw_matching = new Matching(LOCAL_WEIGHTS_DTW, std::get<2>(lw_alignment), std::get<1>(lw_alignment),

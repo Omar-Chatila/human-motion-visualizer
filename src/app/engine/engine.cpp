@@ -181,14 +181,23 @@ int Renderer::display() {
 
         auto ref_frms = data->bestMatch->getRefFrames();
         auto in_frms = data->bestMatch->getInputFrames();
+        int COL;
+
         if (data->mainLayerContext->aligned) {
             // TODO: Das hier nur ein mal getten
             auto alignment = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath;
             IM_ASSERT(!alignment.empty());
             int mapping = alignment[map_index % alignment.size()];
             int m = ref_frms.size();
-            int in = mapping / (m + 1) - 1;
-            int ref = mapping % (m + 1) - 1;
+            if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
+                COL = m + 1;
+            } else if (DTW_VARIANT == SSC1DTW) {
+                COL = m + 2;
+            } else {
+                COL = m + 3;
+            }
+            int in = mapping / (COL) - 1;
+            int ref = mapping % (COL) - 1;
             data->c_ref_frame_aligned = ref;
             data->c_inp_frame_aligned = in;
             data->mainLayerContext->inpPaused = lastInpIndex == in;

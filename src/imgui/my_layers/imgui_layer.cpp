@@ -142,7 +142,7 @@ void ImGuiLayer::drawDTWDiagram() {
             draw_list->AddLine(ImVec2(plot_pos.x, align_pos.y), ImVec2(plot_pos.x + plot_size.x, align_pos.y),
                                IM_COL32(0, 255, 0, 255));
 
-            if (DTW_VARIANT == SSC1DTW || DTW_VARIANT == SSC2DTW && pathCoordinates.size() < align_path.size())
+            if ((DTW_VARIANT == SSC1DTW || DTW_VARIANT == SSC2DTW) && pathCoordinates.size() < align_path.size())
                 pathCoordinates.push_back(align_pos);
         }
 
