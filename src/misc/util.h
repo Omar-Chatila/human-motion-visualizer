@@ -259,6 +259,44 @@ calcSegmentsAligned(const std::vector<int> &alignmentPath, const std::vector<Fra
     return result;
 }
 
+inline std::array<int, 10>
+calcSegmentsSSC1Aligned(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
+                        const std::vector<Frame> &ref_frames) {
+    int m = ref_frames.size();
+    std::array<int, 5> inp_result = {0, 0, 0, 0, 0};
+    std::array<int, 5> ref_result = {0, 0, 0, 0, 0};
+    int current_inp_segment = 0;
+    int current_ref_segment = 0;
+    int f_index = 0;
+    for (int align_index: alignmentPath) {
+        int inp_index = align_index / (m + 2) - 1;
+        int ref_index = align_index % (m + 2) - 1;
+        if (static_cast<int>(inp_frames[inp_index].meta_info.segment) != current_inp_segment) {
+            inp_result[current_inp_segment] = f_index - 1;
+            current_inp_segment = static_cast<int>(inp_frames[inp_index].meta_info.segment);
+        }
+        if (static_cast<int>(ref_frames[ref_index].meta_info.segment) != current_ref_segment) {
+            ref_result[current_ref_segment] = f_index - 1;
+            current_ref_segment = static_cast<int>(ref_frames[ref_index].meta_info.segment);
+        }
+        f_index++;
+    }
+    inp_result[4] = f_index - 1;
+    ref_result[4] = f_index - 1;
+    for (int i = 0; i < 4; i++) {
+        if (inp_result[i] == 0) inp_result[i] = inp_result[i + 1];
+        if (ref_result[i] == 0) ref_result[i] = ref_result[i + 1];
+    }
+    std::array<int, 10> result{};
+    int ind = 0;
+    for (int i = 0; i < 5; i++) {
+        result[ind] = inp_result[i];
+        result[ind + 1] = ref_result[i];
+        ind += 2;
+    }
+    return result;
+}
+
 inline std::vector<std::string> split(const std::string &str, char delimiter) {
     std::vector<std::string> tokens;
     std::string token;

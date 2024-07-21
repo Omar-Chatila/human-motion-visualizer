@@ -8,3 +8,5 @@ cmake-build-debug-coverage
 *.o
 src/benchmarks/mybenchmark.o
 src/benchmarks/mybenchmark.exe
+src/algorithms/frechet.o
+src/algorithms/*.o

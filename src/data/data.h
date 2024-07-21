@@ -9,6 +9,7 @@
 
 #define PLAY data->inputView->is_playing
 #define PAUSE !data->inputView->is_playing
+#define DTW_VARIANT data->mainLayerContext->dtwVariant
 
 
 enum DTW_Variant {

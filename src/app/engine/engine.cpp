@@ -357,8 +357,18 @@ void
 Renderer::update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int mapping,
                                    bool refPause, bool inpPause) {
     int m = ref_frames.size();
-    int in = mapping / (m + 1) - 1;
-    int ref = mapping % (m + 1) - 1;
+    int in;
+    int ref;
+    if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
+        in = mapping / (m + 1) - 1;
+        ref = mapping % (m + 1) - 1;
+    } else if (DTW_VARIANT == SSC1DTW) {
+        in = mapping / (m + 2) - 1;
+        ref = mapping % (m + 2) - 1;
+    } else {
+        in = mapping / (m + 3) - 1;
+        ref = mapping % (m + 3) - 1;
+    }
     update_SpherePos_Aligned(input_frames, ref_frames, in, ref);
 }
 

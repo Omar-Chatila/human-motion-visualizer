@@ -72,8 +72,8 @@ std::pair<float, std::vector<int>> Dtw::get_cost_and_alignment_ss1(float *D, int
     std::vector<int> alignment;
     const float cost = D[index];
     const int ROW = M + 2;
-    while (index / (M + 2) >= 2 && index % (M + 2) >= 2) {
-        alignment.push_back(index);
+    while (index / (M + 2) > 2 && index % (M + 2) > 2) {
+        alignment.push_back(index - 2 * ROW - 2);
         int i1 = index - 1 * (ROW) - 1;
         int i2 = index - 2 * (ROW) - 1;
         int i3 = index - 1 * (ROW) - 2;
@@ -181,7 +181,7 @@ std::pair<float, std::vector<int>> Dtw::get_cost_and_alignment_ss2(float *D, int
     const float cost = D[index];
     const int ROW = M + 3;
     while (index / (M + 3) >= 3 && index % (M + 3) >= 3) {
-        alignment.push_back(index);
+        alignment.push_back(index - 3 * ROW - 3);
         int i1 = index - 3 * (ROW) - 1;
         int i2 = index - 2 * (ROW) - 1;
         int i3 = index - 1 * (ROW) - 1;

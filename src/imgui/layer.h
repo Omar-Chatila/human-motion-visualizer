@@ -26,6 +26,7 @@ protected:
 
     void precomputePathDeviation();
 
+    std::vector<ImVec2> pathCoordinates; // cheap fix for alignment paths of DTW variants with other SSC
     std::vector<float> distances;
     float **costM{};
     std::unique_ptr<float[]> values1;
