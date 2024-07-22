@@ -22,7 +22,7 @@ public:
 
 
 protected:
-    void precomputeDeviation(MatrixContext &context, std::vector<float> &p_distances);
+    void precomputeDeviation(MatrixContext &context);
 
     void precomputePathDeviation();
 

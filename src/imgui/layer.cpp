@@ -12,27 +12,22 @@ void Layer::precomputePathDeviation() {
             selected_matching->distMatrix,
             false
     };
-    precomputeDeviation(context, distances);
+    precomputeDeviation(context);
 }
 
-void Layer::precomputeDeviation(MatrixContext &context, std::vector<float> &p_distances) {
+void Layer::precomputeDeviation(MatrixContext &context) {
     auto data = Data::getInstance();
-    int ROW;
     int COL;
     align_path.clear();
     values1.reset();
     values2.reset();
-    pathCoords.clear();
     int n = context.n;
     int m = context.m;
     if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
-        ROW = n + 1;
         COL = m + 1;
     } else if (DTW_VARIANT == SSC1DTW) {
-        ROW = n + 2;
         COL = m + 2;
     } else {
-        ROW = n + 3;
         COL = m + 3;
     }
 
@@ -55,7 +50,6 @@ void Layer::precomputeDeviation(MatrixContext &context, std::vector<float> &p_di
     for (int idx: align_path) {
         int i = idx / COL;
         int j = idx % COL;
-        pathCoords.emplace_back(i, j);
     }
 
     costM = new float *[n];

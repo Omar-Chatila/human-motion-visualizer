@@ -4,6 +4,7 @@
 #include "../layer.h"
 #include "../layer_data.h"
 #include "util.h"
+#include "segment_eval.h"
 #include <imgui/imgui.h>
 #include <imgui/implot.h>
 #include <imgui/implot_internal.h>
