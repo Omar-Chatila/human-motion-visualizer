@@ -2,12 +2,12 @@
 #include "motion_file_processor.h"
 #include "data.h"
 #include "../tests/tests.h"
+#include "AnalysisScript.h"
 #include <chrono>
 
 Data *Data::instance = nullptr;
 
 int main(int argc, char *argv[]) {
-    // TODO: bei ssc1 align, ssc2 align die indices -2 bzw -3 nehmen
     // start time measurement
     std::chrono::time_point<std::chrono::system_clock> cpu_start = std::chrono::system_clock::now();
     std::cout << "Process all files..." << std::endl;

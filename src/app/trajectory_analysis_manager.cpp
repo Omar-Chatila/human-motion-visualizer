@@ -20,23 +20,25 @@ TrajectoryAnalysisManager::~TrajectoryAnalysisManager() {
 
 void TrajectoryAnalysisManager::performAnalysis() {
     AlgoSettings &settings = AlgoSettings::getInstance();
-    alignment = analysis->perform_DTW(
+    alignment = Trajectoy_analysis::perform_DTW(
             inputTrajectories->get_anglesTrajectories(),
             refTrajectories->get_anglesTrajectories(), settings.dtw_distance);
     IM_ASSERT(!std::get<1>(alignment).empty());
-    wdtw_alignment = analysis->perform_WDTW(inputTrajectories->get_anglesTrajectories(),
-                                            refTrajectories->get_anglesTrajectories(), settings.wdtw_g,
-                                            settings.wdtw_w_max, settings.wdtw_distance);
-    wddtw_alignment = analysis->perform_WDDTW(inputTrajectories->get_anglesTrajectories(),
-                                              refTrajectories->get_anglesTrajectories(), settings.wddtw_g,
-                                              settings.wddtw_w_max, settings.wddtw_distance);
-    ssc1_alignment = analysis->perform_SSC1_DTW(inputTrajectories->get_anglesTrajectories(),
-                                                refTrajectories->get_anglesTrajectories(), settings.dtw_distance);
-    ssc2_alignment = analysis->perform_SSC2_DTW(inputTrajectories->get_anglesTrajectories(),
-                                                refTrajectories->get_anglesTrajectories(), settings.dtw_distance);
-    lw_alignment = analysis->perform_LW_DTW(inputTrajectories->get_anglesTrajectories(),
-                                            refTrajectories->get_anglesTrajectories(), settings.dtw_distance,
-                                            settings.localWeights);
+    wdtw_alignment = Trajectoy_analysis::perform_WDTW(inputTrajectories->get_anglesTrajectories(),
+                                                      refTrajectories->get_anglesTrajectories(), settings.wdtw_g,
+                                                      settings.wdtw_w_max, settings.wdtw_distance);
+    wddtw_alignment = Trajectoy_analysis::perform_WDDTW(inputTrajectories->get_anglesTrajectories(),
+                                                        refTrajectories->get_anglesTrajectories(), settings.wddtw_g,
+                                                        settings.wddtw_w_max, settings.wddtw_distance);
+    ssc1_alignment = Trajectoy_analysis::perform_SSC1_DTW(inputTrajectories->get_anglesTrajectories(),
+                                                          refTrajectories->get_anglesTrajectories(),
+                                                          settings.dtw_distance);
+    ssc2_alignment = Trajectoy_analysis::perform_SSC2_DTW(inputTrajectories->get_anglesTrajectories(),
+                                                          refTrajectories->get_anglesTrajectories(),
+                                                          settings.dtw_distance);
+    lw_alignment = Trajectoy_analysis::perform_LW_DTW(inputTrajectories->get_anglesTrajectories(),
+                                                      refTrajectories->get_anglesTrajectories(), settings.dtw_distance,
+                                                      settings.localWeights);
 
 
     algorithms_results[DTW] = std::get<0>(alignment);
@@ -44,17 +46,27 @@ void TrajectoryAnalysisManager::performAnalysis() {
     algorithms_results[SSC2_DTW] = std::get<float>(ssc2_alignment);
     algorithms_results[LW_DTW] = std::get<float>(lw_alignment);
     algorithms_results[WDTW] = std::get<float>(wdtw_alignment);
-    algorithms_results[EDR] = analysis->perform_EDR_Quat(settings.edr_distance,
-                                                         settings.edr_epsilon);
-    algorithms_results[TWED] = analysis->perform_TWED_Quat(settings.twed_distance,
-                                                           settings.twed_nu,
-                                                           settings.twed_lambda);
-    algorithms_results[LCSS] = analysis->perform_LCSS_Quat(settings.lcss_distance,
-                                                           settings.lcss_epsilon,
-                                                           settings.lcss_delta);
-    algorithms_results[FRECHET] = analysis->perform_FRECHET_Pos(
+    algorithms_results[EDR] = Trajectoy_analysis::perform_EDR_Quat(inputTrajectories->get_anglesTrajectories(),
+                                                                   refTrajectories->get_anglesTrajectories(),
+                                                                   settings.edr_distance,
+                                                                   settings.edr_epsilon);
+    algorithms_results[TWED] = Trajectoy_analysis::perform_TWED_Quat(inputTrajectories->get_anglesTrajectories(),
+                                                                     refTrajectories->get_anglesTrajectories(),
+                                                                     settings.twed_distance,
+                                                                     settings.twed_nu,
+                                                                     settings.twed_lambda);
+    algorithms_results[LCSS] = Trajectoy_analysis::perform_LCSS_Quat(inputTrajectories->get_anglesTrajectories(),
+                                                                     refTrajectories->get_anglesTrajectories(),
+                                                                     settings.lcss_distance,
+                                                                     settings.lcss_epsilon,
+                                                                     settings.lcss_delta);
+    algorithms_results[FRECHET] = Trajectoy_analysis::perform_FRECHET_Pos(
+            inputTrajectories->get_positions_trajectories(),
+            refTrajectories->get_positions_trajectories(),
             settings.frechet_distance);
-    algorithms_results[FRECHET_QUAT] = analysis->perform_FRECHET_Quat(
+    algorithms_results[FRECHET_QUAT] = Trajectoy_analysis::perform_FRECHET_Quat(
+            inputTrajectories->get_anglesTrajectories(),
+            refTrajectories->get_anglesTrajectories(),
             settings.frechet_distance);
     // TODO: Placeholder for LCDFM
     algorithms_results[LC_FRECHET] = static_cast<float>(rand() % 10);

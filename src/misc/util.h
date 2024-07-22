@@ -15,6 +15,7 @@
 const int JOINT_COUNT = 19;
 const int ERROR_COUNT = 9;
 
+#define PI 3.14159265358979323846f
 
 namespace Joint {
     enum Type {
@@ -64,6 +65,33 @@ struct Quaternion {
         return os;
     }
 };
+
+struct EulerAngles {
+    float roll, pitch, yaw;
+};
+
+// this implementation assumes normalized quaternion
+// converts to Euler angles in 3-2-1 sequence
+inline EulerAngles ToEulerAngles(Quaternion q) {
+    EulerAngles angles{};
+
+    // roll (x-axis rotation)
+    float sinr_cosp = 2 * (q.w * q.x + q.y * q.z);
+    float cosr_cosp = 1 - 2 * (q.x * q.x + q.y * q.y);
+    angles.roll = std::atan2f(sinr_cosp, cosr_cosp);
+
+    // pitch (y-axis rotation)
+    float sinp = std::sqrtf(1 + 2 * (q.w * q.y - q.x * q.z));
+    float cosp = std::sqrtf(1 - 2 * (q.w * q.y - q.x * q.z));
+    angles.pitch = 2.0f * std::atan2f(sinp, cosp) - PI / 2;
+
+    // yaw (z-axis rotation)
+    float siny_cosp = 2 * (q.w * q.z + q.x * q.y);
+    float cosy_cosp = 1 - 2 * (q.y * q.y + q.z * q.z);
+    angles.yaw = std::atan2f(siny_cosp, cosy_cosp);
+
+    return angles;
+}
 
 
 inline float operator*(const Quaternion &q1, const Quaternion &q2) {

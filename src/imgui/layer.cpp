@@ -38,11 +38,11 @@ void Layer::precomputeDeviation(MatrixContext &context) {
     auto *inT = data->bestMatch->inputTrajectories;
     auto *reT = data->bestMatch->refTrajectories;
     float *costMatrix;
-    if (AlgoSettings::getInstance().dtw_distance == QUATERNION) {
+    if (AlgoSettings::getInstance().dtw_distance == PHI_4) {
         costMatrix = Dtw::get_cost_matrix(inT->get_anglesTrajectories(),
                                           reT->get_anglesTrajectories(),
                                           quaternion_dist);
-    } else if (AlgoSettings::getInstance().dtw_distance == QUATERNION_WEIGHTED) {
+    } else if (AlgoSettings::getInstance().dtw_distance == PHI_4_WEIGHTED) {
         costMatrix = Dtw::get_cost_matrix(inT->get_anglesTrajectories(),
                                           reT->get_anglesTrajectories(),
                                           quaternion_dist_weighted);

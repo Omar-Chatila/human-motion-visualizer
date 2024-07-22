@@ -29,6 +29,9 @@ enum Algorithm {
     LCSS
 };
 
+static const Algorithm AllAlgorithms[] = {DTW,/*STANDARDIZED_DTW,*/WDTW, WDDTW, SSC1_DTW, SSC2_DTW, LW_DTW, EDR, TWED,
+                                          FRECHET, FRECHET_QUAT, LC_FRECHET, LCSS};
+
 constexpr int MATCHING_COUNT = 6;
 enum MatchingType {
     CDTW,
