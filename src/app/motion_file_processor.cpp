@@ -19,17 +19,25 @@ void MotionFileProcessor::initFileLocations() {
     }
 
     std::string activity_path = std::filesystem::path(rootDirectory + activity_folder).generic_string();
-    std::regex input_file_regex(".*\\.txt");
     std::regex ref_file_regex("expertise.*\\.txt");
+    std::regex ref_file_regex_TC("TaiChi_Stoss_01_annotated_Tai_Chi_Push.*\\.txt");
 
     for (const auto &entry: std::filesystem::directory_iterator(activity_path)) {
         std::string file_name = entry.path().filename().generic_string(); // Ensure consistent filename format
         std::string full_path = entry.path().generic_string(); // Ensure consistent path format
 
-        if (std::regex_match(file_name, ref_file_regex)) {
-            this->ref_files.push_back(full_path);
-        } else if (std::regex_match(file_name, input_file_regex)) {
-            this->input_files.push_back(full_path);
+        if (activity == SQUATS) {
+            if (std::regex_match(file_name, ref_file_regex)) {
+                this->ref_files.push_back(full_path);
+            } else {
+                this->input_files.push_back(full_path);
+            }
+        } else {
+            if (std::regex_match(file_name, ref_file_regex_TC)) {
+                this->ref_files.push_back(full_path);
+            } else {
+                this->input_files.push_back(full_path);
+            }
         }
     }
 }
@@ -109,4 +117,8 @@ MotionFileProcessor::getKClosestMatches(int k, const std::string &input, Algorit
                          b->algorithms_results[static_cast<int>(algorithm)];
               });
     return kClosest;
+}
+
+Activity MotionFileProcessor::getActivity() {
+    return activity;
 }

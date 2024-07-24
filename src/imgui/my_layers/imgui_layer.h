@@ -36,6 +36,7 @@ private:
     std::vector<ImU32> colors;
     bool showDiagram = false;
     size_t squat_sampleSize;
+    size_t taichi_sampleSize;
     int selected_index = -1;
     int mode;
     Data *data;

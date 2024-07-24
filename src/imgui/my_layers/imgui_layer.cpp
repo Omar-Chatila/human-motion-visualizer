@@ -11,13 +11,14 @@ ImGuiLayer::ImGuiLayer(Data *p_data) : data(p_data) {
     ImGuiIO &io = ImGui::GetIO();
     mode = AUTO;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-    squat_sampleSize = this->data->motionInfo->size() - 16;
+    squat_sampleSize = this->data->squatsMotionInfo->size() - 16;
+    taichi_sampleSize = this->data->taichiMotionInfo->size();
     precomputePathDeviation();
 }
 
 void ImGuiLayer::changeInputFile(int p_selected_index) {
     pathCoordinates.clear();
-    const char *file = this->data->motionInfo->at(p_selected_index + 16).motion_file.c_str();
+    const char *file = this->data->squatsMotionInfo->at(p_selected_index + 16).motion_file.c_str();
     data->motionFileProcessor->processInputFile(std::string(file));
     auto algo = data->dtwMap[data->mainLayerContext->dtwVariant];
     auto kNNResults = data->motionFileProcessor->getKClosestMatches(16, std::string(file), algo);
@@ -219,10 +220,11 @@ void ImGuiLayer::show_selectionTable() {
         ImGui::TableHeadersRow();
 
         ImGuiListClipper clipper;
-        clipper.Begin(squat_sampleSize - 16);
+        clipper.Begin(ACTIVITY == SQUATS ? squat_sampleSize - 16 : taichi_sampleSize);
         while (clipper.Step())
             for (int row_n = clipper.DisplayStart; row_n < clipper.DisplayEnd; row_n++) {
-                auto pers = data->motionInfo->at(row_n + 16);
+                auto pers = ACTIVITY == SQUATS ? data->squatsMotionInfo->at(row_n + 16)
+                                               : data->taichiMotionInfo->at(row_n);
                 // Display a data item
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();

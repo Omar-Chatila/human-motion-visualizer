@@ -55,6 +55,8 @@ public:
     std::vector<TrajectoryAnalysisManager *>
     getKClosestMatches(int k, const std::string &input, enum Algorithm algorithm);
 
+    Activity getActivity();
+
     std::vector<TrajectoryInfo> trajectoryInfos;
 
 private:

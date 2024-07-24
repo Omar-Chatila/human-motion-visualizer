@@ -38,12 +38,12 @@ void ClassifierLayer::errorPlot() {
     int m = data->bestMatch->getRefFrames().size();
 
     for (int frame_idx = 0; frame_idx < num_frames; ++frame_idx) {
-        int align_index = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath[frame_idx];;
+        int align_index = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath[frame_idx];
         int inp_index = align_index / (m + 1) - 1;
         x_data[frame_idx] = static_cast<float>(frame_idx);
         std::array<Vec3D, ERROR_COUNT> errors = inp_frames[inp_index].meta_info.parameters;
         for (int i = 0; i < ERROR_COUNT; ++i) {
-            float value = errors[i].x * errors[i].y * errors[i].z;
+            float value = (errors[i].x + errors[i].y + errors[i].z) / 3.0f;
             y_data[i][frame_idx] = value;
         }
         y_data[ERROR_COUNT][frame_idx] = -0.05;
@@ -121,7 +121,6 @@ void ClassifierLayer::segmentPlot() {
     std::array<int, 5> reAl{};
     calculateIntervals(values, inAl, reAl);
     PrepareData(values, data_reg);
-
     float score = alignmentScore(inAl, reAl);
     std::ostringstream out;
     out << std::fixed << std::setprecision(2) << score;

@@ -73,41 +73,35 @@ float Trajectoy_analysis::perform_EDR_Quat(const std::vector<Quaternion *> &inp_
         return static_cast<float>(EditDistance::edr(inp_traj,
                                                     ref_traj,
                                                     epsilon, weightFunctions[type - 4]));
-    return 0.0f;
 }
 
 //Perform TWED on all Joint angles
 float Trajectoy_analysis::perform_TWED_Quat(const std::vector<Quaternion *> &inp_traj,
                                             const std::vector<Quaternion *> &ref_traj, Distances type, float nu,
                                             float lambda) {
-    if (type == PHI_4)
-        return EditDistance::twed(inp_traj,
-                                  ref_traj,
-                                  nu, lambda, selectFunctions[type]);
-    else if (type == PHI_4_WEIGHTED)
+    if (type <= PHI_4)
+        return EditDistance::twed(inp_traj, ref_traj, nu, lambda, selectFunctions[type]);
+    else
         return EditDistance::twed(inp_traj, ref_traj, nu, lambda, weightFunctions[type - 4]);
-    return 0.0f;
 }
 
 //Perform LCSS on all Joint angles
 float Trajectoy_analysis::perform_LCSS_Quat(const std::vector<Quaternion *> &inp_traj,
                                             const std::vector<Quaternion *> &ref_traj, Distances type, float epsilon,
                                             float delta) {
-    if (type == PHI_4)
+    if (type <= PHI_4)
         return LCSS::lcss(inp_traj, ref_traj, epsilon, delta, selectFunctions[type]);
-    else if (type == PHI_4_WEIGHTED)
+    else
         return LCSS::lcss(inp_traj, ref_traj, epsilon, delta, weightFunctions[type - 4]);
-    return 0.0f;
 }
 
 // Perform Frechet distance on all Joint angles
 float Trajectoy_analysis::perform_FRECHET_Quat(const std::vector<Quaternion *> &inp_traj,
                                                const std::vector<Quaternion *> &ref_traj, Distances type) {
-    if (type == PHI_4)
+    if (type <= PHI_4)
         return Frechet::frechet(inp_traj, ref_traj, selectFunctions[type]);
-    else if (type == PHI_4_WEIGHTED)
+    else
         return Frechet::frechet(inp_traj, ref_traj, weightFunctions[type - 4]);
-    return 0.0f;
 }
 
 float Trajectoy_analysis::perform_FRECHET_Pos(const std::vector<Vec3D *> &inpTraj, const std::vector<Vec3D *> &ref_traj,
