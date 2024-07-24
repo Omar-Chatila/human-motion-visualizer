@@ -3,7 +3,6 @@
 void Layer::precomputePathDeviation() {
     auto data = Data::getInstance();
     auto selected_matching = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant];
-    std::cout << "Variant" << static_cast<int>(data->mainLayerContext->dtwVariant) << std::endl;
     IM_ASSERT(selected_matching != nullptr);
     MatrixContext context{
             selected_matching->alignmentPath,
@@ -38,18 +37,15 @@ void Layer::precomputeDeviation(MatrixContext &context) {
     auto *inT = data->bestMatch->inputTrajectories;
     auto *reT = data->bestMatch->refTrajectories;
     float *costMatrix;
-    if (AlgoSettings::getInstance().dtw_distance == PHI_4) {
+    auto dist = AlgoSettings::getInstance().dtw_distance;
+    if (dist <= PHI_4) {
         costMatrix = Dtw::get_cost_matrix(inT->get_anglesTrajectories(),
                                           reT->get_anglesTrajectories(),
-                                          quaternion_dist);
-    } else if (AlgoSettings::getInstance().dtw_distance == PHI_4_WEIGHTED) {
+                                          selectFunctions[dist]);
+    } else {
         costMatrix = Dtw::get_cost_matrix(inT->get_anglesTrajectories(),
                                           reT->get_anglesTrajectories(),
-                                          quaternion_dist_weighted);
-    }
-    for (int idx: align_path) {
-        int i = idx / COL;
-        int j = idx % COL;
+                                          weightFunctions[dist - 4]);
     }
 
     costM = new float *[n];

@@ -4,10 +4,10 @@ std::tuple<float, std::vector<int>, float *>
 Trajectoy_analysis::perform_DTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
                                 Distances dist) {
     float *c_matrix;
-    if (dist == PHI_4)
-        c_matrix = Dtw::dtw(inp_traj, ref_traj, quaternion_dist);
-    else if (dist == PHI_4_WEIGHTED)
-        c_matrix = Dtw::dtw(inp_traj, ref_traj, quaternion_dist_weighted);
+    if (dist <= PHI_4)
+        c_matrix = Dtw::dtw(inp_traj, ref_traj, selectFunctions[dist]);
+    else
+        c_matrix = Dtw::dtw(inp_traj, ref_traj, weightFunctions[dist - 4]);
 
     auto pair = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
     return {pair.first, pair.second, c_matrix};
@@ -21,10 +21,10 @@ Trajectoy_analysis::perform_standardized_DTW(const vector<Quaternion *> &inp_tra
     std::vector<Quaternion *> normalized_inp_traj = Dtw::normalize_trajectory(inp_traj, inp_max);
     std::vector<Quaternion *> normalized_ref_traj = Dtw::normalize_trajectory(ref_traj, ref_max);
     float *c_matrix;
-    if (dist == PHI_4)
-        c_matrix = Dtw::standardized_dtw(normalized_inp_traj, normalized_ref_traj, quaternion_dist);
-    else if (dist == PHI_4_WEIGHTED)
-        c_matrix = Dtw::standardized_dtw(normalized_inp_traj, normalized_ref_traj, quaternion_dist_weighted);
+    if (dist <= PHI_4)
+        c_matrix = Dtw::standardized_dtw(normalized_inp_traj, normalized_ref_traj, selectFunctions[dist]);
+    else
+        c_matrix = Dtw::standardized_dtw(normalized_inp_traj, normalized_ref_traj, weightFunctions[dist - 4]);
     auto pair = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
     std::cout << pair.second.size() << std::endl;
     return {pair.first, pair.second, c_matrix};
@@ -35,10 +35,10 @@ Trajectoy_analysis::perform_WDTW(const std::vector<Quaternion *> &inp_traj, cons
                                  float g, float w_max,
                                  Distances dist) {
     float *c_matrix;
-    if (dist == PHI_4)
-        c_matrix = Dtw::wdtw(inp_traj, ref_traj, quaternion_dist, g, w_max);
-    else if (dist == PHI_4_WEIGHTED)
-        c_matrix = Dtw::wdtw(inp_traj, ref_traj, quaternion_dist_weighted, g, w_max);
+    if (dist <= PHI_4)
+        c_matrix = Dtw::wdtw(inp_traj, ref_traj, selectFunctions[dist], g, w_max);
+    else
+        c_matrix = Dtw::wdtw(inp_traj, ref_traj, weightFunctions[dist - 4], g, w_max);
     auto pair = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
     return {pair.first, pair.second, c_matrix};
 }
@@ -48,10 +48,10 @@ Trajectoy_analysis::perform_WDDTW(const std::vector<Quaternion *> &inp_traj, con
                                   float g,
                                   float w_max, Distances dist) {
     float *c_matrix;
-    if (dist == PHI_4)
-        c_matrix = Dtw::wddtw(inp_traj, ref_traj, quaternion_dist, g, w_max);
-    else if (dist == PHI_4_WEIGHTED)
-        c_matrix = Dtw::wddtw(inp_traj, ref_traj, quaternion_dist_weighted, g, w_max);
+    if (dist <= PHI_4)
+        c_matrix = Dtw::wddtw(inp_traj, ref_traj, selectFunctions[dist], g, w_max);
+    else
+        c_matrix = Dtw::wddtw(inp_traj, ref_traj, weightFunctions[dist - 4], g, w_max);
     auto pair = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
     return {pair.first, pair.second, c_matrix};
 }
@@ -65,14 +65,14 @@ float Trajectoy_analysis::perform_EDR_Pos(const std::vector<Vec3D *> &inpTraj, c
 //Perform EDR on all Joint Angles
 float Trajectoy_analysis::perform_EDR_Quat(const std::vector<Quaternion *> &inp_traj,
                                            const std::vector<Quaternion *> &ref_traj, Distances type, float epsilon) {
-    if (type == PHI_4)
+    if (type <= PHI_4)
         return static_cast<float>(EditDistance::edr(inp_traj,
                                                     ref_traj,
-                                                    epsilon, quaternion_dist));
-    else if (type == PHI_4_WEIGHTED)
+                                                    epsilon, selectFunctions[type]));
+    else
         return static_cast<float>(EditDistance::edr(inp_traj,
                                                     ref_traj,
-                                                    epsilon, quaternion_dist_weighted));
+                                                    epsilon, weightFunctions[type - 4]));
     return 0.0f;
 }
 
@@ -83,9 +83,9 @@ float Trajectoy_analysis::perform_TWED_Quat(const std::vector<Quaternion *> &inp
     if (type == PHI_4)
         return EditDistance::twed(inp_traj,
                                   ref_traj,
-                                  nu, lambda, quaternion_dist);
+                                  nu, lambda, selectFunctions[type]);
     else if (type == PHI_4_WEIGHTED)
-        return EditDistance::twed(inp_traj, ref_traj, nu, lambda, quaternion_dist_weighted);
+        return EditDistance::twed(inp_traj, ref_traj, nu, lambda, weightFunctions[type - 4]);
     return 0.0f;
 }
 
@@ -94,9 +94,9 @@ float Trajectoy_analysis::perform_LCSS_Quat(const std::vector<Quaternion *> &inp
                                             const std::vector<Quaternion *> &ref_traj, Distances type, float epsilon,
                                             float delta) {
     if (type == PHI_4)
-        return LCSS::lcss(inp_traj, ref_traj, epsilon, delta, quaternion_dist);
+        return LCSS::lcss(inp_traj, ref_traj, epsilon, delta, selectFunctions[type]);
     else if (type == PHI_4_WEIGHTED)
-        return LCSS::lcss(inp_traj, ref_traj, epsilon, delta, quaternion_dist_weighted);
+        return LCSS::lcss(inp_traj, ref_traj, epsilon, delta, weightFunctions[type - 4]);
     return 0.0f;
 }
 
@@ -104,9 +104,9 @@ float Trajectoy_analysis::perform_LCSS_Quat(const std::vector<Quaternion *> &inp
 float Trajectoy_analysis::perform_FRECHET_Quat(const std::vector<Quaternion *> &inp_traj,
                                                const std::vector<Quaternion *> &ref_traj, Distances type) {
     if (type == PHI_4)
-        return Frechet::frechet(inp_traj, ref_traj, quaternion_dist);
+        return Frechet::frechet(inp_traj, ref_traj, selectFunctions[type]);
     else if (type == PHI_4_WEIGHTED)
-        return Frechet::frechet(inp_traj, ref_traj, quaternion_dist_weighted);
+        return Frechet::frechet(inp_traj, ref_traj, weightFunctions[type - 4]);
     return 0.0f;
 }
 
@@ -119,10 +119,10 @@ std::tuple<float, std::vector<int>, float *>
 Trajectoy_analysis::perform_SSC1_DTW(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
                                      Distances dist) {
     float *c_matrix;
-    if (dist == PHI_4)
-        c_matrix = Dtw::ss1_dtw(inp_traj, ref_traj, quaternion_dist);
-    else if (dist == PHI_4_WEIGHTED)
-        c_matrix = Dtw::ss1_dtw(inp_traj, ref_traj, quaternion_dist_weighted);
+    if (dist <= PHI_4)
+        c_matrix = Dtw::ss1_dtw(inp_traj, ref_traj, selectFunctions[dist]);
+    else
+        c_matrix = Dtw::ss1_dtw(inp_traj, ref_traj, weightFunctions[dist - 4]);
 
     auto pair = Dtw::get_cost_and_alignment_ss1(c_matrix, inp_traj.size(), ref_traj.size());
     return {pair.first, pair.second, c_matrix};
@@ -132,10 +132,10 @@ std::tuple<float, std::vector<int>, float *>
 Trajectoy_analysis::perform_SSC2_DTW(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
                                      Distances dist) {
     float *c_matrix;
-    if (dist == PHI_4)
-        c_matrix = Dtw::ssc2_dtw(inp_traj, ref_traj, quaternion_dist);
-    else if (dist == PHI_4_WEIGHTED)
-        c_matrix = Dtw::ssc2_dtw(inp_traj, ref_traj, quaternion_dist_weighted);
+    if (dist <= PHI_4)
+        c_matrix = Dtw::ssc2_dtw(inp_traj, ref_traj, selectFunctions[dist]);
+    else
+        c_matrix = Dtw::ssc2_dtw(inp_traj, ref_traj, weightFunctions[dist - 4]);
 
     auto pair = Dtw::get_cost_and_alignment_ss2(c_matrix, inp_traj.size(), ref_traj.size());
     return {pair.first, pair.second, c_matrix};
@@ -145,10 +145,10 @@ std::tuple<float, std::vector<int>, float *>
 Trajectoy_analysis::perform_LW_DTW(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
                                    Distances dist, Vec3D &localWeights) {
     float *c_matrix;
-    if (dist == PHI_4)
-        c_matrix = Dtw::local_weights_dtw(inp_traj, ref_traj, quaternion_dist, localWeights);
-    else if (dist == PHI_4_WEIGHTED)
-        c_matrix = Dtw::local_weights_dtw(inp_traj, ref_traj, quaternion_dist_weighted, localWeights);
+    if (dist <= PHI_4)
+        c_matrix = Dtw::local_weights_dtw(inp_traj, ref_traj, selectFunctions[dist], localWeights);
+    else
+        c_matrix = Dtw::local_weights_dtw(inp_traj, ref_traj, weightFunctions[dist - 4], localWeights);
 
     auto pair = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
     return {pair.first, pair.second, c_matrix};

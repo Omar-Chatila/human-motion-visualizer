@@ -172,7 +172,8 @@ void SetupLayer::jointParameters() {
 }
 
 void SetupLayer::showAlgorithmSettings() {
-    const char *distanceOptions[] = {"PHI_4", "WEIGHTED_QUATERNION", "CHEBYSHEV"};
+    const char *distanceOptions[] = {"PHI_1", "PHI_2", "PHI_3", "PHI_4", "PHI_1_WEIGHTED", "PHI_2_WEIGHTED",
+                                     "PHI_3_WEIGHTED", "PHI_4_WEIGHTED"};
     static int distanceMetric = 0;
     static int wdtw_distanceMetric = 0;
     static int wddtw_distanceMetric = 0;

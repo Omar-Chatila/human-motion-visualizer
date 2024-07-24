@@ -15,7 +15,7 @@
 const int JOINT_COUNT = 19;
 const int ERROR_COUNT = 9;
 
-#define PI 3.14159265358979323846f
+constexpr const float PI = 3.1415926535f;
 
 namespace Joint {
     enum Type {
