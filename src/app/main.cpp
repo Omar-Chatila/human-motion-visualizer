@@ -13,6 +13,7 @@ const char *default_file =
 int main(int argc, char *argv[]) {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
+
     runAnalysis();
     /*
     // start time measurement
@@ -49,6 +50,8 @@ int main(int argc, char *argv[]) {
     // Let the OS free most the memory...
     Data::free();
     delete rend;
+
      */
+
     return 0;
 }

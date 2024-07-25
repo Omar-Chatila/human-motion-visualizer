@@ -55,6 +55,7 @@ set(LIBS_SOURCES
         misc/cpp/imgui_stdlib.cpp
         include/imgui/imgui_neo_sequencer.cpp
         include/imgui/imgui_neo_internal.cpp
+        src/benchmarks/AnalysisScript.h
 )
 
 # Create the executable target
@@ -68,7 +69,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         include/
         include/Eigen/
         lib/
-        src/benchmarks
+        src/benchmarks/
         src/
         src/app/
         src/tests/

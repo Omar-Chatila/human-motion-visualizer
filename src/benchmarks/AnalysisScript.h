@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iomanip>
 #include <thread>
+#include <chrono>
 
 #include "data.h"
 #include "algo_settings.h"
@@ -21,18 +22,18 @@ map<string, Trajectories *> input_trajectories;
 map<string, Trajectories *> reference_trajectories;
 
 map<Algorithm, string> algorithmMap = {
-        {DTW, "DTW"},
-        {WDTW, "WDTW"},
-        {WDDTW, "WDDTW"},
-        {SSC1_DTW, "SSC1 DTW"},
-        {SSC2_DTW, "SSC2 DTW"},
-        {LW_DTW, "LW DTW"},
-        {EDR, "EDR"},
-        {TWED, "TW ED"},
-        {FRECHET, "Frechet Vec"},
+        {DTW,          "DTW"},
+        {WDTW,         "WDTW"},
+        {WDDTW,        "WDDTW"},
+        {SSC1_DTW,     "SSC1 DTW"},
+        {SSC2_DTW,     "SSC2 DTW"},
+        {LW_DTW,       "LW DTW"},
+        {EDR,          "EDR"},
+        {TWED,         "TW ED"},
+        {FRECHET,      "Frechet Vec"},
         {FRECHET_QUAT, "Frechet Quat"},
-        {LC_FRECHET, "LC Frechet"},
-        {LCSS, "LCSS"}
+        {LC_FRECHET,   "LC Frechet"},
+        {LCSS,         "LCSS"}
 };
 
 
@@ -60,7 +61,16 @@ namespace Joint {
                                      l_ankle, r_ankle};
     static const vector<Type> AllSets[] = {lower_body_subset, upper_body_subset, full_body_subset,
                                            minimal_essential_subset, essential_subset};
+
 }
+
+inline std::map<int, std::string> subsetMap = {
+        {0, "lower_body_subset"},
+        {1, "upper_body_subset"},
+        {2, "full_body_subset"},
+        {3, "minimal_essential_subset"},
+        {4, "essential_subset"}
+};
 
 inline vector<array<bool, JOINT_COUNT>> getJointSelectionCombinations() {
     vector<array<bool, JOINT_COUNT>> selectedJointsLists;
@@ -73,6 +83,8 @@ inline vector<array<bool, JOINT_COUNT>> getJointSelectionCombinations() {
     }
     return selectedJointsLists;
 }
+
+inline vector<array<bool, JOINT_COUNT>> jointSubSets = getJointSelectionCombinations();
 
 inline void initFilesLocations() {
     string activity_folder;
@@ -125,21 +137,18 @@ inline void createTrajectories() {
     }
 }
 
-inline std::string adjustString(const std::string &input) {
-    std::string result = input;
-    if (!input.contains("resources")) {
-        if (activity == SQUATS) {
-            result = "../resources/motion_data/squats/" + input;
-        } else {
-            result = "../resources/motion_data/taichi/" + input;
-        }
+inline void PrepareData(const std::array<int, 10> &values, int *data_reg) {
+    for (int i = 0; i < 10; i++) {
+        data_reg[i] = std::max(values[i], 0);
     }
-    return result;
+    for (int i = 2; i < 10; i++) {
+        data_reg[i] -= values[i - 2];
+    }
 }
 
-inline void
-performAlgorithm(const std::string &input, const std::string &ref, Algorithm algorithm, Distances distance) {
-    std::ofstream logFile("algorithm_results.csv", std::ios_base::app);
+inline void performAlgorithm(const std::string &input, const std::string &ref, Algorithm algorithm, Distances distance,
+                             const std::string &subsetName, int threadId) {
+    std::ofstream logFile("algorithm_results_" + std::to_string(threadId) + ".csv", std::ios_base::app);
     logFile << std::fixed << std::setprecision(4);
 
     auto key = std::make_pair(input, ref);
@@ -147,7 +156,7 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
     auto ref_trajectories = reference_trajectories[ref];
 
     auto inputFrames = inp_trajectories->getFrames();
-    auto refFrames = inp_trajectories->getFrames();
+    auto refFrames = ref_trajectories->getFrames();
 
     auto in_q_traj = inp_trajectories->get_anglesTrajectories();
     auto ref_q_traj = ref_trajectories->get_anglesTrajectories();
@@ -176,7 +185,7 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
             logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ',' << distance
                     << ',' << cost
                     << ',' << segmentScore
-                    << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A\n";
+                    << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A," << subsetName << '\n';
             break;
         case WDTW:
             for (float g = 0.0001f; g <= 0.002f; g += 0.0001f) {
@@ -197,7 +206,7 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
                 logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ','
                         << distance << ','
                         << cost << ','
-                        << segmentScore << ",N/A,N/A," << g << ",N/A,N/A,N/A,N/A,N/A\n";
+                        << segmentScore << ",N/A,N/A," << g << ",N/A,N/A,N/A,N/A,N/A," << subsetName << '\n';
             }
             break;
         case WDDTW:
@@ -217,7 +226,7 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
             logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ',' << distance
                     << ',' << cost
                     << ',' << segmentScore
-                    << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A\n";
+                    << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A," << subsetName << '\n';
             break;
         case SSC2_DTW:
             float *ssc2_matrix;
@@ -234,7 +243,7 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
             logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ',' << distance
                     << ',' << cost
                     << ',' << segmentScore
-                    << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A\n";
+                    << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A," << subsetName << '\n';
             break;
         case LW_DTW:
             for (auto &lw: LocalWeights) {
@@ -253,7 +262,8 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
                 logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ','
                         << distance << ','
                         << cost << ','
-                        << segmentScore << ",N/A,N/A,N/A,N/A,N/A," << lw.x << ',' << lw.y << ',' << lw.z << '\n';
+                        << segmentScore << ",N/A,N/A,N/A,N/A,N/A," << lw.x << ',' << lw.y << ',' << lw.z << ','
+                        << subsetName << '\n';
             }
             break;
         case EDR:
@@ -266,8 +276,8 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
                                                                 weightFunctions[distance - 4]));
                 logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ','
                         << distance << ','
-                        << cost
-                        << ",N/A,N/A,N/A,N/A," << epsilon << ",N/A,N/A,N/A\n";
+                        << cost << ','
+                        << segmentScore << ",N/A," << epsilon << ",N/A,N/A,N/A,N/A,N/A,N/A," << subsetName << '\n';
             }
             break;
         case TWED:
@@ -282,7 +292,8 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
                     logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ','
                             << distance << ','
                             << cost << ",N/A,"
-                            << nu << ',' << lambda << ",N/A,N/A,N/A,N/A,N/A\n";
+                            << nu << ',' << lambda <<
+                            ",N/A,N/A,N/A,N/A," << subsetName << '\n';
                 }
             }
             break;
@@ -296,7 +307,7 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
                 cost = Frechet::frechet(in_q_traj, ref_q_traj, weightFunctions[distance - 4]);
             logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ',' << distance
                     << ',' << cost
-                    << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A\n";
+                    << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A," << subsetName << '\n';
             break;
         case LC_FRECHET:
             // Add logging here
@@ -312,8 +323,9 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
                         cost = LCSS::lcss(in_q_traj, ref_q_traj, epsilon, delta, weightFunctions[distance - 4]);
                     logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ','
                             << distance << ','
-                            << cost
-                            << ",N/A,N/A,N/A,N/A," << epsilon << ',' << delta << ",N/A,N/A\n";
+                            << cost << ','
+                            << segmentScore << ",N/A," << epsilon << ',' << delta << ",N/A,N/A,N/A,N/A," << subsetName
+                            << '\n';
                 }
             }
             break;
@@ -321,19 +333,19 @@ performAlgorithm(const std::string &input, const std::string &ref, Algorithm alg
     logFile.close();
 }
 
+
 inline void processInput(const string &inputFile, int tn) {
     int i = 0;
     for (auto &refFile: ref_files) {
         for (auto algorithm: AllAlgorithms) {
-            for (auto &jointSelection: Joint::AllSets) {
-                auto jointSelectionList = AlgoSettings::getInstance().selected_joints;
-                std::fill(jointSelectionList.begin(), jointSelectionList.end(), false);
-                for (auto joint: jointSelection) {
-                    jointSelectionList[joint] = true;
-                }
+            for (int j = 0; j < jointSubSets.size(); j++) {
+                auto &jointSelection = jointSubSets[j];
+                AlgoSettings::getInstance().selected_joints = jointSelection;
                 for (auto distFunc: AllFunctions) {
-                    if (distFunc == PHI_4)
-                        performAlgorithm(inputFile, refFile, algorithm, distFunc);
+                    if (distFunc == PHI_4) {
+                        auto name = subsetMap[j];
+                        performAlgorithm(inputFile, refFile, algorithm, distFunc, name, tn);
+                    }
                 }
             }
         }
@@ -342,25 +354,50 @@ inline void processInput(const string &inputFile, int tn) {
     }
 }
 
+void mergeCSVFiles(int numThreads) {
+    std::ofstream outputFile("algorithm_results.csv");
+    outputFile
+            << "InputFile,ReferenceFile,Algorithm,DistanceFunction,Cost,SegmentScore,nu,lambda,g,epsilon,delta,lw_x,lw_y,lw_z,joints_subset\n";
+
+    for (int i = 0; i < numThreads; i++) {
+        std::ifstream inputFile("algorithm_results_" + std::to_string(i) + ".csv");
+        std::string line;
+        while (std::getline(inputFile, line)) {
+            outputFile << line << "\n";
+        }
+        inputFile.close();
+        std::remove(
+                ("algorithm_results_" + std::to_string(i) + ".csv").c_str()); // Optionally remove the temporary file
+    }
+    outputFile.close();
+}
 
 inline void runAnalysis() {
-    std::ofstream logFile("algorithm_results.csv");
-    logFile
-            << "InputFile,ReferenceFile,Algorithm,DistanceFunction,Cost,SegmentScore,nu,lambda,g,epsilon,delta,lw_x,lw_y,lw_z\n";
-    logFile.close();
+    const int LIMIT = 20;
+    std::vector<std::thread> threads;
+    threads.reserve(LIMIT);
 
     initFilesLocations();
     createTrajectories();
-    const int LIMIT = 3;
-    std::vector<std::thread> threads;
-    threads.reserve(LIMIT);
+
+    auto start = std::chrono::steady_clock::now();
+
     for (int i = 0; i < LIMIT; i++) {
         const std::string inputFile = input_files[i];
         threads.emplace_back(processInput, inputFile, i);
     }
+
+    int i = 0;
     for (auto &thread: threads)
         thread.join();
-}
 
+    auto end = std::chrono::steady_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
+    int seconds = static_cast<int>(elapsed.count());
+    std::cout << "Overall execution time: " << seconds / 3600 << ":" << seconds / 60 << ":" << seconds % 60
+              << std::endl;
+
+    mergeCSVFiles(LIMIT);
+}
 
 #endif //DISTANCEMEASURESHMT_ANALYSISSCRIPT_H
