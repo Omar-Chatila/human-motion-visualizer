@@ -39,12 +39,12 @@ void Layer::precomputeDeviation(MatrixContext &context) {
     float *costMatrix;
     auto dist = AlgoSettings::getInstance().dtw_distance;
     if (dist <= PHI_4) {
-        costMatrix = Dtw::get_cost_matrix(inT->get_anglesTrajectories(),
-                                          reT->get_anglesTrajectories(),
+        costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(),
+                                          reT->get_quatTrajectories(),
                                           selectFunctions[dist]);
     } else {
-        costMatrix = Dtw::get_cost_matrix(inT->get_anglesTrajectories(),
-                                          reT->get_anglesTrajectories(),
+        costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(),
+                                          reT->get_quatTrajectories(),
                                           weightFunctions[dist - 4]);
     }
 

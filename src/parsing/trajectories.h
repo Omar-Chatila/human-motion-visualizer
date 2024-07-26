@@ -8,7 +8,8 @@ class Trajectories {
 private:
     int length;
     std::vector<Vec3D *> positions_per_joint;
-    std::vector<Quaternion *> angles_per_joint;
+    std::vector<Quaternion *> quaternions_per_joint;
+    std::vector<EulerAngles *> angles_per_joint;
     std::vector<Frame> frames;
 
 public:
@@ -16,35 +17,29 @@ public:
             frames{p_frames},
             length{static_cast<int>(p_frames.size())},
             positions_per_joint{p_frames.size(), nullptr},
+            quaternions_per_joint{p_frames.size(), nullptr},
             angles_per_joint{p_frames.size(), nullptr} {
         for (int i = 0; i < length; i++) {
             positions_per_joint[i] = p_frames[i].joint_translations;
-            angles_per_joint[i] = p_frames[i].joint_rotations;
+            quaternions_per_joint[i] = p_frames[i].joint_rotations;
+            angles_per_joint[i] = FrameToEulerAngles(p_frames[i].joint_rotations);
         }
     }
 
     ~Trajectories() {
         for (const auto &vecs: positions_per_joint) free(vecs);
-        for (const auto &quats: angles_per_joint) free(quats);
-    }
-
-    Vec3D *get_positionsTrajectory(Joint::Type joint) {
-        auto *ppj = new Vec3D[length];
-        for (int i = 0; i < length; i++) {
-            ppj[i] = positions_per_joint[i][static_cast<int>(joint)];
-        }
-        return ppj;
+        for (const auto &quats: quaternions_per_joint) free(quats);
     }
 
     std::vector<Frame> getFrames() {
         return this->frames;
     }
 
-    Quaternion *get_anglesTrajectory(Joint::Type joint) {
-        return angles_per_joint[joint];
+    [[nodiscard]] const std::vector<Quaternion *> &get_quatTrajectories() const {
+        return quaternions_per_joint;
     }
 
-    [[nodiscard]] const std::vector<Quaternion *> &get_anglesTrajectories() const {
+    [[nodiscard]] const std::vector<EulerAngles *> &get_euler_trajectories() const {
         return angles_per_joint;
     }
 

@@ -158,8 +158,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
     auto inputFrames = inp_trajectories->getFrames();
     auto refFrames = ref_trajectories->getFrames();
 
-    auto in_q_traj = inp_trajectories->get_anglesTrajectories();
-    auto ref_q_traj = ref_trajectories->get_anglesTrajectories();
+    auto in_q_traj = inp_trajectories->get_quatTrajectories();
+    auto ref_q_traj = ref_trajectories->get_quatTrajectories();
 
     pair<float, vector<int>> dtw_result;
     float cost = 0.0f;
@@ -220,6 +220,7 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                 ssc1_matrix = Dtw::ss1_dtw(in_q_traj, ref_q_traj, weightFunctions[distance - 4]);
             }
             dtw_result = Dtw::get_cost_and_alignment_ss1(ssc1_matrix, in_q_traj.size(), ref_q_traj.size());
+            cost = dtw_result.first;
             alignedSegments = calcSegmentsSSC1Aligned(dtw_result.second, inputFrames, refFrames);
             calculateIntervals(alignedSegments, inAl, reAl);
             segmentScore = alignmentScore(inAl, reAl);
@@ -387,7 +388,6 @@ inline void runAnalysis() {
         threads.emplace_back(processInput, inputFile, i);
     }
 
-    int i = 0;
     for (auto &thread: threads)
         thread.join();
 

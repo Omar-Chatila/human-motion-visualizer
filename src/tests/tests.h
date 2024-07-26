@@ -10,6 +10,11 @@ void test1();
 
 void test2();
 
+void test_phi1();
+
+inline void test_phi1() {
+}
+
 inline void matrixToFile(int *S, size_t rows, size_t cols, const std::string &filename) {
     std::ofstream file(filename);
     if (file.is_open()) {

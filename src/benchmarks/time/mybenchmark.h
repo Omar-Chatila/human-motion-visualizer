@@ -61,7 +61,7 @@ void initTrajectories() {
         auto *parser = new Input_parser(file.c_str());
         std::vector<Frame> frames = parser->get_frames();
         auto *t = new Trajectories(frames);
-        std::vector<Quaternion *> quats = t->get_anglesTrajectories();
+        std::vector<Quaternion *> quats = t->get_quatTrajectories();
         in_quat_frames.insert(std::end(in_quat_frames), std::begin(quats), std::end(quats));
     }
     // Init ref trajectories
@@ -69,7 +69,7 @@ void initTrajectories() {
         auto *parser = new Input_parser(file.c_str());
         std::vector<Frame> frames = parser->get_frames();
         auto *t = new Trajectories(frames);
-        std::vector<Quaternion *> quats = t->get_anglesTrajectories();
+        std::vector<Quaternion *> quats = t->get_quatTrajectories();
         ref_quat_frames.insert(std::end(ref_quat_frames), std::begin(quats), std::end(quats));
     }
 }

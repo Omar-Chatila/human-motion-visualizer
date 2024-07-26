@@ -94,6 +94,13 @@ inline EulerAngles ToEulerAngles(Quaternion q) {
     return angles;
 }
 
+inline EulerAngles *FrameToEulerAngles(Quaternion *q_array) {
+    auto *angles = static_cast<EulerAngles *>(malloc(JOINT_COUNT * sizeof(EulerAngles)));
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        angles[i] = ToEulerAngles(q_array[i]);
+    }
+    return angles;
+}
 
 inline float operator*(const Quaternion &q1, const Quaternion &q2) {
     return q1.w * q2.w + q1.x * q2.x + q1.y * q2.y + q1.z * q2.z;

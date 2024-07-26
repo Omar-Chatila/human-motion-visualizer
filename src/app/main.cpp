@@ -15,7 +15,8 @@ int main(int argc, char *argv[]) {
     cin.tie(nullptr);
 
     runAnalysis();
-    /*
+    return 0;
+
     // start time measurement
     std::chrono::time_point<std::chrono::system_clock> cpu_start = std::chrono::system_clock::now();
     std::cout << "Process all files..." << std::endl;
@@ -50,8 +51,6 @@ int main(int argc, char *argv[]) {
     // Let the OS free most the memory...
     Data::free();
     delete rend;
-
-     */
 
     return 0;
 }
