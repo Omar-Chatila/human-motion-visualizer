@@ -43,29 +43,18 @@ set(PROJ_SOURCES
         src/opengl/sphere.cpp
         src/parsing/input_parser.cpp
         src/imgui_impl_opengl3.cpp
-)
-
-# Add ImGui and other libraries sources
-set(LIBS_SOURCES
-        imgui/imgui_impl_glfw.cpp
-        imgui/implot.cpp
-        imgui/implot_items.cpp
-        imgui/example_implot.cpp
-        imgui/implot_demo.cpp
-        misc/cpp/imgui_stdlib.cpp
-        include/imgui/imgui_neo_sequencer.cpp
-        include/imgui/imgui_neo_internal.cpp
+        imgui/imgui_demo.cpp
 )
 
 # Create the executable target
 add_executable(${PROJECT_NAME} ${PROJ_SOURCES} ${LIBS_SOURCES})
-#set_target_properties(${PROJECT_NAME} RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_LIST_DIR})
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Specify include directories
 target_include_directories(${PROJECT_NAME} PUBLIC
-        include/imgui/
         include/
+        include/GLFW/
+        include/imgui/
         include/Eigen/
         lib/
         src/benchmarks
@@ -84,7 +73,30 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 # Link libraries
 target_link_libraries(${PROJECT_NAME} PUBLIC glfw)
-target_link_libraries(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/lib/imgui/libimgui_docker.dll.a)
+
+add_library(imgui STATIC
+        # Main Imgui files
+        imgui/imgui.cpp
+        imgui/imgui_draw.cpp
+        imgui/imgui_impl_glfw.cpp
+        imgui/implot.cpp
+        imgui/implot_items.cpp
+        imgui/example_implot.cpp
+        imgui/implot_demo.cpp
+        misc/cpp/imgui_stdlib.cpp
+        include/imgui/imgui_neo_sequencer.cpp
+        include/imgui/imgui_neo_internal.cpp
+        src/imgui_impl_opengl3.cpp
+        include/imgui/imgui_impl_opengl3.h
+        imgui/imgui_widgets.cpp
+        imgui/imgui_tables.cpp
+)
+add_library(imgui::imgui ALIAS imgui)
+target_link_libraries(imgui
+        PUBLIC
+        OpenGL::GL
+)
+target_include_directories(imgui PUBLIC include/imgui/)
 
 # Link against OpenGL libraries
 find_package(OpenGL REQUIRED)
@@ -93,6 +105,9 @@ target_link_libraries(${PROJECT_NAME} PRIVATE OpenGL::GL)
 # Link against GLEW
 find_package(GLEW REQUIRED)
 target_link_libraries(${PROJECT_NAME} PRIVATE GLEW::GLEW)
+
+# Link ImGui to the main project
+target_link_libraries(${PROJECT_NAME} PRIVATE imgui)
 
 # Additional system libraries
 target_link_libraries(${PROJECT_NAME} PRIVATE
@@ -104,4 +119,4 @@ if (WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE
             opengl32 # Link against OpenGL32 library explicitly on Windows
     )
-endif ()
+endif()

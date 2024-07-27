@@ -2,13 +2,7 @@
 
 #include "layer.h"
 #include <imgui/imgui.h>
-#include <tuple>
-#include <glm/gtc/type_ptr.hpp>
-#include <algorithm>
-#include <limits>
-#include <cmath>
-#include <math.h>
-#include <Engine.h>
+#include <engine.h>
 
 class ImGuiLayer : public Layer {
 public:

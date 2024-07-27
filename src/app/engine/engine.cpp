@@ -148,7 +148,7 @@ int Renderer::display() {
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
         app->activate();
-        ImGui::DockSpaceOverViewport(ImGui::GetMainViewport());
+        ImGui::DockSpaceOverViewport(0);
 
         // Bind the FBO1
         glBindFramebuffer(GL_FRAMEBUFFER, fbo1);

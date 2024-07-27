@@ -32,7 +32,7 @@ int main(int argc, char *argv[]) {
     TrajectoryAnalysisManager *manager = kNNResults.front();
     manager->setSegmentsAndMatchings();
     Data *data = Data::getInstance(motionFileProcessor, manager);
-
+    std::cout << "here" << std::endl;
     // Start engine
     std::cout << "Start GUI" << std::endl;
     PLAY = true;
