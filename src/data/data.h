@@ -118,8 +118,8 @@ public:
     VPContext *inputView;
 
 private:
-    const char *squats_info_path = R"(..\resources\squats_subject_info.csv)";
-    const char *taichi_info_path = R"(..\resources\taichi_subject_info.csv)";
+    const char *squats_info_path = "../resources/squats_subject_info.csv";
+    const char *taichi_info_path = "../resources/taichi_subject_info.csv";
 
     Data(MotionFileProcessor *p_mfp, TrajectoryAnalysisManager *p_bm) : motionFileProcessor(p_mfp), bestMatch(p_bm) {
         c_inp_frame = c_ref_frame = 0;
