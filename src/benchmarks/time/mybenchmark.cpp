@@ -54,7 +54,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Execution)(benchmark::State &state) {
     std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (auto _: state) {
-        float *res = Dtw::dtw(v1, v2, quaternion_dist);
+        float *res = Dtw::dtw(v1, v2, qPhi4);
         benchmark::DoNotOptimize(res);
         free(res);
     }
@@ -78,7 +78,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_SSC1_Execution)(benchmark::State &stat
     std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (auto _: state) {
-        float *res = Dtw::ss1_dtw(v1, v2, quaternion_dist);
+        float *res = Dtw::ss1_dtw(v1, v2, qPhi4);
         benchmark::DoNotOptimize(res);
         free(res);
     }
@@ -102,7 +102,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_SSC2_Execution)(benchmark::State &stat
     std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (auto _: state) {
-        float *res = Dtw::ssc2_dtw(v1, v2, quaternion_dist);
+        float *res = Dtw::ssc2_dtw(v1, v2, qPhi4);
         benchmark::DoNotOptimize(res);
         free(res);
     }
@@ -126,7 +126,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Local_Weights_Execution)(benchmark::St
     std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (auto _: state) {
-        float *res = Dtw::local_weights_dtw(v1, v2, quaternion_dist, {2.0, 1.0, 1.0});
+        float *res = Dtw::local_weights_dtw(v1, v2, qPhi4, {2.0, 1.0, 1.0});
         benchmark::DoNotOptimize(res);
         free(res);
     }
@@ -150,7 +150,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, LCSS_Execution)(benchmark::State &state) {
     std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = LCSS::lcss(v1, v2, 0.3f, 5.0f, quaternion_dist);
+        float res = LCSS::lcss(v1, v2, 0.3f, 5.0f, qPhi4);
         benchmark::DoNotOptimize(res);
     }
 }
@@ -173,7 +173,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, FRECHET_Execution)(benchmark::State &state
     std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = Frechet::frechet(v1, v2, quaternion_dist);
+        float res = Frechet::frechet(v1, v2, qPhi4);
         benchmark::DoNotOptimize(res);
     }
 }
@@ -196,7 +196,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, EDR_Execution)(benchmark::State &state) {
     std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = EditDistance::edr(v1, v2, 0.3f, quaternion_dist);
+        float res = EditDistance::edr(v1, v2, 0.3f, qPhi4);
         benchmark::DoNotOptimize(res);
     }
 }
@@ -219,7 +219,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, TWED_Execution)(benchmark::State &state) {
     std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = EditDistance::twed(v1, v2, 0.3f, 1.0f, quaternion_dist);
+        float res = EditDistance::twed(v1, v2, 0.3f, 1.0f, qPhi4);
         benchmark::DoNotOptimize(res);
     }
 }

@@ -5,17 +5,19 @@
 #include "util.h"
 
 enum Distances {
-    QUATERNION, QUATERNION_WEIGHTED, EUCLID, SQUARED_EUCLID, MANHATTAN, MINKOWSKI, MAX_NORM, MIN_DISTANCE,
-    CANBERRA_DISTANCE, SCALAR_PRODUCT, COSINE_SIMILARITY, COSINE_DISTANCE1,
-    COSINE_DISTANCE2, HAMMING_DISTANCE
+    PHI_1, PHI_2, PHI_3, PHI_4, PHI_1_WEIGHTED, PHI_2_WEIGHTED, PHI_3_WEIGHTED, PHI_4_WEIGHTED
 };
 
 inline float abs(const Vec3D &a) {
-    return sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z);
 }
 
 inline float euclid(const Vec3D &a, const Vec3D &b) {
-    return sqrt(pow(a.x - b.x, 2) + pow(a.y - b.y, 2) + pow(a.z - b.z, 2));
+    return sqrtf(std::powf(a.x - b.x, 2) + std::powf(a.y - b.y, 2) + std::powf(a.z - b.z, 2));
+}
+
+inline float euclid(const Quaternion &a) {
+    return sqrtf(std::powf(a.w, 2) + std::powf(a.x, 2) + std::powf(a.y, 2) + std::powf(a.z, 2));
 }
 
 inline float squared_euclid(const Vec3D &a, const Vec3D &b) {
@@ -66,9 +68,111 @@ inline float hamming_distance(const Vec3D &a, const Vec3D &b) {
     return a.x == b.x + a.y == b.y + a.z == b.z;
 }
 
+// 3.2 Euclidean Distance between the Euler Angles
+inline float d(float a, float b) {
+    return std::min(std::abs(a - b), 2 * PI - std::abs(a - b));
+}
+
+inline float
+ea_phi_1(const EulerAngles *first, const EulerAngles *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        if (selectedJoints[i])
+            distance += sqrtf(
+                    std::pow(d(first[i].pitch, second[i].pitch), 2) + std::pow(d(first[i].roll, second[i].roll), 2) +
+                    std::pow(d(first[i].yaw, second[i].yaw), 2));
+    }
+    return distance;
+}
+
+inline float
+ea_phi_1_w(const EulerAngles *first, const EulerAngles *second, const std::array<float, JOINT_COUNT> jointW) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        distance += jointW[i] * sqrtf(
+                std::pow(d(first[i].pitch, second[i].pitch), 2) + std::pow(d(first[i].roll, second[i].roll), 2) +
+                std::pow(d(first[i].yaw, second[i].yaw), 2));
+    }
+    return distance;
+}
+
+// NOT FOR BENCHMARKING!!
+inline float
+q_phi_1(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        if (selectedJoints[i]) {
+            EulerAngles a = ToEulerAngles(first[i]);
+            EulerAngles b = ToEulerAngles(second[i]);
+            distance += sqrtf(
+                    std::pow(d(a.pitch, b.pitch), 2) + std::pow(d(a.roll, b.roll), 2) +
+                    std::pow(d(a.yaw, b.yaw), 2));
+        }
+    }
+    return distance;
+}
+
+// NOT FOR BENCHMARKING!!
+inline float
+q_phi_1_w(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> jointW) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        EulerAngles a = ToEulerAngles(first[i]);
+        EulerAngles b = ToEulerAngles(second[i]);
+        distance += jointW[i] * sqrtf(
+                std::pow(d(a.pitch, b.pitch), 2) + std::pow(d(a.roll, b.roll), 2) +
+                std::pow(d(a.yaw, b.yaw), 2));
+    }
+    return distance;
+}
+
+// 3.3 Norm of the Difference of Quaternions
+inline float q_min(const Quaternion &q1, const Quaternion &q2) {
+    return std::min(euclid(q1 - q2), euclid(q1 + q2));
+}
+
+inline float
+q_phi_2(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        if (selectedJoints[i])
+            distance += q_min(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float
+q_phi_2_weight(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        distance += jointWeights[i] * q_min(first[i], second[i]);
+    }
+    return distance;
+}
+
+// 3.4 Inner Product of Unit Quaternions
+inline float
+q_phi_3(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        if (selectedJoints[i])
+            distance += std::min(std::acosf(first[i] * second[i]), PI - std::acosf(first[i] * second[i]));
+    }
+    return distance;
+}
+
+inline float
+q_phi_3_weight(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; i++) {
+        distance += jointWeights[i] * std::acosf(first[i] * second[i]);
+    }
+    return distance;
+}
+
 // Metrics for 3D Rotations: Comparison and Analysis Du Q. Huynh: phi_4 Formel 20
 inline float
-quat_dist(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+q_phi_4(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; i++) {
         if (selectedJoints[i])
@@ -78,8 +182,8 @@ quat_dist(const Quaternion *first, const Quaternion *second, const std::array<bo
 }
 
 inline float
-quat_dist_weighted(const Quaternion *first, const Quaternion *second,
-                   const std::array<float, JOINT_COUNT> joint_weights) {
+q_phi_4_weighted(const Quaternion *first, const Quaternion *second,
+                 const std::array<float, JOINT_COUNT> joint_weights) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; i++) {
         distance += joint_weights[i] * (1 - std::abs(first[i] * second[i]));

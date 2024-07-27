@@ -18,25 +18,32 @@ public:
     std::array<bool, JOINT_COUNT> selected_joints{};
     std::array<float, JOINT_COUNT> joint_weights{};
 
+    // for DTW
     Distances dtw_distance;
 
+    // for weight DTW
     float wdtw_g;
     float wdtw_w_max;
     Distances wdtw_distance;
 
+    // for Edit Distance on Real Sequences
     float edr_epsilon;
     Distances edr_distance;
 
+    // for Local Weights DTW
     Vec3D localWeights;
 
+    // for Weight Derivative DTW
     float wddtw_g;
     float wddtw_w_max;
     Distances wddtw_distance;
 
+    // for Time Warp Edit distance
     float twed_nu;
     float twed_lambda;
     Distances twed_distance;
 
+    // for Longest Common Subsequence
     float lcss_epsilon;
     float lcss_delta;
     Distances lcss_distance;
@@ -45,12 +52,12 @@ public:
 
 private:
     AlgoSettings()
-            : dtw_distance(Distances::QUATERNION), edr_epsilon(0.3f), edr_distance(Distances::QUATERNION),
-              wdtw_g(0.005f), wdtw_w_max(1.0f), wdtw_distance(Distances::QUATERNION),
-              wddtw_g(0.005f), wddtw_w_max(1.0f), wddtw_distance(Distances::QUATERNION),
-              twed_nu(0.3f), twed_lambda(1.0f), twed_distance(Distances::QUATERNION),
-              lcss_epsilon(0.3f), lcss_delta(5.0f), lcss_distance(Distances::QUATERNION),
-              frechet_distance(Distances::QUATERNION), localWeights(Vec3D(2.0f, 1.0f, 1.0f)) {
+            : dtw_distance(Distances::PHI_4), edr_epsilon(0.3f), edr_distance(Distances::PHI_4),
+              wdtw_g(0.005f), wdtw_w_max(1.0f), wdtw_distance(Distances::PHI_4),
+              wddtw_g(0.005f), wddtw_w_max(1.0f), wddtw_distance(Distances::PHI_4),
+              twed_nu(0.3f), twed_lambda(1.0f), twed_distance(Distances::PHI_4),
+              lcss_epsilon(0.3f), lcss_delta(5.0f), lcss_distance(Distances::PHI_4),
+              frechet_distance(Distances::PHI_4), localWeights(Vec3D(2.0f, 1.0f, 1.0f)) {
         std::fill(selected_joints.begin(), selected_joints.end(), true);
         std::fill(joint_weights.begin(), joint_weights.end(), 1.0f);
     }

@@ -9,7 +9,8 @@
 
 #define PLAY data->inputView->is_playing
 #define PAUSE !data->inputView->is_playing
-
+#define DTW_VARIANT data->mainLayerContext->dtwVariant
+#define ACTIVITY data->motionFileProcessor->getActivity()
 
 enum DTW_Variant {
     CLASSIC,
@@ -104,7 +105,8 @@ public:
 
     MotionFileProcessor *motionFileProcessor;
     TrajectoryAnalysisManager *bestMatch;
-    vector<motion_data> *motionInfo;
+    vector<motion_data> *squatsMotionInfo;
+    vector<motion_data> *taichiMotionInfo;
 
     int c_ref_frame;
     int c_inp_frame;
@@ -116,13 +118,15 @@ public:
     VPContext *inputView;
 
 private:
-    const char *squats_info = R"(..\resources\squats_subject_info.csv)";
+    const char *squats_info_path = R"(..\resources\squats_subject_info.csv)";
+    const char *taichi_info_path = R"(..\resources\taichi_subject_info.csv)";
 
     Data(MotionFileProcessor *p_mfp, TrajectoryAnalysisManager *p_bm) : motionFileProcessor(p_mfp), bestMatch(p_bm) {
         c_inp_frame = c_ref_frame = 0;
         c_ref_frame_aligned = c_inp_frame_aligned = 0;
         mainLayerContext = new MainLayerContext(p_bm->inputFile, p_bm->refFile);
-        motionInfo = motion_info(squats_info);
+        squatsMotionInfo = motion_info(squats_info_path);
+        taichiMotionInfo = motion_info(taichi_info_path);
         refView = new VPContext(ImVec4{0.55f, 0.35f, 0.60f, 0.80f}, glm::vec3{-1.1f, 0.8f, 0.0f},
                                 glm::vec3(2.0f, 2.1f, 2.0f), glm::vec3{0.0, 1.0, 0.0}, 1.039f, 45.0f, 1280,
                                 720);

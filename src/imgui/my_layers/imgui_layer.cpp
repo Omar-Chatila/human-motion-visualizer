@@ -11,12 +11,14 @@ ImGuiLayer::ImGuiLayer(Data *p_data) : data(p_data) {
     ImGuiIO &io = ImGui::GetIO();
     mode = AUTO;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-    squat_sampleSize = this->data->motionInfo->size() - 16;
+    squat_sampleSize = this->data->squatsMotionInfo->size() - 16;
+    taichi_sampleSize = this->data->taichiMotionInfo->size();
     precomputePathDeviation();
 }
 
 void ImGuiLayer::changeInputFile(int p_selected_index) {
-    const char *file = this->data->motionInfo->at(p_selected_index + 16).motion_file.c_str();
+    pathCoordinates.clear();
+    const char *file = this->data->squatsMotionInfo->at(p_selected_index + 16).motion_file.c_str();
     data->motionFileProcessor->processInputFile(std::string(file));
     auto algo = data->dtwMap[data->mainLayerContext->dtwVariant];
     auto kNNResults = data->motionFileProcessor->getKClosestMatches(16, std::string(file), algo);
@@ -73,28 +75,38 @@ void ImGuiLayer::drawDTWDiagram() {
 
     float v_speed = 0.1f;
     ImGui::DragFloatRange2("Min / Max", &scale_min, &scale_max, v_speed);
-
+    static int COL;
+    static int ROW;
+    if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
+        ROW = n + 1;
+        COL = m + 1;
+    } else if (DTW_VARIANT == SSC1DTW) {
+        ROW = n + 2;
+        COL = m + 2;
+    } else {
+        ROW = n + 3;
+        COL = m + 3;
+    }
     static ImPlotHeatmapFlags hm_flags = 0;
+
     ImPlot::PushColormap(map);
     if (ImPlot::BeginPlot("##Heatmap1", ImVec2(-1, -1), ImPlotFlags_NoLegend | ImPlotFlags_NoMouseText)) {
         ImPlot::SetupAxes(nullptr, nullptr, ImPlotAxisFlags_Opposite | ImPlotAxisFlags_AutoFit,
                           ImPlotAxisFlags_Invert | ImPlotAxisFlags_AutoFit); // No labels and no gridlines
         if (selectedArray == 0) {
-            ImPlot::PlotHeatmap("heat", values1.get(), n + 1, m + 1, scale_min, scale_max, nullptr, ImPlotPoint(0, 0),
-                                ImPlotPoint(m + 1, n + 1), hm_flags);
+            ImPlot::PlotHeatmap("heat", values1.get(), n, m, scale_min, scale_max, nullptr, ImPlotPoint(0, 0),
+                                ImPlotPoint(COL, ROW), hm_flags);
         } else {
             ImPlot::PlotHeatmap("heat", values2.get(), n, m, scale_min, scale_max, nullptr, ImPlotPoint(0, 0),
                                 ImPlotPoint(m, n), hm_flags);
         }
 
-        // Get mouse position and display it
         ImPlotPoint mousePos = ImPlot::GetPlotMousePos();
         bool isInBounds = mousePos.x >= 0 && mousePos.x < m && mousePos.y >= 0 && mousePos.y < n;
-        auto c_x = static_cast<float>(align_path[data->mainLayerContext->c_frame] % (m + 1));
-        auto c_y = static_cast<float>(align_path[data->mainLayerContext->c_frame] / (m + 1));
+        auto c_x = static_cast<float>(align_path[data->mainLayerContext->c_frame] % (COL));
+        auto c_y = static_cast<float>(align_path[data->mainLayerContext->c_frame] / (COL));
         bool isBoundsAuto = c_x >= 0 && c_x < static_cast<float>(m) && c_y >= 0 && c_y < static_cast<float>(n);
 
-        // Draw cross-hair lines
         ImDrawList *draw_list = ImGui::GetWindowDrawList();
         ImVec2 plot_pos = ImPlot::GetPlotPos();
         ImVec2 plot_size = ImPlot::GetPlotSize();
@@ -113,28 +125,35 @@ void ImGuiLayer::drawDTWDiagram() {
                     isInBounds && mode == PICK ? static_cast<int>(mousePos.x) : static_cast<int>(c_x),
                     isInBounds && mode == PICK ? static_cast<int>(mousePos.y) : static_cast<int>(c_y));
 
-
-        // Draw Selection cross-hair
         if (isInBounds && mode == PICK) {
             data->mainLayerContext->mousePos = (std::pair<int, int>(static_cast<int>(mousePos.x),
                                                                     static_cast<int>(mousePos.y)));
-            // Draw vertical line
             draw_list->AddLine(ImVec2(mouse_pos.x, plot_pos.y), ImVec2(mouse_pos.x, plot_pos.y + plot_size.y),
                                IM_COL32(255, 0, 0, 255));
-            // Draw horizontal line
             draw_list->AddLine(ImVec2(plot_pos.x, mouse_pos.y), ImVec2(plot_pos.x + plot_size.x, mouse_pos.y),
                                IM_COL32(255, 0, 0, 255));
         }
 
         ImVec2 c_point = {c_x, c_y};
         ImVec2 align_pos = ImPlot::PlotToPixels(c_point);
-        // Draw alignment cross-hair
+
         if (mode == AUTO && isBoundsAuto) {
             draw_list->AddLine(ImVec2(align_pos.x, plot_pos.y), ImVec2(align_pos.x, plot_pos.y + plot_size.y),
                                IM_COL32(0, 255, 0, 255));
             draw_list->AddLine(ImVec2(plot_pos.x, align_pos.y), ImVec2(plot_pos.x + plot_size.x, align_pos.y),
                                IM_COL32(0, 255, 0, 255));
+
+            if ((DTW_VARIANT == SSC1DTW || DTW_VARIANT == SSC2DTW) && pathCoordinates.size() < align_path.size())
+                pathCoordinates.push_back(align_pos);
         }
+
+        if (DTW_VARIANT == SSC1DTW || DTW_VARIANT == SSC2DTW) {
+            for (const auto &pos: pathCoordinates) {
+                draw_list->AddRectFilled(ImVec2(pos.x - 1, pos.y - 1), ImVec2(pos.x + 1, pos.y + 1),
+                                         IM_COL32(255, 255, 255, 255));
+            }
+        }
+
         data->mainLayerContext->autoMode = (mode == AUTO);
         ImPlot::EndPlot();
     }
@@ -201,10 +220,11 @@ void ImGuiLayer::show_selectionTable() {
         ImGui::TableHeadersRow();
 
         ImGuiListClipper clipper;
-        clipper.Begin(squat_sampleSize - 16);
+        clipper.Begin(ACTIVITY == SQUATS ? squat_sampleSize - 16 : taichi_sampleSize);
         while (clipper.Step())
             for (int row_n = clipper.DisplayStart; row_n < clipper.DisplayEnd; row_n++) {
-                auto pers = data->motionInfo->at(row_n + 16);
+                auto pers = ACTIVITY == SQUATS ? data->squatsMotionInfo->at(row_n + 16)
+                                               : data->taichiMotionInfo->at(row_n);
                 // Display a data item
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
@@ -248,6 +268,7 @@ void ImGuiLayer::show_DTW_Options() {
         ImGui::SameLine();
         ImGui::PushItemWidth(150.0f);
         if (ImGui::Combo("##dtwVariant", &selectedDtw, dtwOptions, IM_ARRAYSIZE(dtwOptions))) {
+            pathCoordinates.clear();
             switch (selectedDtw) {
                 case 0: // Classic
                 {
@@ -364,6 +385,7 @@ void ImGuiLayer::onRender() {
 
     {
         static bool show_demo_window = true;
+        static ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
         if (show_demo_window)
             ImGui::ShowDemoWindow(&show_demo_window);

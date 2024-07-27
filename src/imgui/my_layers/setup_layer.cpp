@@ -172,14 +172,15 @@ void SetupLayer::jointParameters() {
 }
 
 void SetupLayer::showAlgorithmSettings() {
-    const char *distanceOptions[] = {"QUATERNION", "WEIGHTED_QUATERNION", "CHEBYSHEV"};
-    static int distanceMetric = 0;
-    static int wdtw_distanceMetric = 0;
-    static int wddtw_distanceMetric = 0;
-    static int edr_distanceMetric = 0;
-    static int twed_distanceMetric = 0;
-    static int lcss_distanceMetric = 0;
-    static int frechet_distanceMetric = 0;
+    const char *distanceOptions[] = {"PHI_1", "PHI_2", "PHI_3", "PHI_4", "PHI_1_WEIGHTED", "PHI_2_WEIGHTED",
+                                     "PHI_3_WEIGHTED", "PHI_4_WEIGHTED"};
+    static int distanceMetric = 3;
+    static int wdtw_distanceMetric = 3;
+    static int wddtw_distanceMetric = 3;
+    static int edr_distanceMetric = 3;
+    static int twed_distanceMetric = 3;
+    static int lcss_distanceMetric = 3;
+    static int frechet_distanceMetric = 3;
 
     AlgoSettings &settings = AlgoSettings::getInstance();
 
@@ -263,6 +264,7 @@ void SetupLayer::applySettings() {
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, (ImVec4) ImColor::HSV(4 / 7.0f, 0.7f, 0.7f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4) ImColor::HSV(4 / 7.0f, 0.8f, 0.8f));
     if (ImGui::Button("Apply Settings")) {
+        pathCoordinates.clear();
         auto motionFileProcessor = data->motionFileProcessor;
         auto currentFile = data->bestMatch->inputFile;
         data->motionFileProcessor->processInputFile(data->bestMatch->inputFile);

@@ -2,7 +2,13 @@
 
 #include "layer.h"
 #include <imgui/imgui.h>
-#include <engine.h>
+#include <tuple>
+#include <glm/gtc/type_ptr.hpp>
+#include <algorithm>
+#include <limits>
+#include <cmath>
+#include <math.h>
+#include <Engine.h>
 
 class ImGuiLayer : public Layer {
 public:
@@ -30,6 +36,7 @@ private:
     std::vector<ImU32> colors;
     bool showDiagram = false;
     size_t squat_sampleSize;
+    size_t taichi_sampleSize;
     int selected_index = -1;
     int mode;
     Data *data;

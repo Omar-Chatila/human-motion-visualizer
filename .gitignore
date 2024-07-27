@@ -5,6 +5,12 @@ build/
 cmake-build-debug
 cmake-build-debug-coverage
 
-*.o
 src/benchmarks/mybenchmark.o
 src/benchmarks/mybenchmark.exe
+src/algorithms/frechet.o
+src/algorithms/edit_distance.o
+src/algorithms/lcss.o
+src/algorithms/dtw/local_weights_dtw.o
+src/algorithms/dtw/ssc_dtw.o
+src/algorithms/trajectory_analysis.o
+src/algorithms/dtw/wdtw.o
