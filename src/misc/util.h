@@ -127,6 +127,37 @@ inline float norm(const Quaternion &q) {
     return std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
 }
 
+inline std::vector<Quaternion> compute_stdev(const std::vector<Quaternion*>& data, int num_joints, const std::vector<Quaternion>& means) {
+    // Initialize a vector to hold the sum of squares of differences
+    std::vector<Quaternion> sum_of_squares(num_joints, Quaternion());
+
+    // Calculate sum of squared differences for each joint
+    for (const auto& traj : data) {
+        for (int i = 0; i < num_joints; ++i) {
+            Quaternion diff = traj[i] - means[i];
+            sum_of_squares[i].w += diff.w * diff.w;
+            sum_of_squares[i].x += diff.x * diff.x;
+            sum_of_squares[i].y += diff.y * diff.y;
+            sum_of_squares[i].z += diff.z * diff.z;
+        }
+    }
+
+    // Compute variance and then standard deviation for each joint
+    std::vector<Quaternion> stdevs(num_joints);
+    int total_count = data.size();
+
+    for (int i = 0; i < num_joints; ++i) {
+        Quaternion variance;
+        variance.w = sum_of_squares[i].w / total_count;
+        variance.x = sum_of_squares[i].x / total_count;
+        variance.y = sum_of_squares[i].y / total_count;
+        variance.z = sum_of_squares[i].z / total_count;
+        stdevs[i] = { std::sqrt(variance.w), std::sqrt(variance.x), std::sqrt(variance.y), std::sqrt(variance.z) };
+    }
+
+    return stdevs;
+}
+
 enum class MovementSegment {
     SQUAT_PREPARATION,
     SQUAT_GOING_DOWN,

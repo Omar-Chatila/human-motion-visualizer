@@ -7,6 +7,44 @@ float MLWF(int i, int j, float g, float w_max, int m_c) {
     return w_max / (1 + expf(-g * (static_cast<float>(std::abs(i - j) - m_c))));
 }
 
+// Compute the mean quaternion for each joint
+std::vector<Quaternion> compute_mean_per_joint(const std::vector<Quaternion *> &data, int num_joints) {
+    std::vector<Quaternion> means(num_joints, Quaternion());
+
+    // Compute sums of each joint's quaternions
+    int count = data.size();
+
+    for (const auto &traj: data) {
+        for (int i = 0; i < num_joints; ++i) {
+            means[i] = means[i] + traj[i];
+        }
+    }
+
+    // Compute the mean for each joint
+    for (int i = 0; i < num_joints; ++i) {
+        means[i] = means[i] / count;
+    }
+
+    return means;
+}
+
+// Normalize each quaternion by dividing by the mean quaternion of its joint
+std::vector<Quaternion *> zscore(const std::vector<Quaternion *> &data) {
+    std::vector<Quaternion> means = compute_mean_per_joint(data, JOINT_COUNT);
+    std::vector<Quaternion> stdevs = compute_stdev(data, JOINT_COUNT, means);
+
+    std::vector<Quaternion *> normalized_data;
+    for (const auto &traj: data) {
+        auto *normalized_traj = new Quaternion[JOINT_COUNT];
+        for (int i = 0; i < JOINT_COUNT; ++i) {
+            normalized_traj[i] = (traj[i] - means[i]) / stdevs[i];
+        }
+        normalized_data.push_back(normalized_traj);
+    }
+    return normalized_data;
+}
+
+
 float *Dtw::wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
                  std::function<float(const Quaternion *, const Quaternion *,
                                      const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float g, float w_max) {
@@ -140,7 +178,8 @@ float *Dtw::wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Q
 }
 
 std::vector<Quaternion *> Dtw::normalize_trajectory(const std::vector<Quaternion *> &trajectory,
-                                                    const std::vector<std::pair<Quaternion, Quaternion>> &max_rotations) {
+                                                    const std::vector<std::pair<Quaternion, Quaternion> > &
+                                                    max_rotations) {
     std::vector<Quaternion *> normalized_trajectory = deep_copy(trajectory);
     for (auto &quats: normalized_trajectory) {
         for (int i = 0; i < JOINT_COUNT; ++i) {

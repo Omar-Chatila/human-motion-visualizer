@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <functional>
+#include <armadillo>
 #include "distance_measures.h"
 #include "algo_settings.h"
 

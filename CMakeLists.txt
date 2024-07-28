@@ -6,6 +6,13 @@ set(CMAKE_CXX_STANDARD 23)
 # Add -O3 optimization flag
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
 
+# Set the path to your local Armadillo installation
+set(ARMADILLO_ROOT "include/armadillo-14.0.1")
+set(CMAKE_PREFIX_PATH ${ARMADILLO_ROOT})
+
+# Find and include Armadillo
+find_package(Armadillo REQUIRED)
+
 # Add the filesystem library for GCC and Clang
 if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -lstdc++fs")
@@ -69,10 +76,10 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         src/opengl/
         src/parsing/
         src/misc/
+        ${ARMADILLO_INCLUDE_DIRS}
 )
 
-# Link libraries
-target_link_libraries(${PROJECT_NAME} PUBLIC glfw)
+target_link_libraries(${PROJECT_NAME} PUBLIC ${ARMADILLO_LIBRARIES} glfw OpenGL::GL GLEW::GLEW imgui ${CMAKE_DL_LIBS})
 
 add_library(imgui STATIC
         # Main Imgui files
@@ -119,4 +126,4 @@ if (WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE
             opengl32 # Link against OpenGL32 library explicitly on Windows
     )
-endif()
+endif ()

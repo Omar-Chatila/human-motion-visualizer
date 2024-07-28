@@ -26,7 +26,6 @@ Trajectoy_analysis::perform_standardized_DTW(const vector<Quaternion *> &inp_tra
     else
         c_matrix = Dtw::standardized_dtw(normalized_inp_traj, normalized_ref_traj, weightFunctions[dist - 4]);
     auto pair = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
-    std::cout << pair.second.size() << std::endl;
     return {pair.first, pair.second, c_matrix};
 }
 

@@ -45,7 +45,6 @@ addSlider(const char *label, bool &is_visible, float &weight) {
 void SetupLayer::onRender() {
     if (ImGui::Begin("Settings")) {
         if (ImGui::BeginTabBar("SettingsTabBar")) {
-
             if (ImGui::BeginTabItem("Algorithm Settings")) {
                 showAlgorithmSettings();
                 ImGui::EndTabItem();
@@ -117,7 +116,7 @@ void SetupLayer::jointParameters() {
         ImGui::Dummy({100.0f, 10.0f});
 
         ImGui::SeparatorText("Spine");
-// Add sliders for spine joints
+        // Add sliders for spine joints
         addSlider("Skullbase", settings.selected_joints[Joint::skullbase],
                   settings.joint_weights[Joint::skullbase]);
 
@@ -129,7 +128,7 @@ void SetupLayer::jointParameters() {
                   settings.joint_weights[Joint::vc7]);
 
         ImGui::SeparatorText("Left Arm");
-// Add sliders for left arm joints
+        // Add sliders for left arm joints
         addSlider("L_Sternoclavicular", settings.selected_joints[Joint::l_sternoclavicular],
                   settings.joint_weights[Joint::l_sternoclavicular]);
         addSlider("L_Shoulder", settings.selected_joints[Joint::l_shoulder],
@@ -140,7 +139,7 @@ void SetupLayer::jointParameters() {
                   settings.joint_weights[Joint::l_wrist]);
 
         ImGui::SeparatorText("Right Arm");
-// Add sliders for right arm joints
+        // Add sliders for right arm joints
         addSlider("R_Sternoclavicular", settings.selected_joints[Joint::r_sternoclavicular],
                   settings.joint_weights[Joint::r_sternoclavicular]);
         addSlider("R_Shoulder", settings.selected_joints[Joint::r_shoulder],
@@ -151,7 +150,7 @@ void SetupLayer::jointParameters() {
                   settings.joint_weights[Joint::r_wrist]);
 
         ImGui::SeparatorText("Left Leg");
-// Add sliders for left leg joints
+        // Add sliders for left leg joints
         addSlider("L_Hip", settings.selected_joints[Joint::l_hip],
                   settings.joint_weights[Joint::l_hip]);
         addSlider("L_Knee", settings.selected_joints[Joint::l_knee],
@@ -160,7 +159,7 @@ void SetupLayer::jointParameters() {
                   settings.joint_weights[Joint::l_ankle]);
 
         ImGui::SeparatorText("Right Leg");
-// Add sliders for right leg joints
+        // Add sliders for right leg joints
         addSlider("R_Hip", settings.selected_joints[Joint::r_hip],
                   settings.joint_weights[Joint::r_hip]);
         addSlider("R_Knee", settings.selected_joints[Joint::r_knee],
@@ -172,8 +171,10 @@ void SetupLayer::jointParameters() {
 }
 
 void SetupLayer::showAlgorithmSettings() {
-    const char *distanceOptions[] = {"PHI_1", "PHI_2", "PHI_3", "PHI_4", "PHI_1_WEIGHTED", "PHI_2_WEIGHTED",
-                                     "PHI_3_WEIGHTED", "PHI_4_WEIGHTED"};
+    const char *distanceOptions[] = {
+        "PHI_1", "PHI_2", "PHI_3", "PHI_4", "PHI_1_WEIGHTED", "PHI_2_WEIGHTED",
+        "PHI_3_WEIGHTED", "PHI_4_WEIGHTED"
+    };
     static int distanceMetric = 3;
     static int wdtw_distanceMetric = 3;
     static int wddtw_distanceMetric = 3;
@@ -181,10 +182,17 @@ void SetupLayer::showAlgorithmSettings() {
     static int twed_distanceMetric = 3;
     static int lcss_distanceMetric = 3;
     static int frechet_distanceMetric = 3;
+    static int quaternion_mode = 0;
 
     AlgoSettings &settings = AlgoSettings::getInstance();
 
-    if (ImGui::BeginChild("Algorithm Settings Child")) {
+    if (ImGui::BeginChild("Algorithm Settings")) {
+        ImGui::Text("Quaternion Mode");
+        ImGui::RadioButton("Original", &quaternion_mode, 0);
+        ImGui::SameLine();
+        ImGui::RadioButton("Normalized", &quaternion_mode, 1);
+        settings.standardized = quaternion_mode == 1;
+
         // DTW
         ImGui::Separator();
         ImGui::Text("DTW Settings");

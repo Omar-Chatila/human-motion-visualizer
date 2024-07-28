@@ -15,6 +15,8 @@ public:
 
     void operator=(const AlgoSettings &) = delete;
 
+    bool standardized;
+
     std::array<bool, JOINT_COUNT> selected_joints{};
     std::array<float, JOINT_COUNT> joint_weights{};
 
@@ -52,12 +54,12 @@ public:
 
 private:
     AlgoSettings()
-            : dtw_distance(Distances::PHI_4), edr_epsilon(0.3f), edr_distance(Distances::PHI_4),
-              wdtw_g(0.005f), wdtw_w_max(1.0f), wdtw_distance(Distances::PHI_4),
-              wddtw_g(0.005f), wddtw_w_max(1.0f), wddtw_distance(Distances::PHI_4),
-              twed_nu(0.3f), twed_lambda(1.0f), twed_distance(Distances::PHI_4),
-              lcss_epsilon(0.3f), lcss_delta(5.0f), lcss_distance(Distances::PHI_4),
-              frechet_distance(Distances::PHI_4), localWeights(Vec3D(2.0f, 1.0f, 1.0f)) {
+        : standardized(false), dtw_distance(Distances::PHI_4), edr_epsilon(0.3f), edr_distance(Distances::PHI_4),
+          wdtw_g(0.005f), wdtw_w_max(1.0f), wdtw_distance(Distances::PHI_4),
+          wddtw_g(0.005f), wddtw_w_max(1.0f), wddtw_distance(Distances::PHI_4),
+          twed_nu(0.3f), twed_lambda(1.0f), twed_distance(Distances::PHI_4),
+          lcss_epsilon(0.3f), lcss_delta(5.0f), lcss_distance(Distances::PHI_4),
+          frechet_distance(Distances::PHI_4), localWeights(Vec3D(2.0f, 1.0f, 1.0f)) {
         std::fill(selected_joints.begin(), selected_joints.end(), true);
         std::fill(joint_weights.begin(), joint_weights.end(), 1.0f);
     }

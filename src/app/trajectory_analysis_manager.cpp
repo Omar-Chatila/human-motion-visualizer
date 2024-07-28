@@ -4,8 +4,8 @@
 
 TrajectoryAnalysisManager::TrajectoryAnalysisManager(std::string inputFile, std::string refFile,
                                                      Trajectories *p_inputTrajectories, Trajectories *p_refTrajectories)
-        : inputFile(std::move(inputFile)), refFile(std::move(refFile)), inputTrajectories(p_inputTrajectories),
-          refTrajectories(p_refTrajectories), analysis(nullptr) {
+    : inputFile(std::move(inputFile)), refFile(std::move(refFile)), inputTrajectories(p_inputTrajectories),
+      refTrajectories(p_refTrajectories), analysis(nullptr) {
     this->refFrames = this->refTrajectories->getFrames();
     this->inputFrames = this->inputTrajectories->getFrames();
     analysis = new Trajectoy_analysis(*p_inputTrajectories, *p_refTrajectories);
@@ -20,23 +20,29 @@ TrajectoryAnalysisManager::~TrajectoryAnalysisManager() {
 
 void TrajectoryAnalysisManager::performAnalysis() {
     AlgoSettings &settings = AlgoSettings::getInstance();
+    auto q_input_trajectories = settings.standardized
+                                    ? inputTrajectories->get_normalized_quaternions()
+                                    : inputTrajectories->get_quatTrajectories();
+    auto q_ref_trajectories = settings.standardized
+                                  ? refTrajectories->get_normalized_quaternions()
+                                  : refTrajectories->get_quatTrajectories();
     alignment = Trajectoy_analysis::perform_DTW(
-            inputTrajectories->get_quatTrajectories(),
-            refTrajectories->get_quatTrajectories(), settings.dtw_distance);
+        q_input_trajectories,
+        refTrajectories->get_quatTrajectories(), settings.dtw_distance);
     IM_ASSERT(!std::get<1>(alignment).empty());
-    wdtw_alignment = Trajectoy_analysis::perform_WDTW(inputTrajectories->get_quatTrajectories(),
+    wdtw_alignment = Trajectoy_analysis::perform_WDTW(q_input_trajectories,
                                                       refTrajectories->get_quatTrajectories(), settings.wdtw_g,
                                                       settings.wdtw_w_max, settings.wdtw_distance);
-    wddtw_alignment = Trajectoy_analysis::perform_WDDTW(inputTrajectories->get_quatTrajectories(),
+    wddtw_alignment = Trajectoy_analysis::perform_WDDTW(q_input_trajectories,
                                                         refTrajectories->get_quatTrajectories(), settings.wddtw_g,
                                                         settings.wddtw_w_max, settings.wddtw_distance);
-    ssc1_alignment = Trajectoy_analysis::perform_SSC1_DTW(inputTrajectories->get_quatTrajectories(),
+    ssc1_alignment = Trajectoy_analysis::perform_SSC1_DTW(q_input_trajectories,
                                                           refTrajectories->get_quatTrajectories(),
                                                           settings.dtw_distance);
-    ssc2_alignment = Trajectoy_analysis::perform_SSC2_DTW(inputTrajectories->get_quatTrajectories(),
+    ssc2_alignment = Trajectoy_analysis::perform_SSC2_DTW(q_input_trajectories,
                                                           refTrajectories->get_quatTrajectories(),
                                                           settings.dtw_distance);
-    lw_alignment = Trajectoy_analysis::perform_LW_DTW(inputTrajectories->get_quatTrajectories(),
+    lw_alignment = Trajectoy_analysis::perform_LW_DTW(q_input_trajectories,
                                                       refTrajectories->get_quatTrajectories(), settings.dtw_distance,
                                                       settings.localWeights);
 
@@ -46,28 +52,28 @@ void TrajectoryAnalysisManager::performAnalysis() {
     algorithms_results[SSC2_DTW] = std::get<float>(ssc2_alignment);
     algorithms_results[LW_DTW] = std::get<float>(lw_alignment);
     algorithms_results[WDTW] = std::get<float>(wdtw_alignment);
-    algorithms_results[EDR] = Trajectoy_analysis::perform_EDR_Quat(inputTrajectories->get_quatTrajectories(),
+    algorithms_results[EDR] = Trajectoy_analysis::perform_EDR_Quat(q_input_trajectories,
                                                                    refTrajectories->get_quatTrajectories(),
                                                                    settings.edr_distance,
                                                                    settings.edr_epsilon);
-    algorithms_results[TWED] = Trajectoy_analysis::perform_TWED_Quat(inputTrajectories->get_quatTrajectories(),
+    algorithms_results[TWED] = Trajectoy_analysis::perform_TWED_Quat(q_input_trajectories,
                                                                      refTrajectories->get_quatTrajectories(),
                                                                      settings.twed_distance,
                                                                      settings.twed_nu,
                                                                      settings.twed_lambda);
-    algorithms_results[LCSS] = Trajectoy_analysis::perform_LCSS_Quat(inputTrajectories->get_quatTrajectories(),
+    algorithms_results[LCSS] = Trajectoy_analysis::perform_LCSS_Quat(q_input_trajectories,
                                                                      refTrajectories->get_quatTrajectories(),
                                                                      settings.lcss_distance,
                                                                      settings.lcss_epsilon,
                                                                      settings.lcss_delta);
     algorithms_results[FRECHET] = Trajectoy_analysis::perform_FRECHET_Pos(
-            inputTrajectories->get_positions_trajectories(),
-            refTrajectories->get_positions_trajectories(),
-            settings.frechet_distance);
+        inputTrajectories->get_positions_trajectories(),
+        refTrajectories->get_positions_trajectories(),
+        settings.frechet_distance);
     algorithms_results[FRECHET_QUAT] = Trajectoy_analysis::perform_FRECHET_Quat(
-            inputTrajectories->get_quatTrajectories(),
-            refTrajectories->get_quatTrajectories(),
-            settings.frechet_distance);
+        q_input_trajectories,
+        refTrajectories->get_quatTrajectories(),
+        settings.frechet_distance);
     // TODO: Placeholder for LCDFM
     algorithms_results[LC_FRECHET] = static_cast<float>(rand() % 10);
     algorithms_results[WDDTW] = std::get<float>(wddtw_alignment);
@@ -76,8 +82,8 @@ void TrajectoryAnalysisManager::performAnalysis() {
 void TrajectoryAnalysisManager::setSegmentsAndMatchings() {
     /*for (const auto &matching: this->matching_algorithms)
         delete matching;*/
-    int n = static_cast<int>(inputTrajectories->get_quatTrajectories().size());
-    int m = static_cast<int>(refTrajectories->get_quatTrajectories().size());
+    const int n = static_cast<int>(inputTrajectories->get_quatTrajectories().size());
+    const int m = static_cast<int>(refTrajectories->get_quatTrajectories().size());
     // Classic DTW
     auto cdtw_segments = calcSegmentsAligned(std::get<1>(alignment), inputFrames, refFrames);
     auto cdtw_matching = new Matching(CDTW, std::get<2>(alignment), std::get<1>(alignment), cdtw_segments, n, m,
