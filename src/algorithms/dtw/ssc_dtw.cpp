@@ -3,7 +3,7 @@
 #define INF 1000.0f
 #define INDEX4(n, m) ((n) * (M + 2) + (m))
 
-float *Dtw::ss1_dtw(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
+float *Dtw::ss1_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
                     std::function<float(const Quaternion *, const Quaternion *,
                                         const std::array<bool, JOINT_COUNT> &)> &func) {
     const size_t N = inp_traj.size();
@@ -26,10 +26,10 @@ float *Dtw::ss1_dtw(const vector<Quaternion *> &inp_traj, const vector<Quaternio
     for (int n = 2; n < N + 2; ++n) {
         for (int m = 2; m < M + 2; ++m) {
             S[INDEX4(n, m)] = std::min({
-                                               S[INDEX4(n - 1, m - 1)],
-                                               S[INDEX4(n - 2, m - 1)],
-                                               S[INDEX4(n - 1, m - 2)]
-                                       }) + SELECT_F(n - 2, m - 2);
+                                  S[INDEX4(n - 1, m - 1)],
+                                  S[INDEX4(n - 2, m - 1)],
+                                  S[INDEX4(n - 1, m - 2)]
+                              }) + SELECT_F(n - 2, m - 2);
         }
     }
     return S;
@@ -58,16 +58,16 @@ float *Dtw::ss1_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector
     for (int n = 2; n < N + 2; ++n) {
         for (int m = 2; m < M + 2; ++m) {
             S[INDEX4(n, m)] = std::min({
-                                               S[INDEX4(n - 1, m - 1)],
-                                               S[INDEX4(n - 2, m - 1)],
-                                               S[INDEX4(n - 1, m - 2)]
-                                       }) + WEIGHT_F(n - 2, m - 2);
+                                  S[INDEX4(n - 1, m - 1)],
+                                  S[INDEX4(n - 2, m - 1)],
+                                  S[INDEX4(n - 1, m - 2)]
+                              }) + WEIGHT_F(n - 2, m - 2);
         }
     }
     return S;
 }
 
-std::pair<float, std::vector<int>> Dtw::get_cost_and_alignment_ss1(float *D, int N, int M) {
+std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment_ss1(float *D, int N, int M) {
     int index = (N + 2) * (M + 2) - 1;
     std::vector<int> alignment;
     const float cost = D[index];
@@ -88,10 +88,10 @@ std::pair<float, std::vector<int>> Dtw::get_cost_and_alignment_ss1(float *D, int
     }
     std::reverse(alignment.begin(), alignment.end());
     free(D);
-    return {cost, alignment};
+    return {std::isnan(cost) ? 1000000.0f : cost, alignment};
 }
 
-float *Dtw::ssc2_dtw(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
+float *Dtw::ssc2_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
                      std::function<float(const Quaternion *, const Quaternion *,
                                          const std::array<float, JOINT_COUNT> &)> &func) {
     const size_t N = inp_traj.size();
@@ -121,19 +121,19 @@ float *Dtw::ssc2_dtw(const vector<Quaternion *> &inp_traj, const vector<Quaterni
             float cost_n_2_m = n > 4 ? WEIGHT_F(n - 5, m - 3) : INF;
             float cost_n_m_2 = m > 4 ? WEIGHT_F(n - 3, m - 5) : INF;
             D[INDEX2(n, m, M)] = std::min({
-                                                  D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
-                                                  D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
-                                                  D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
-                                                  D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
-                                                  D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
-                                          });
+                D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
+                D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
+                D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
+                D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
+                D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
+            });
         }
     }
     //write_matrix_to_file(D, N + 3, M + 3, "SSC2");
     return D;
 }
 
-float *Dtw::ssc2_dtw(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
+float *Dtw::ssc2_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
                      std::function<float(const Quaternion *, const Quaternion *,
                                          const std::array<bool, JOINT_COUNT> &)> &func) {
     const size_t N = inp_traj.size();
@@ -163,22 +163,23 @@ float *Dtw::ssc2_dtw(const vector<Quaternion *> &inp_traj, const vector<Quaterni
             float cost_n_2_m = n > 4 ? SELECT_F(n - 5, m - 3) : INF;
             float cost_n_m_2 = m > 4 ? SELECT_F(n - 3, m - 5) : INF;
             D[INDEX2(n, m, M)] = std::min({
-                                                  D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
-                                                  D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
-                                                  D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
-                                                  D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
-                                                  D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
-                                          });
+                D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
+                D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
+                D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
+                D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
+                D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
+            });
         }
     }
     //write_matrix_to_file(D, N + 3, M + 3, "SSC2");
     return D;
 }
 
-std::pair<float, std::vector<int>> Dtw::get_cost_and_alignment_ss2(float *D, int N, int M) {
+std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment_ss2(float *D, int N, int M) {
     int index = (N + 3) * (M + 3) - 1;
     std::vector<int> alignment;
-    const float cost = D[index];
+    float cost = D[index];
+    if (cost < 0 || cost > 1000000) cost = 0.0f;
     const int ROW = M + 3;
     while (index / (M + 3) > 3 && index % (M + 3) > 3) {
         alignment.push_back(index - 3 * ROW - 3);
@@ -201,5 +202,83 @@ std::pair<float, std::vector<int>> Dtw::get_cost_and_alignment_ss2(float *D, int
     }
     std::reverse(alignment.begin(), alignment.end());
     free(D);
-    return {cost, alignment};
+    return {std::isnan(cost) ? 1000000.0f : cost, alignment};
 }
+
+float *Dtw::ss1_dtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<EulerAngles *> &ref_traj,
+                    bool weighted) {
+    const size_t N = inp_traj.size();
+    const size_t M = ref_traj.size();
+
+    auto *S = (float *) malloc((N + 2) * (M + 2) * sizeof(float));
+
+    for (int n = 0; n < N + 2; ++n) {
+        S[INDEX4(n, 0)] = INF;
+        S[INDEX4(n, 1)] = INF;
+    }
+    for (int m = 0; m < M + 2; ++m) {
+        S[INDEX4(0, m)] = INF;
+        S[INDEX4(1, m)] = INF;
+    }
+
+    S[INDEX4(0, 0)] = 0;
+    S[INDEX4(1, 1)] = weighted
+                          ? EULER_FUNC_W(0, 0)
+                          : EULER_FUNC_S(0, 0);
+
+    for (int n = 2; n < N + 2; ++n) {
+        for (int m = 2; m < M + 2; ++m) {
+            float cost = weighted
+                             ? EULER_FUNC_W(n - 2, m - 2)
+                             : EULER_FUNC_S(n - 2, m - 2);
+            S[INDEX4(n, m)] = std::min({
+                                  S[INDEX4(n - 1, m - 1)],
+                                  S[INDEX4(n - 2, m - 1)],
+                                  S[INDEX4(n - 1, m - 2)]
+                              }) + cost;
+        }
+    }
+    return S;
+}
+
+float *Dtw::ssc2_dtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<EulerAngles *> &ref_traj,
+                     bool weighted) {
+    const size_t N = inp_traj.size();
+    const size_t M = ref_traj.size();
+    auto *D = new float[(N + 3) * (M + 3)];
+
+    // Initial values
+    for (int n = 0; n < N + 3; ++n) {
+        D[INDEX2(n, 0, M)] = INF;
+        D[INDEX2(n, 1, M)] = INF;
+        D[INDEX2(n, 2, M)] = INF;
+    }
+    for (int m = 0; m < M + 3; ++m) {
+        D[INDEX2(0, m, M)] = INF;
+        D[INDEX2(1, m, M)] = INF;
+        D[INDEX2(2, m, M)] = INF;
+    }
+
+    D[INDEX2(3, 3, M)] = weighted ? EULER_FUNC_W(0, 0) : EULER_FUNC_S(0, 0);
+
+    for (int n = 3; n < N + 3; ++n) {
+        for (int m = 3; m < M + 3; ++m) {
+            if (n == 3 && m == 3) continue;
+            float cost_n_m = weighted ? EULER_FUNC_W(n - 3, m - 3) : EULER_FUNC_S(n - 3, m - 3);
+            float cost_n_1_m = n > 3 ? (weighted ? EULER_FUNC_W(n - 4, m - 3) : EULER_FUNC_S(n - 4, m - 3)) : INF;
+            float cost_n_m_1 = m > 3 ? (weighted ? EULER_FUNC_W(n - 3, m - 4) : EULER_FUNC_S(n - 3, m - 4)) : INF;
+            float cost_n_2_m = n > 4 ? (weighted ? EULER_FUNC_W(n - 5, m - 3) : EULER_FUNC_S(n - 5, m - 3)) : INF;
+            float cost_n_m_2 = m > 4 ? (weighted ? EULER_FUNC_W(n - 3, m - 5) : EULER_FUNC_S(n - 3, m - 5)) : INF;
+            D[INDEX2(n, m, M)] = std::min({
+                D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
+                D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
+                D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
+                D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
+                D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
+            });
+        }
+    }
+    //write_matrix_to_file(D, N + 3, M + 3, "SSC2");
+    return D;
+}
+

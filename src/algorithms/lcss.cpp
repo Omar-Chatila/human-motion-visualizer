@@ -16,6 +16,13 @@ bool LCSS::match(Quaternion *vec1, Quaternion *vec2, float epsilon,
     return func(vec1, vec2, AlgoSettings::getInstance().selected_joints) < epsilon;
 }
 
+bool LCSS::match(EulerAngles *vec1, EulerAngles *vec2, float epsilon, bool weighted) {
+    if (weighted)
+        return ea_phi_1(vec1, vec2, AlgoSettings::getInstance().selected_joints) < epsilon;
+    return ea_phi_1_w(vec1, vec2, AlgoSettings::getInstance().joint_weights) < epsilon;
+}
+
+
 #define INDEX(x, y) ((x)* (m + 1) + (y))
 
 float
@@ -61,3 +68,26 @@ LCSS::lcss(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *
     delete[] L;
     return result;
 }
+
+float LCSS::lcss(const std::vector<EulerAngles *> &inpF, const std::vector<EulerAngles *> &refF, float epsilon,
+                 float delta, bool weighted) {
+    size_t n = inpF.size();
+    size_t m = refF.size();
+    auto *L = new float[(n + 1) * (m + 1)]();
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            if (static_cast<float>(std::abs(i - j)) <= delta &&
+                (weighted
+                     ? ea_phi_1_w(inpF[i - 1], refF[j - 1], AlgoSettings::getInstance().joint_weights) < epsilon
+                     : ea_phi_1(inpF[i - 1], refF[j - 1], AlgoSettings::getInstance().selected_joints) < epsilon)) {
+                L[INDEX(i, j)] = 1 + L[INDEX(i - 1, j - 1)];
+            } else {
+                L[INDEX(i, j)] = std::max(L[INDEX(i - 1, j)], L[INDEX(i, j - 1)]);
+            }
+        }
+    }
+    float result = L[INDEX(n, m)];
+    delete[] L;
+    return result;
+}
+

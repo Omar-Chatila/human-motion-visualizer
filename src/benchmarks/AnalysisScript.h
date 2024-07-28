@@ -5,6 +5,7 @@
 #include <iomanip>
 #include <thread>
 #include <chrono>
+#include <input_parser.h>
 
 #include "data.h"
 #include "algo_settings.h"
@@ -22,26 +23,30 @@ map<string, Trajectories *> input_trajectories;
 map<string, Trajectories *> reference_trajectories;
 
 map<Algorithm, string> algorithmMap = {
-        {DTW,          "DTW"},
-        {WDTW,         "WDTW"},
-        {WDDTW,        "WDDTW"},
-        {SSC1_DTW,     "SSC1 DTW"},
-        {SSC2_DTW,     "SSC2 DTW"},
-        {LW_DTW,       "LW DTW"},
-        {EDR,          "EDR"},
-        {TWED,         "TW ED"},
-        {FRECHET,      "Frechet Vec"},
-        {FRECHET_QUAT, "Frechet Quat"},
-        {LC_FRECHET,   "LC Frechet"},
-        {LCSS,         "LCSS"}
+    {DTW, "DTW"},
+    {WDTW, "WDTW"},
+    {WDDTW, "WDDTW"},
+    {SSC1_DTW, "SSC1 DTW"},
+    {SSC2_DTW, "SSC2 DTW"},
+    {LW_DTW, "LW DTW"},
+    {EDR, "EDR"},
+    {TWED, "TW ED"},
+    {FRECHET, "Frechet Vec"},
+    {FRECHET_QUAT, "Frechet Quat"},
+    {LC_FRECHET, "LC Frechet"},
+    {LCSS, "LCSS"}
 };
 
 
-static const Distances AllFunctions[] = {PHI_1, PHI_2, PHI_3, PHI_4, PHI_1_WEIGHTED, PHI_2_WEIGHTED, PHI_3_WEIGHTED,
-                                         PHI_4_WEIGHTED};
-static const Vec3D LocalWeights[] = {{2.0f,       1.0f, 1.0f},
-                                     {sqrt(2.0f), 1.0f, 1.0f},
-                                     {1.5f,       1.0f, 1.0f}};
+static const Distances AllFunctions[] = {
+    PHI_1, PHI_2, PHI_3, PHI_4, PHI_1_WEIGHTED, PHI_2_WEIGHTED, PHI_3_WEIGHTED,
+    PHI_4_WEIGHTED
+};
+static const Vec3D LocalWeights[] = {
+    {2.0f, 1.0f, 1.0f},
+    {sqrt(2.0f), 1.0f, 1.0f},
+    {1.5f, 1.0f, 1.0f}
+};
 
 function<float(const Vec3D *, const Vec3D *)> vector_euclid = vec_dist;
 
@@ -50,30 +55,38 @@ namespace Joint {
     enum SubsetType {
         LowerBody, UpperBody, FullBody, MinimalEssential, Essential
     };
-    vector<Type> lower_body_subset = {l_hip, l_knee, l_ankle, r_hip, r_knee, r_ankle};
-    vector<Type> upper_body_subset = {HumanoidRoot, vl5, vt10, vc7, skullbase, l_sternoclavicular, l_shoulder,
-                                      l_elbow, l_wrist, r_sternoclavicular, r_shoulder, r_elbow, r_wrist};
-    vector<Type> full_body_subset = {HumanoidRoot, vl5, vt10, vc7, skullbase, l_sternoclavicular, l_shoulder,
-                                     l_elbow, l_wrist, r_sternoclavicular, r_shoulder, r_elbow, r_wrist, l_hip,
-                                     l_knee, l_ankle, r_hip, r_knee, r_ankle};
-    vector<Type> minimal_essential_subset = {HumanoidRoot, l_hip, r_hip, l_knee, r_knee, l_ankle, r_ankle};
-    vector<Type> essential_subset = {HumanoidRoot, vl5, vt10, vc7, skullbase, l_hip, r_hip, l_knee, r_knee,
-                                     l_ankle, r_ankle};
-    static const vector<Type> AllSets[] = {lower_body_subset, upper_body_subset, full_body_subset,
-                                           minimal_essential_subset, essential_subset};
 
+    vector<Type> lower_body_subset = {l_hip, l_knee, l_ankle, r_hip, r_knee, r_ankle};
+    vector<Type> upper_body_subset = {
+        HumanoidRoot, vl5, vt10, vc7, skullbase, l_sternoclavicular, l_shoulder,
+        l_elbow, l_wrist, r_sternoclavicular, r_shoulder, r_elbow, r_wrist
+    };
+    vector<Type> full_body_subset = {
+        HumanoidRoot, vl5, vt10, vc7, skullbase, l_sternoclavicular, l_shoulder,
+        l_elbow, l_wrist, r_sternoclavicular, r_shoulder, r_elbow, r_wrist, l_hip,
+        l_knee, l_ankle, r_hip, r_knee, r_ankle
+    };
+    vector<Type> minimal_essential_subset = {HumanoidRoot, l_hip, r_hip, l_knee, r_knee, l_ankle, r_ankle};
+    vector<Type> essential_subset = {
+        HumanoidRoot, vl5, vt10, vc7, skullbase, l_hip, r_hip, l_knee, r_knee,
+        l_ankle, r_ankle
+    };
+    static const vector<Type> AllSets[] = {
+        lower_body_subset, upper_body_subset, full_body_subset,
+        minimal_essential_subset, essential_subset
+    };
 }
 
 inline std::map<int, std::string> subsetMap = {
-        {0, "lower_body_subset"},
-        {1, "upper_body_subset"},
-        {2, "full_body_subset"},
-        {3, "minimal_essential_subset"},
-        {4, "essential_subset"}
+    {0, "lower_body_subset"},
+    {1, "upper_body_subset"},
+    {2, "full_body_subset"},
+    {3, "minimal_essential_subset"},
+    {4, "essential_subset"}
 };
 
-inline vector<array<bool, JOINT_COUNT>> getJointSelectionCombinations() {
-    vector<array<bool, JOINT_COUNT>> selectedJointsLists;
+inline vector<array<bool, JOINT_COUNT> > getJointSelectionCombinations() {
+    vector<array<bool, JOINT_COUNT> > selectedJointsLists;
     for (auto &subset: Joint::AllSets) {
         array<bool, JOINT_COUNT> selectedJoints{};
         for (Joint::Type type: subset) {
@@ -84,7 +97,7 @@ inline vector<array<bool, JOINT_COUNT>> getJointSelectionCombinations() {
     return selectedJointsLists;
 }
 
-inline vector<array<bool, JOINT_COUNT>> jointSubSets = getJointSelectionCombinations();
+inline vector<array<bool, JOINT_COUNT> > jointSubSets = getJointSelectionCombinations();
 
 inline void initFilesLocations() {
     string activity_folder;
@@ -117,7 +130,7 @@ inline void createTrajectories() {
     // Process input files
     for (const auto &inputFile: input_files) {
         cout << "Processing input file " << ++processedFiles << " of " << totalFiles << ": " << inputFile
-             << endl;
+                << endl;
         auto *inputParser = new Input_parser(inputFile.c_str());
         vector<Frame> inputFrames = inputParser->get_frames();
         auto *current_inp_trajectories = new Trajectories(inputFrames);
@@ -128,7 +141,7 @@ inline void createTrajectories() {
     // Process reference files
     for (const auto &refFile: ref_files) {
         cout << "Processing reference file " << ++processedFiles << " of " << totalFiles << ": " << refFile
-             << endl;
+                << endl;
         auto *refParser = new Input_parser(refFile.c_str());
         vector<Frame> refFrames = refParser->get_frames();
         auto *current_ref_trajectories = new Trajectories(refFrames);
@@ -161,7 +174,7 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
     auto in_q_traj = inp_trajectories->get_quatTrajectories();
     auto ref_q_traj = ref_trajectories->get_quatTrajectories();
 
-    pair<float, vector<int>> dtw_result;
+    pair<float, vector<int> > dtw_result;
     float cost = 0.0f;
     float segmentScore = 0.0f;
     array<int, 10> alignedSegments{};
@@ -368,7 +381,7 @@ void mergeCSVFiles(int numThreads) {
         }
         inputFile.close();
         std::remove(
-                ("algorithm_results_" + std::to_string(i) + ".csv").c_str()); // Optionally remove the temporary file
+            ("algorithm_results_" + std::to_string(i) + ".csv").c_str()); // Optionally remove the temporary file
     }
     outputFile.close();
 }
@@ -395,7 +408,7 @@ inline void runAnalysis() {
     std::chrono::duration<double> elapsed = end - start;
     int seconds = static_cast<int>(elapsed.count());
     std::cout << "Overall execution time: " << seconds / 3600 << ":" << seconds / 60 << ":" << seconds % 60
-              << std::endl;
+            << std::endl;
 
     mergeCSVFiles(LIMIT);
 }

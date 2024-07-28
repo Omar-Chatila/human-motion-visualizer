@@ -37,7 +37,7 @@ float pearsonCorrelation(const std::vector<float> &x, const std::vector<float> &
     return numerator / std::sqrt(denom_x * denom_y);
 }
 
-void calculateCorrelations(const std::vector<std::vector<float>> &costs, Eigen::MatrixXf &correlationMatrix) {
+void calculateCorrelations(const std::vector<std::vector<float> > &costs, Eigen::MatrixXf &correlationMatrix) {
     int algoCount = costs[0].size();
     correlationMatrix.resize(algoCount, algoCount);
 
@@ -56,14 +56,18 @@ void calculateCorrelations(const std::vector<std::vector<float>> &costs, Eigen::
 }
 
 void plotCorrelationMatrix(const Eigen::MatrixXf &correlationMatrix) {
-    const char *algorithmNames[] = {"DTW", "WDTW", "WDDTW", "SSC1 DTW", "SSC2 DTW", "LW DTW", "EDR", "TWED", "FRECHET",
-                                    "FRECHET_QUAT", "LC_FRECHET",
-                                    "LCSS"};
+    const char *algorithmNames[] = {
+        "DTW", "WDTW", "WDDTW", "SSC1 DTW", "SSC2 DTW", "LW DTW", "EDR", "TWED", "FRECHET",
+        "FRECHET_QUAT", "LC_FRECHET",
+        "LCSS"
+    };
     // cheap fix for reversed y-Axis...
-    const char *algorithmNames_r[] = {"LCSS", "LC_FRECHET", "FRECHET_QUAT", "FRECHET", "TWED", "EDR", "LW DTW",
-                                      "SSC2 DTW",
-                                      "SSC1 DTW",
-                                      "WDDTW", "WDTW", "DTW"};
+    const char *algorithmNames_r[] = {
+        "LCSS", "LC_FRECHET", "FRECHET_QUAT", "FRECHET", "TWED", "EDR", "LW DTW",
+        "SSC2 DTW",
+        "SSC1 DTW",
+        "WDDTW", "WDTW", "DTW"
+    };
 
     int numAlgorithms = correlationMatrix.cols();
 
@@ -127,7 +131,7 @@ void ResultLayer::onRender() {
         ImGui::TableHeadersRow();
 
         // Find the top 3 costs for each column (excluding filename and LCSS)
-        std::vector<std::vector<float>> top3Costs(ALGO_COUNT);
+        std::vector<std::vector<float> > top3Costs(ALGO_COUNT);
         for (int i = 0; i < ALGO_COUNT - 1; i++) {
             std::vector<float> costs;
             for (const auto &info: data->motionFileProcessor->trajectoryInfos) {
@@ -156,7 +160,7 @@ void ResultLayer::onRender() {
         for (const auto &info: data->motionFileProcessor->trajectoryInfos) {
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            ImGui::Text("#%d: %s", fileIndex++, info.reference.c_str());
+            ImGui::Text("#%d: %s", fileIndex++, cropString(info.reference).c_str());
             for (int i = 0; i < ALGO_COUNT; i++) {
                 ImGui::TableNextColumn();
                 float cost = info.costs[i];
@@ -189,7 +193,7 @@ void ResultLayer::onRender() {
 
     // Plot correlations
     Eigen::MatrixXf correlationMatrix;
-    std::vector<std::vector<float>> costs;
+    std::vector<std::vector<float> > costs;
     for (const auto &info: data->motionFileProcessor->trajectoryInfos) {
         costs.push_back(info.costs);
     }

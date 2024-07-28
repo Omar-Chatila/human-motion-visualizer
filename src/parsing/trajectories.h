@@ -3,6 +3,7 @@
 
 #include "util.h"
 #include <vector>
+#include <cassert>
 
 class Trajectories {
 private:
@@ -47,6 +48,7 @@ public:
             }
             normalized_quaternions[i] = quaternions;
         }
+        assert(quaternions_per_joint.size() == angles_per_joint.size());
     }
 
     ~Trajectories() {

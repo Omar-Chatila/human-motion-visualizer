@@ -32,7 +32,7 @@ set(PROJ_SOURCES
         src/algorithms/edit_distance.cpp
         src/algorithms/frechet.cpp
         src/algorithms/lcss.cpp
-        src/algorithms/trajectory_analysis.cpp
+        src/algorithms/algorithm_executor.cpp
         src/app/main.cpp
         src/app/trajectory_analysis_manager.cpp
         src/app/motion_file_processor.cpp

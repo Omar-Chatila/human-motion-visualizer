@@ -1,5 +1,6 @@
 #include "motion_file_processor.h"
 #include <imgui.h>
+#include <input_parser.h>
 
 MotionFileProcessor::MotionFileProcessor(Activity p_activity) : activity(p_activity) {
     initFileLocations();
@@ -49,7 +50,7 @@ void MotionFileProcessor::processAllFiles() {
     // Process input files
     for (const auto &inputFile: input_files) {
         std::cout << "Processing input file " << ++processedFiles << " of " << totalFiles << ": " << inputFile
-                  << std::endl;
+                << std::endl;
         auto *inputParser = new Input_parser(inputFile.c_str());
         std::vector<Frame> inputFrames = inputParser->get_frames();
         auto *current_inp_trajectories = new Trajectories(inputFrames);
@@ -60,7 +61,7 @@ void MotionFileProcessor::processAllFiles() {
     // Process reference files
     for (const auto &refFile: ref_files) {
         std::cout << "Processing reference file " << ++processedFiles << " of " << totalFiles << ": " << refFile
-                  << std::endl;
+                << std::endl;
         auto *refParser = new Input_parser(refFile.c_str());
         std::vector<Frame> refFrames = refParser->get_frames();
         auto *current_ref_trajectories = new Trajectories(refFrames);
@@ -75,8 +76,8 @@ void MotionFileProcessor::createTrajectoryAnalysisManagers() {
             Trajectories *inputTrajectories = *input_trajectories[inputFile].begin();
             Trajectories *refTrajectories = *reference_trajectories[refFile].begin();
             trajectoryManagers[{inputFile, refFile}] = new TrajectoryAnalysisManager(inputFile, refFile,
-                                                                                     inputTrajectories,
-                                                                                     refTrajectories);
+                inputTrajectories,
+                refTrajectories);
         }
     }
 }

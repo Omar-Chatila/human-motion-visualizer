@@ -30,8 +30,8 @@ inline float manhattan(const Vec3D &a, const Vec3D &b) {
 
 inline float minkowski(const Vec3D &a, const Vec3D &b, float p = 2) {
     return std::pow(
-            std::pow(std::abs(a.x - b.x), p) + std::pow(std::abs(a.y - b.y), p) + std::pow(std::abs(a.z - b.z), p),
-            1 / p);
+        std::pow(std::abs(a.x - b.x), p) + std::pow(std::abs(a.y - b.y), p) + std::pow(std::abs(a.z - b.z), p),
+        1 / p);
 }
 
 inline float maximum_norm(const Vec3D &a, const Vec3D &b) {
@@ -68,45 +68,51 @@ inline float hamming_distance(const Vec3D &a, const Vec3D &b) {
     return a.x == b.x + a.y == b.y + a.z == b.z;
 }
 
+constexpr float TWO_PI = 2.0f * PI;
+
 // 3.2 Euclidean Distance between the Euler Angles
-inline float d(float a, float b) {
-    return std::min(std::abs(a - b), 2 * PI - std::abs(a - b));
+inline float d(const float a, const float b) {
+    return std::min(std::abs(a - b), TWO_PI - std::abs(a - b));
 }
 
 inline float
-ea_phi_1(const EulerAngles *first, const EulerAngles *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+ea_phi_1(const EulerAngles *first, const EulerAngles *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
-        if (selectedJoints[i])
-            distance += sqrtf(
-                    std::pow(d(first[i].pitch, second[i].pitch), 2) + std::pow(d(first[i].roll, second[i].roll), 2) +
-                    std::pow(d(first[i].yaw, second[i].yaw), 2));
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i]) {
+            float pitch_diff = d(first[i].pitch, second[i].pitch);
+            float roll_diff = d(first[i].roll, second[i].roll);
+            float yaw_diff = d(first[i].yaw, second[i].yaw);
+            distance += pitch_diff * pitch_diff + roll_diff * roll_diff + yaw_diff * yaw_diff;
+        }
     }
-    return distance;
+    return sqrtf(distance);
 }
 
 inline float
-ea_phi_1_w(const EulerAngles *first, const EulerAngles *second, const std::array<float, JOINT_COUNT> jointW) {
+ea_phi_1_w(const EulerAngles *first, const EulerAngles *second, const std::array<float, JOINT_COUNT> &jointW) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
-        distance += jointW[i] * sqrtf(
-                std::pow(d(first[i].pitch, second[i].pitch), 2) + std::pow(d(first[i].roll, second[i].roll), 2) +
-                std::pow(d(first[i].yaw, second[i].yaw), 2));
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        float pitch_diff = d(first[i].pitch, second[i].pitch);
+        float roll_diff = d(first[i].roll, second[i].roll);
+        float yaw_diff = d(first[i].yaw, second[i].yaw);
+        distance += jointW[i] * (pitch_diff * pitch_diff + roll_diff * roll_diff + yaw_diff * yaw_diff);
     }
-    return distance;
+    return sqrtf(distance);
 }
+
 
 // NOT FOR BENCHMARKING!!
 inline float
-q_phi_1(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+q_phi_1(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         if (selectedJoints[i]) {
             EulerAngles a = ToEulerAngles(first[i]);
             EulerAngles b = ToEulerAngles(second[i]);
             distance += sqrtf(
-                    std::pow(d(a.pitch, b.pitch), 2) + std::pow(d(a.roll, b.roll), 2) +
-                    std::pow(d(a.yaw, b.yaw), 2));
+                std::pow(d(a.pitch, b.pitch), 2) + std::pow(d(a.roll, b.roll), 2) +
+                std::pow(d(a.yaw, b.yaw), 2));
         }
     }
     return distance;
@@ -114,14 +120,14 @@ q_phi_1(const Quaternion *first, const Quaternion *second, const std::array<bool
 
 // NOT FOR BENCHMARKING!!
 inline float
-q_phi_1_w(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> jointW) {
+q_phi_1_w(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> &jointW) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         EulerAngles a = ToEulerAngles(first[i]);
         EulerAngles b = ToEulerAngles(second[i]);
         distance += jointW[i] * sqrtf(
-                std::pow(d(a.pitch, b.pitch), 2) + std::pow(d(a.roll, b.roll), 2) +
-                std::pow(d(a.yaw, b.yaw), 2));
+            std::pow(d(a.pitch, b.pitch), 2) + std::pow(d(a.roll, b.roll), 2) +
+            std::pow(d(a.yaw, b.yaw), 2));
     }
     return distance;
 }
@@ -132,9 +138,9 @@ inline float q_min(const Quaternion &q1, const Quaternion &q2) {
 }
 
 inline float
-q_phi_2(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+q_phi_2(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         if (selectedJoints[i])
             distance += q_min(first[i], second[i]);
     }
@@ -142,9 +148,9 @@ q_phi_2(const Quaternion *first, const Quaternion *second, const std::array<bool
 }
 
 inline float
-q_phi_2_weight(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> jointWeights) {
+q_phi_2_weight(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> &jointWeights) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         distance += jointWeights[i] * q_min(first[i], second[i]);
     }
     return distance;
@@ -152,9 +158,9 @@ q_phi_2_weight(const Quaternion *first, const Quaternion *second, const std::arr
 
 // 3.4 Inner Product of Unit Quaternions
 inline float
-q_phi_3(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+q_phi_3(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         if (selectedJoints[i])
             distance += std::min(std::acosf(first[i] * second[i]), PI - std::acosf(first[i] * second[i]));
     }
@@ -162,9 +168,9 @@ q_phi_3(const Quaternion *first, const Quaternion *second, const std::array<bool
 }
 
 inline float
-q_phi_3_weight(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> jointWeights) {
+q_phi_3_weight(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> &jointWeights) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         distance += jointWeights[i] * std::acosf(first[i] * second[i]);
     }
     return distance;
@@ -172,9 +178,9 @@ q_phi_3_weight(const Quaternion *first, const Quaternion *second, const std::arr
 
 // Metrics for 3D Rotations: Comparison and Analysis Du Q. Huynh: phi_4 Formel 20
 inline float
-q_phi_4(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> selectedJoints) {
+q_phi_4(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         if (selectedJoints[i])
             distance += 1 - std::abs(first[i] * second[i]);
     }
@@ -185,7 +191,7 @@ inline float
 q_phi_4_weighted(const Quaternion *first, const Quaternion *second,
                  const std::array<float, JOINT_COUNT> joint_weights) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         distance += joint_weights[i] * (1 - std::abs(first[i] * second[i]));
     }
     return distance;
@@ -194,7 +200,7 @@ q_phi_4_weighted(const Quaternion *first, const Quaternion *second,
 // Accumulate euclid distance over all Joints
 inline float vec_dist(const Vec3D *first, const Vec3D *second) {
     float distance = 0.0f;
-    for (int i = 0; i < JOINT_COUNT; i++) {
+    for (int i = 0; i < JOINT_COUNT; ++i) {
         distance += euclid(first[i], second[i]);
     }
     return distance;

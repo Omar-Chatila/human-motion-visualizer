@@ -1,11 +1,8 @@
 #pragma once
 
-#include "trajectory_analysis.h"
-#include "input_parser.h"
-#include "algo_settings.h"
+#include "algorithm_executor.h"
 #include "util.h"
 #include <vector>
-#include <map>
 #include <array>
 #include <string>
 #include <tuple>
@@ -29,10 +26,13 @@ enum Algorithm {
     LCSS
 };
 
-static const Algorithm AllAlgorithms[] = {DTW,/*STANDARDIZED_DTW,*/WDTW, WDDTW, SSC1_DTW, SSC2_DTW, LW_DTW, EDR, TWED,
-                                          FRECHET, FRECHET_QUAT, LC_FRECHET, LCSS};
+static const Algorithm AllAlgorithms[] = {
+    DTW,/*STANDARDIZED_DTW,*/WDTW, WDDTW, SSC1_DTW, SSC2_DTW, LW_DTW, EDR, TWED,
+    FRECHET, FRECHET_QUAT, LC_FRECHET, LCSS
+};
 
 constexpr int MATCHING_COUNT = 6;
+
 enum MatchingType {
     CDTW,
     WEIGHTDTW,
@@ -88,6 +88,7 @@ public:
     std::array<float, ALGO_COUNT> algorithms_results;
     Trajectories *inputTrajectories;
     Trajectories *refTrajectories;
+
 private:
     std::vector<Frame> inputFrames;
     std::vector<Frame> refFrames;
@@ -98,5 +99,4 @@ private:
     std::tuple<float, std::vector<int>, float *> ssc2_alignment;
     std::tuple<float, std::vector<int>, float *> lw_alignment;
     std::tuple<float, std::vector<int>, float *> standard_DTW_alignment;
-    Trajectoy_analysis *analysis;
 };

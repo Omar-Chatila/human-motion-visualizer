@@ -16,7 +16,7 @@
 const int JOINT_COUNT = 19;
 const int ERROR_COUNT = 9;
 
-constexpr const float PI = 3.1415926535f;
+constexpr float PI = 3.1415926535f;
 
 namespace Joint {
     enum Type {
@@ -28,20 +28,23 @@ namespace Joint {
         r_hip, r_knee, r_ankle
     };
 
-    static const Type All[] = {HumanoidRoot, vl5, vt10, vc7, skullbase,
-                               l_sternoclavicular, l_shoulder, l_elbow, l_wrist,
-                               r_sternoclavicular, r_shoulder, r_elbow, r_wrist,
-                               l_hip, l_knee, l_ankle,
-                               r_hip, r_knee, r_ankle
+    static const Type All[] = {
+        HumanoidRoot, vl5, vt10, vc7, skullbase,
+        l_sternoclavicular, l_shoulder, l_elbow, l_wrist,
+        r_sternoclavicular, r_shoulder, r_elbow, r_wrist,
+        l_hip, l_knee, l_ankle,
+        r_hip, r_knee, r_ankle
     };
 }
 
 struct Vec3D {
     float x, y, z;
 
-    Vec3D() : x(0.0f), y(0.0f), z(0.0f) {}
+    Vec3D() : x(0.0f), y(0.0f), z(0.0f) {
+    }
 
-    Vec3D(float p_x, float p_y, float p_z) : x(p_x), y(p_y), z(p_z) {}
+    Vec3D(float p_x, float p_y, float p_z) : x(p_x), y(p_y), z(p_z) {
+    }
 
     friend std::ostream &operator<<(std::ostream &os, const Vec3D &vec) {
         os << "V(" << vec.x << ", " << vec.y << ", " << vec.z << ")";
@@ -53,13 +56,16 @@ struct Quaternion {
     float w, x, y, z;
 
     Quaternion(float w_, float x_, float y_, float z_)
-            : w(w_), x(x_), y(y_), z(z_) {}
+        : w(w_), x(x_), y(y_), z(z_) {
+    }
 
-    Quaternion() : w(0.0f), x(0.0f), y(0.0f), z(0.0f) {}
+    Quaternion() : w(0.0f), x(0.0f), y(0.0f), z(0.0f) {
+    }
 
     // Copy constructor
     Quaternion(const Quaternion *other)
-            : w(other->w), x(other->x), y(other->y), z(other->z) {}
+        : w(other->w), x(other->x), y(other->y), z(other->z) {
+    }
 
     friend std::ostream &operator<<(std::ostream &os, const Quaternion &quat) {
         os << "Q(" << quat.w << ", " << quat.x << ", " << quat.y << ", " << quat.z << ")";
@@ -67,9 +73,62 @@ struct Quaternion {
     }
 };
 
+inline float operator*(const Quaternion &q1, const Quaternion &q2) {
+    return q1.w * q2.w + q1.x * q2.x + q1.y * q2.y + q1.z * q2.z;
+}
+
+inline Quaternion operator-(const Quaternion &q1, const Quaternion &q2) {
+    return {q1.w - q2.w, q1.x - q2.x, q1.y - q2.y, q1.z - q2.z};
+}
+
+inline Quaternion operator+(const Quaternion &q1, const Quaternion &q2) {
+    return {q1.w + q2.w, q1.x + q2.x, q1.y + q2.y, q1.z + q2.z};
+}
+
+inline Quaternion operator/(const Quaternion &q1, const float divisor) {
+    return {q1.w / divisor, q1.x / divisor, q1.y / divisor, q1.z / divisor};
+}
+
+inline Quaternion operator/(const Quaternion &q1, const Quaternion &q2) {
+    return {
+        q2.w != 0 ? q1.w / q2.w : q1.w, q2.x != 0 ? q1.x / q2.x : q1.x, q2.y != 0 ? q1.y / q2.y : q1.y,
+        q2.z != 0 ? q1.z / q2.z : q1.z
+    };
+}
+
 struct EulerAngles {
     float roll, pitch, yaw;
+
+    EulerAngles(float p_roll, float p_pitch, float p_yaw) : roll(p_roll), pitch(p_pitch), yaw(p_yaw) {
+    }
+
+    EulerAngles() : roll(0.0f), pitch(0.0f), yaw(0.0f) {
+    }
+
+    // Copy constructor
+    EulerAngles(const EulerAngles *other)
+        : roll(other->roll), pitch(other->pitch), yaw(other->yaw) {
+    }
 };
+
+inline EulerAngles operator+(const EulerAngles &ea1, const EulerAngles &ea2) {
+    return EulerAngles{ea1.pitch + ea2.pitch, ea1.roll + ea2.roll, ea1.yaw + ea2.yaw};
+}
+
+inline EulerAngles operator-(const EulerAngles &ea1, const EulerAngles &ea2) {
+    return EulerAngles{ea1.pitch - ea2.pitch, ea1.roll - ea2.roll, ea1.yaw - ea2.yaw};
+}
+
+inline EulerAngles operator/(const EulerAngles &ea1, const EulerAngles &ea2) {
+    return {
+        ea2.roll != 0 ? ea1.roll / ea2.roll : ea1.roll, ea2.pitch != 0 ? ea1.pitch / ea2.pitch : ea1.pitch,
+        ea2.yaw != 0 ? ea1.yaw / ea2.yaw : ea1.yaw
+    };
+}
+
+inline EulerAngles operator/(const EulerAngles &ea, const float divisor) {
+    return {ea.roll / divisor, ea.pitch / divisor, ea.yaw / divisor};
+}
 
 // this implementation assumes normalized quaternion
 // converts to Euler angles in 3-2-1 sequence
@@ -102,37 +161,18 @@ inline EulerAngles *FrameToEulerAngles(Quaternion *q_array) {
     return angles;
 }
 
-inline float operator*(const Quaternion &q1, const Quaternion &q2) {
-    return q1.w * q2.w + q1.x * q2.x + q1.y * q2.y + q1.z * q2.z;
-}
-
-inline Quaternion operator-(const Quaternion &q1, const Quaternion &q2) {
-    return {q1.w - q2.w, q1.x - q2.x, q1.y - q2.y, q1.z - q2.z};
-}
-
-inline Quaternion operator+(const Quaternion &q1, const Quaternion &q2) {
-    return {q1.w + q2.w, q1.x + q2.x, q1.y + q2.y, q1.z + q2.z};
-}
-
-inline Quaternion operator/(const Quaternion &q1, const float divisor) {
-    return {q1.w / divisor, q1.x / divisor, q1.y / divisor, q1.z / divisor};
-}
-
-inline Quaternion operator/(const Quaternion &q1, const Quaternion &q2) {
-    return {q2.w != 0 ? q1.w / q2.w : q1.w, q2.x != 0 ? q1.x / q2.x : q1.x, q2.y != 0 ? q1.y / q2.y : q1.y,
-            q2.z != 0 ? q1.z / q2.z : q1.z};
-}
 
 inline float norm(const Quaternion &q) {
     return std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
 }
 
-inline std::vector<Quaternion> compute_stdev(const std::vector<Quaternion*>& data, int num_joints, const std::vector<Quaternion>& means) {
+inline std::vector<Quaternion> compute_stdev(const std::vector<Quaternion *> &data, int num_joints,
+                                             const std::vector<Quaternion> &means) {
     // Initialize a vector to hold the sum of squares of differences
     std::vector<Quaternion> sum_of_squares(num_joints, Quaternion());
 
     // Calculate sum of squared differences for each joint
-    for (const auto& traj : data) {
+    for (const auto &traj: data) {
         for (int i = 0; i < num_joints; ++i) {
             Quaternion diff = traj[i] - means[i];
             sum_of_squares[i].w += diff.w * diff.w;
@@ -152,7 +192,7 @@ inline std::vector<Quaternion> compute_stdev(const std::vector<Quaternion*>& dat
         variance.x = sum_of_squares[i].x / total_count;
         variance.y = sum_of_squares[i].y / total_count;
         variance.z = sum_of_squares[i].z / total_count;
-        stdevs[i] = { std::sqrt(variance.w), std::sqrt(variance.x), std::sqrt(variance.y), std::sqrt(variance.z) };
+        stdevs[i] = {std::sqrt(variance.w), std::sqrt(variance.x), std::sqrt(variance.y), std::sqrt(variance.z)};
     }
 
     return stdevs;
@@ -179,23 +219,23 @@ enum class ErrorPattern {
 };
 
 const std::unordered_map<MovementSegment, std::string> movementSegmentMap = {
-        {MovementSegment::SQUAT_PREPARATION, "Squat-preparation"},
-        {MovementSegment::SQUAT_GOING_DOWN,  "Squat-going_down"},
-        {MovementSegment::SQUAT_IS_DOWN,     "Squat-is_down"},
-        {MovementSegment::SQUAT_GOING_UP,    "Squat-going_up"},
-        {MovementSegment::SQUAT_WRAP_UP,     "Squat-wrap_up"},
+    {MovementSegment::SQUAT_PREPARATION, "Squat-preparation"},
+    {MovementSegment::SQUAT_GOING_DOWN, "Squat-going_down"},
+    {MovementSegment::SQUAT_IS_DOWN, "Squat-is_down"},
+    {MovementSegment::SQUAT_GOING_UP, "Squat-going_up"},
+    {MovementSegment::SQUAT_WRAP_UP, "Squat-wrap_up"},
 };
 
 const std::unordered_map<ErrorPattern, std::string> errorPatternMap = {
-        {ErrorPattern::TOO_DEEP,                      "too-deep"},
-        {ErrorPattern::FEET_DISTANCE_NOT_SUFFICIENT,  "feet-distance"},
-        {ErrorPattern::INCORRECT_WEIGHT_DISTRIBUTION, "weight-distribution"},
-        {ErrorPattern::HIPS_DONT_START,               "hips-do-not-start"},
-        {ErrorPattern::WRONG_MOVEMENT_DYNAMICS,       "movement-dynamics"},
-        {ErrorPattern::ARCHED_NECK,                   "arched_neck"},
-        {ErrorPattern::HOLLOW_BACK,                   "hollow-back"},
-        {ErrorPattern::KNEES_SIDEWAYS,                "knees-sideways"},
-        {ErrorPattern::SYMMETRY,                      "symmetry"},
+    {ErrorPattern::TOO_DEEP, "too-deep"},
+    {ErrorPattern::FEET_DISTANCE_NOT_SUFFICIENT, "feet-distance"},
+    {ErrorPattern::INCORRECT_WEIGHT_DISTRIBUTION, "weight-distribution"},
+    {ErrorPattern::HIPS_DONT_START, "hips-do-not-start"},
+    {ErrorPattern::WRONG_MOVEMENT_DYNAMICS, "movement-dynamics"},
+    {ErrorPattern::ARCHED_NECK, "arched_neck"},
+    {ErrorPattern::HOLLOW_BACK, "hollow-back"},
+    {ErrorPattern::KNEES_SIDEWAYS, "knees-sideways"},
+    {ErrorPattern::SYMMETRY, "symmetry"},
 };
 
 struct Meta {
@@ -245,7 +285,7 @@ inline std::string cropString(const std::string &input, char token) {
     size_t lastSlash = input.rfind(token);
     size_t lastDot = input.rfind('.');
     if (lastSlash == std::string::npos || lastDot == std::string::npos || lastSlash >= lastDot) {
-        return input;  // Return the original string if conditions aren't met
+        return input; // Return the original string if conditions aren't met
     }
     return input.substr(lastSlash + 1, lastDot - lastSlash - 1);
 }

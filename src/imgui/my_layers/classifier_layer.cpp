@@ -24,11 +24,12 @@ void ClassifierLayer::errorPlot() {
     ImGui::Checkbox("Continuous##", &this->is_continuous);
     this->currentFrame = data->mainLayerContext->c_frame;
     std::vector<Frame> inp_frames = data->bestMatch->getInputFrames();
-    int num_frames = static_cast<int>(data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath.size());
+    int num_frames = static_cast<int>(data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->
+        alignmentPath.size());
 
     int c_t = this->currentFrame;
     static std::vector<float> x_data;
-    static std::vector<std::vector<float>> y_data(ERROR_COUNT + 2, std::vector<float>());
+    static std::vector<std::vector<float> > y_data(ERROR_COUNT + 2, std::vector<float>());
 
     x_data.resize(num_frames);
     for (auto &vec: y_data) {
@@ -38,7 +39,8 @@ void ClassifierLayer::errorPlot() {
     int m = data->bestMatch->getRefFrames().size();
 
     for (int frame_idx = 0; frame_idx < num_frames; ++frame_idx) {
-        int align_index = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath[frame_idx];
+        int align_index = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath[
+            frame_idx];
         int inp_index = align_index / (m + 1) - 1;
         x_data[frame_idx] = static_cast<float>(frame_idx);
         std::array<Vec3D, ERROR_COUNT> errors = inp_frames[inp_index].meta_info.parameters;
@@ -121,15 +123,17 @@ void ClassifierLayer::segmentPlot() {
     std::array<int, 5> reAl{};
     calculateIntervals(values, inAl, reAl);
     PrepareData(values, data_reg);
-    float score = alignmentScore(inAl, reAl);
+    float score = alignmentScore(inAl, reAl) * 100.0f;
     std::ostringstream out;
     out << std::fixed << std::setprecision(2) << score;
     std::string score_str = out.str() + "%";
     ImGui::Text("Segments Overlap - Aligned: ");
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "%s", score_str.c_str());
-    static const char *labels_reg[] = {"Squat preparation", "Squat going down", "Squat is down", "Squat going up",
-                                       "Squat wrap up"};
+    static const char *labels_reg[] = {
+        "Squat preparation", "Squat going down", "Squat is down", "Squat going up",
+        "Squat wrap up"
+    };
 
     SetupPlot("Movement Segments aligned", politicians, data_reg, labels_reg, Liars);
 
@@ -153,7 +157,7 @@ void ClassifierLayer::segmentPlotUnAligned() {
     std::array<int, 5> in_values = data->bestMatch->inpSegments;
     std::array<int, 5> ref_values = data->bestMatch->refSegments;
     std::ostringstream out;
-    float score = alignmentScore(in_values, ref_values);
+    float score = alignmentScore(in_values, ref_values) * 100.0f;
     out << std::fixed << std::setprecision(2) << score;
     std::string score_str = out.str() + "%";
     ImGui::Text("Segments Overlap - Not Aligned: ");
@@ -161,8 +165,10 @@ void ClassifierLayer::segmentPlotUnAligned() {
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "%s", score_str.c_str());
     static int data_reg2[10];
     PrepareUnalignedData(in_values, ref_values, data_reg2);
-    static const char *labels_reg2[] = {"Squat preparation", "Squat going down", "Squat is down", "Squat going up",
-                                        "Squat wrap up"};
+    static const char *labels_reg2[] = {
+        "Squat preparation", "Squat going down", "Squat is down", "Squat going up",
+        "Squat wrap up"
+    };
 
     SetupPlot("Movement Segments not aligned", politicians2, data_reg2, labels_reg2, Liars2);
 }

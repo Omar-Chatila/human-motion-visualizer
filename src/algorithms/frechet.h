@@ -22,6 +22,8 @@ public:
     static float frechet(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF,
                          std::function<float(const Quaternion *, const Quaternion *,
                                              const std::array<float, JOINT_COUNT> &jWeights)> &func);
+
+    static float frechet(const std::vector<EulerAngles *> &inpF, const std::vector<EulerAngles *> &refF, bool weighted);
 };
 
 

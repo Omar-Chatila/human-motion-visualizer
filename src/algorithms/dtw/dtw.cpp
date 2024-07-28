@@ -75,19 +75,7 @@ float *Dtw::dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Qua
     return S;
 }
 
-float *Dtw::standardized_dtw(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
-                             std::function<float(const Quaternion *, const Quaternion *,
-                                                 const std::array<bool, JOINT_COUNT> &)> &func) {
-    return dtw(inp_traj, ref_traj, func);
-}
-
-float *Dtw::standardized_dtw(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
-                             std::function<float(const Quaternion *, const Quaternion *,
-                                                 const std::array<float, JOINT_COUNT> &)> &func) {
-    return dtw(inp_traj, ref_traj, func);
-}
-
-std::pair<float, std::vector<int>> Dtw::get_cost_and_alignment(float *cost_matrix, int n, int m) {
+std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment(float *cost_matrix, int n, int m) {
     int index = INDEX(n, m);
     std::vector<int> alignment;
     const float cost = cost_matrix[index];
@@ -156,13 +144,26 @@ float *Dtw::get_cost_matrix(const std::vector<Quaternion *> &inp_traj, const std
     return S;
 }
 
-std::vector<Quaternion *> Dtw::deep_copy(const vector<Quaternion *> &original) {
+std::vector<Quaternion *> Dtw::deep_copy(const std::vector<Quaternion *> &original) {
     std::vector<Quaternion *> copy;
     copy.reserve(original.size());
     for (auto *q: original) {
         auto *joints = (Quaternion *) (malloc(JOINT_COUNT * sizeof(Quaternion)));
         for (int i = 0; i < JOINT_COUNT; i++) {
             joints[i] = new Quaternion(q[i]);
+        }
+        copy.push_back(joints);
+    }
+    return copy;
+}
+
+std::vector<EulerAngles *> Dtw::deep_copy(const std::vector<EulerAngles *> &original) {
+    std::vector<EulerAngles *> copy;
+    copy.reserve(original.size());
+    for (auto *q: original) {
+        auto *joints = (EulerAngles *) (malloc(JOINT_COUNT * sizeof(EulerAngles)));
+        for (int i = 0; i < JOINT_COUNT; i++) {
+            joints[i] = new EulerAngles(q[i]);
         }
         copy.push_back(joints);
     }
@@ -183,3 +184,29 @@ void Dtw::write_matrix_to_file(float *S, int rows, int cols, const std::string &
         std::cerr << "Unable to open file " << filename << std::endl;
     }
 }
+
+float *Dtw::dtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<EulerAngles *> &ref_traj, bool weighted) {
+    const int n = inp_traj.size();
+    const int m = ref_traj.size();
+
+    auto *S = new float[(n + 1) * (m + 1)]();
+    std::fill(S, S + (n + 1) * (m + 1), std::numeric_limits<float>::infinity());
+    S[0] = 0;
+
+    const auto &jointWeights = AlgoSettings::getInstance().joint_weights;
+    const auto &jointSelections = AlgoSettings::getInstance().selected_joints;
+
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            float cost = weighted
+                             ? ea_phi_1_w(inp_traj[i - 1], ref_traj[j - 1], jointWeights)
+                             : ea_phi_1(inp_traj[i - 1], ref_traj[j - 1], jointSelections);
+            S[i * (m + 1) + j] = cost + std::min({
+                                     S[(i - 1) * (m + 1) + j], S[i * (m + 1) + (j - 1)], S[(i - 1) * (m + 1) + (j - 1)]
+                                 });
+        }
+    }
+    return S;
+}
+
+
