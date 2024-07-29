@@ -1,5 +1,5 @@
 ---
-Checks:          'clang-analyzer-*,readability-redundant-*,performance-*'
+Checks:          'clang-analyzer-*,readability-redundant-*,performance-*, cppcoreguidelines-narrowing-conversions'
 WarningsAsErrors: 'clang-analyzer-*,readability-redundant-*,performance-*'
 HeaderFilterRegex: '.*'
 FormatStyle:     none

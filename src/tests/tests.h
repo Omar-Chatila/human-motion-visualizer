@@ -64,10 +64,10 @@ int *ss1_dtw(const std::vector<int> &inp_traj, const std::vector<int> &ref_traj)
     for (int n = 2; n < N + 2; ++n) {
         for (int m = 2; m < M + 2; ++m) {
             S[INDEX4(n, m)] = std::min({
-                                               S[INDEX4(n - 1, m - 1)],
-                                               S[INDEX4(n - 2, m - 1)],
-                                               S[INDEX4(n - 1, m - 2)]
-                                       }) + SELECT(inp_traj, ref_traj, n - 2, m - 2);
+                                  S[INDEX4(n - 1, m - 1)],
+                                  S[INDEX4(n - 2, m - 1)],
+                                  S[INDEX4(n - 1, m - 2)]
+                              }) + SELECT(inp_traj, ref_traj, n - 2, m - 2);
         }
     }
 
@@ -75,7 +75,46 @@ int *ss1_dtw(const std::vector<int> &inp_traj, const std::vector<int> &ref_traj)
     return S;
 }
 
-std::pair<int, std::vector<int>> get_cost_and_alignment_ss1(int *D, int N, int M) {
+#define INF 100000.0f
+
+inline float *ss1_dtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<EulerAngles *> &ref_traj,
+                      bool weighted) {
+    const size_t N = inp_traj.size();
+    const size_t M = ref_traj.size();
+
+    auto *S = (float *) malloc((N + 2) * (M + 2) * sizeof(float));
+
+    for (int n = 0; n < N + 2; ++n) {
+        S[INDEX4(n, 0)] = INF;
+        S[INDEX4(n, 1)] = INF;
+    }
+    for (int m = 0; m < M + 2; ++m) {
+        S[INDEX4(0, m)] = INF;
+        S[INDEX4(1, m)] = INF;
+    }
+
+    S[INDEX4(0, 0)] = 0;
+    S[INDEX4(1, 1)] = weighted
+                          ? EULER_FUNC_W(0, 0)
+                          : EULER_FUNC_S(0, 0);
+
+    for (int n = 2; n < N + 2; ++n) {
+        for (int m = 2; m < M + 2; ++m) {
+            float cost = weighted
+                             ? EULER_FUNC_W(n - 2, m - 2)
+                             : EULER_FUNC_S(n - 2, m - 2);
+            S[INDEX4(n, m)] = std::min({
+                                  S[INDEX4(n - 1, m - 1)],
+                                  S[INDEX4(n - 2, m - 1)],
+                                  S[INDEX4(n - 1, m - 2)]
+                              }) + cost;
+        }
+    }
+    return S;
+}
+
+
+std::pair<int, std::vector<int> > get_cost_and_alignment_ss1(int *D, int N, int M) {
     int index = (N + 2) * (M + 2) - 1;
     std::cout << "I: " << index << std::endl;
     std::vector<int> alignment;
@@ -129,12 +168,12 @@ int *ssc2_dtw(const vector<int> &inp_traj, const vector<int> &ref_traj) {
             int cost_n_2_m = n > 4 ? SELECT(inp_traj, ref_traj, n - 5, m - 3) : INFTY;
             int cost_n_m_2 = m > 4 ? SELECT(inp_traj, ref_traj, n - 3, m - 5) : INFTY;
             D[INDEX2(n, m, M)] = std::min({
-                                                  D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
-                                                  D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
-                                                  D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
-                                                  D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
-                                                  D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
-                                          });
+                D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
+                D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
+                D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
+                D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
+                D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
+            });
             std::cout << "(" << n - 3 << ": " << m - 3 << ") " << D[INDEX2(n, m, M)] << "|";
         }
         std::cout << "\n";
@@ -143,7 +182,7 @@ int *ssc2_dtw(const vector<int> &inp_traj, const vector<int> &ref_traj) {
     return D;
 }
 
-std::pair<int, std::vector<int>> get_cost_and_alignment_ss2(int *D, int N, int M) {
+std::pair<int, std::vector<int> > get_cost_and_alignment_ss2(int *D, int N, int M) {
     int index = (N + 3) * (M + 3) - 1;
     std::vector<int> alignment;
     const int cost = D[index];
@@ -200,7 +239,6 @@ void test_DTW_SSC1() {
 
 
 void test() {
-
     // Parse input trajectory
     /*
     SharedData *sharedData = new SharedData();

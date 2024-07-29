@@ -1,6 +1,6 @@
 #include "dtw.h"
 
-#define INF 1000.0f
+#define INF 10000.0f
 #define INDEX4(n, m) ((n) * (M + 2) + (m))
 
 float *Dtw::ss1_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
@@ -88,7 +88,7 @@ std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment_ss1(float *D, in
     }
     std::reverse(alignment.begin(), alignment.end());
     free(D);
-    return {std::isnan(cost) ? 1000000.0f : cost, alignment};
+    return {cost, alignment};
 }
 
 float *Dtw::ssc2_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
@@ -202,7 +202,7 @@ std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment_ss2(float *D, in
     }
     std::reverse(alignment.begin(), alignment.end());
     free(D);
-    return {std::isnan(cost) ? 1000000.0f : cost, alignment};
+    return {cost, alignment};
 }
 
 float *Dtw::ss1_dtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<EulerAngles *> &ref_traj,

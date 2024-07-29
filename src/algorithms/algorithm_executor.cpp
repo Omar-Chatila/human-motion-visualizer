@@ -125,7 +125,9 @@ AlgorithmExecutor::perform_SSC1_DTW(const vector<Quaternion *> &inp_traj, const 
                                     const std::vector<EulerAngles *> &e_ref_traj,
                                     Distances dist) {
     float *c_matrix;
-    if (dist <= PHI_4)
+    if (dist == PHI_1 || dist == PHI_1_WEIGHTED)
+        c_matrix = Dtw::ss1_dtw(e_inp_traj, e_ref_traj, dist == PHI_1_WEIGHTED);
+    else if (dist <= PHI_4)
         c_matrix = Dtw::ss1_dtw(inp_traj, ref_traj, selectFunctions[dist]);
     else
         c_matrix = Dtw::ss1_dtw(inp_traj, ref_traj, weightFunctions[dist - 4]);

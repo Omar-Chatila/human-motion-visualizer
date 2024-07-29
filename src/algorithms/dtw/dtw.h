@@ -282,7 +282,6 @@ public:
  static float *local_weights_dtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<EulerAngles *> &ref_traj,
                                  bool weighted, const Vec3D &weights);
 
-private:
  /**
   * @brief Writes a matrix to a file.
   * @param S The matrix to write.

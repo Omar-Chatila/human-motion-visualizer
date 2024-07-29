@@ -3,8 +3,9 @@
 //
 #include "dtw.h"
 
-float MLWF(int i, int j, float g, float w_max, int m_c) {
-    return w_max / (1 + expf(-g * (static_cast<float>(std::abs(i - j) - m_c))));
+float MLWF(const int i, const int j, const float g, const float w_max, const int m_c, const float length_ratio) {
+    float adjusted_diff = static_cast<float>(std::abs(i - j));
+    return w_max / (1 + expf(-g * ((adjusted_diff - m_c) / length_ratio)));
 }
 
 // Compute the mean quaternion for each joint
@@ -50,6 +51,10 @@ float *Dtw::wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Qu
                                      const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float g, float w_max) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();
+    const float ratio = n >= m
+                            ? static_cast<float>(n) / static_cast<float>(m)
+                            : static_cast<float>(m) / static_cast<float>(n);
+
     const int m_c = (n + m) / 2;
     auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
     S[0] = 0;
@@ -62,7 +67,7 @@ float *Dtw::wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Qu
 
     for (int i = 1; i <= n; ++i) {
         for (int j = 1; j <= m; ++j) {
-            float cost = MLWF(i, j, g, w_max, m_c) *
+            float cost = MLWF(i, j, g, w_max, m_c, ratio) *
                          func(inp_traj[i - 1], ref_traj[j - 1], AlgoSettings::getInstance().selected_joints);
             S[CURRENT_INDEX] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
@@ -75,6 +80,9 @@ float *Dtw::wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Qu
                                      const std::array<float, JOINT_COUNT> &selectedJ)> &func, float g, float w_max) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();
+    const float ratio = n >= m
+                            ? static_cast<float>(n) / static_cast<float>(m)
+                            : static_cast<float>(m) / static_cast<float>(n);
     const int m_c = (n + m) / 2;
     auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
     S[0] = 0;
@@ -87,7 +95,7 @@ float *Dtw::wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Qu
 
     for (int i = 1; i <= n; ++i) {
         for (int j = 1; j <= m; ++j) {
-            float cost = MLWF(i, j, g, w_max, m_c) *
+            float cost = MLWF(i, j, g, w_max, m_c, ratio) *
                          func(inp_traj[i - 1], ref_traj[j - 1], AlgoSettings::getInstance().joint_weights);
             S[CURRENT_INDEX] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
@@ -139,6 +147,9 @@ float *Dtw::wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Q
 
     const int n = inp_traj_copy.size();
     const int m = ref_traj_copy.size();
+    const float ratio = n >= m
+                            ? static_cast<float>(n) / static_cast<float>(m)
+                            : static_cast<float>(m) / static_cast<float>(n);
     const int m_c = (n + m) / 2;
 
     auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
@@ -152,7 +163,7 @@ float *Dtw::wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Q
 
     for (int i = 1; i <= n; ++i) {
         for (int j = 1; j <= m; ++j) {
-            float weight = MLWF(i, j, g, w_max, m_c);
+            float weight = MLWF(i, j, g, w_max, m_c, ratio);
             float cost = weight *
                          func(inp_traj_copy[i - 1], ref_traj_copy[j - 1], AlgoSettings::getInstance().selected_joints);
             S[i * (m + 1) + j] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
@@ -172,6 +183,9 @@ float *Dtw::wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Q
 
     const int n = inp_traj_copy.size();
     const int m = ref_traj_copy.size();
+    const float ratio = n >= m
+                            ? static_cast<float>(n) / static_cast<float>(m)
+                            : static_cast<float>(m) / static_cast<float>(n);
     const int m_c = (n + m) / 2;
 
     auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
@@ -185,7 +199,7 @@ float *Dtw::wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Q
 
     for (int i = 1; i <= n; ++i) {
         for (int j = 1; j <= m; ++j) {
-            float weight = MLWF(i, j, g, w_max, m_c);
+            float weight = MLWF(i, j, g, w_max, m_c, ratio);
             float cost = weight *
                          func(inp_traj_copy[i - 1], ref_traj_copy[j - 1], AlgoSettings::getInstance().joint_weights);
             S[i * (m + 1) + j] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
@@ -198,6 +212,9 @@ float *Dtw::wdtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<E
                  float g, float w_max) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();
+    const float ratio = n >= m
+                            ? static_cast<float>(n) / static_cast<float>(m)
+                            : static_cast<float>(m) / static_cast<float>(n);
     const int m_c = (n + m) / 2;
     auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
     S[0] = 0;
@@ -210,7 +227,7 @@ float *Dtw::wdtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<E
 
     for (int i = 1; i <= n; ++i) {
         for (int j = 1; j <= m; ++j) {
-            float cost = MLWF(i, j, g, w_max, m_c) *
+            float cost = MLWF(i, j, g, w_max, m_c, ratio) *
                          (weighted ? EULER_FUNC_W(i - 1, j - 1) : EULER_FUNC_S(i - 1, j - 1));
             S[CURRENT_INDEX] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
@@ -229,6 +246,9 @@ float *Dtw::wddtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<
 
     const int n = inp_traj_copy.size();
     const int m = ref_traj_copy.size();
+    const float ratio = n >= m
+                            ? static_cast<float>(n) / static_cast<float>(m)
+                            : static_cast<float>(m) / static_cast<float>(n);
     const int m_c = (n + m) / 2;
 
     auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
@@ -242,7 +262,7 @@ float *Dtw::wddtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<
 
     for (int i = 1; i <= n; ++i) {
         for (int j = 1; j <= m; ++j) {
-            float weight = MLWF(i, j, g, w_max, m_c);
+            float weight = MLWF(i, j, g, w_max, m_c, ratio);
             float cost = weight *
                          (weighted ? EULER_FUNC_W(i - 1, j - 1) : EULER_FUNC_S(i - 1, j - 1));
             S[i * (m + 1) + j] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});

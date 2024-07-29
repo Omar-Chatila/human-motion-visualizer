@@ -14,7 +14,8 @@ int main(int argc, char *argv[]) {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    //runAnalysis();return 0;
+    runAnalysis();
+    return 0;
 
     // start time measurement
     std::chrono::time_point<std::chrono::system_clock> cpu_start = std::chrono::system_clock::now();

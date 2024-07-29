@@ -86,7 +86,7 @@ ea_phi_1(const EulerAngles *first, const EulerAngles *second, const std::array<b
             distance += pitch_diff * pitch_diff + roll_diff * roll_diff + yaw_diff * yaw_diff;
         }
     }
-    return sqrtf(distance);
+    return distance;
 }
 
 inline float
@@ -98,7 +98,7 @@ ea_phi_1_w(const EulerAngles *first, const EulerAngles *second, const std::array
         float yaw_diff = d(first[i].yaw, second[i].yaw);
         distance += jointW[i] * (pitch_diff * pitch_diff + roll_diff * roll_diff + yaw_diff * yaw_diff);
     }
-    return sqrtf(distance);
+    return distance;
 }
 
 

@@ -29,8 +29,8 @@ float *Dtw::dtw(const Vec3D *v1, const Vec3D *v2, int size_v1, int size_v2,
 float *Dtw::dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
                 std::function<float(const Quaternion *, const Quaternion *,
                                     const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
-    const int n = inp_traj.size();
-    const int m = ref_traj.size();
+    const int n = inp_traj.size(); // NOLINT
+    const int m = ref_traj.size(); // NOLINT
 
     auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
     S[0] = 0;

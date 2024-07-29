@@ -88,7 +88,7 @@ float Frechet::frechet(const std::vector<EulerAngles *> &inpF, const std::vector
         for (int j = 0; j < m; j++) {
             float dist = weighted
                              ? ea_phi_1_w(inpF[i], refF[j], jointW)
-                             : ea_phi_1(inpF[i], refF[i], jointS);
+                             : ea_phi_1(inpF[i], refF[j], jointS);
             if (i > 0 && j > 0)
                 C[INDEX(i, j)] = std::max(
                     std::min(C[INDEX(i - 1, j)], std::min(C[INDEX(i - 1, j - 1)], C[INDEX(i, j - 1)])), dist);
