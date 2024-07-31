@@ -49,7 +49,7 @@ set(PROJ_SOURCES
         src/opengl/shader.cpp
         src/opengl/sphere.cpp
         src/parsing/input_parser.cpp
-        src/imgui_impl_opengl3.cpp
+        #src/imgui_impl_opengl3.cpp
         imgui/imgui_demo.cpp
 )
 
@@ -93,7 +93,7 @@ add_library(imgui STATIC
         misc/cpp/imgui_stdlib.cpp
         include/imgui/imgui_neo_sequencer.cpp
         include/imgui/imgui_neo_internal.cpp
-        src/imgui_impl_opengl3.cpp
+        imgui/imgui_impl_opengl3.cpp
         include/imgui/imgui_impl_opengl3.h
         imgui/imgui_widgets.cpp
         imgui/imgui_tables.cpp

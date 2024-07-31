@@ -208,5 +208,3 @@ float *Dtw::dtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<Eu
     }
     return S;
 }
-
-

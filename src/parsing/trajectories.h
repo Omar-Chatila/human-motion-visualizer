@@ -7,43 +7,38 @@
 
 class Trajectories {
 private:
+    std::vector<Frame> frames;
     int length;
     std::vector<Vec3D *> positions_per_joint;
     std::vector<Quaternion *> quaternions_per_joint;
     std::vector<Quaternion *> normalized_quaternions;
     std::vector<EulerAngles *> angles_per_joint;
-    std::vector<Frame> frames;
 
 public:
-    explicit Trajectories(std::vector<Frame> &p_frames) : frames{p_frames},
-                                                          length{static_cast<int>(p_frames.size())},
-                                                          positions_per_joint{p_frames.size(), nullptr},
-                                                          quaternions_per_joint{p_frames.size(), nullptr},
-                                                          normalized_quaternions(p_frames.size(), nullptr),
-                                                          angles_per_joint{p_frames.size(), nullptr} {
+    explicit Trajectories(const std::vector<Frame> &p_frames) : frames{p_frames},
+                                                                length{static_cast<int>(p_frames.size())},
+                                                                positions_per_joint{p_frames.size(), nullptr},
+                                                                quaternions_per_joint{p_frames.size(), nullptr},
+                                                                normalized_quaternions(p_frames.size(), nullptr),
+                                                                angles_per_joint{p_frames.size(), nullptr} {
         for (int i = 0; i < length; i++) {
             positions_per_joint[i] = p_frames[i].joint_translations;
             quaternions_per_joint[i] = p_frames[i].joint_rotations;
             angles_per_joint[i] = FrameToEulerAngles(p_frames[i].joint_rotations);
         }
-        auto min_max = max_rotations(quaternions_per_joint);
+        const auto min_max = max_rotations(quaternions_per_joint);
         for (int i = 0; i < length; i++) {
-            auto quats = quaternions_per_joint[i];
+            const auto quats = quaternions_per_joint[i];
             auto *quaternions = static_cast<Quaternion *>(malloc(JOINT_COUNT * sizeof(Quaternion)));
             for (int j = 0; j < JOINT_COUNT; ++j) {
-                const float w = (quats[j].w - min_max[j].first.w) /
-                                (min_max[j].second.w - min_max[j].first.w);
-                const float x =
-                        (quats[j].x - min_max[j].first.x) /
-                        (min_max[j].second.x - min_max[j].first.x);
-                const float y =
-                        (quats[j].y - min_max[j].first.y) /
-                        (min_max[j].second.y - min_max[j].first.y);
-                const float z =
-                        (quats[j].z - min_max[j].first.z) /
-                        (min_max[j].second.z - min_max[j].first.z);
+                const float w = (quats[j].w - min_max[j].first.w) / (min_max[j].second.w - min_max[j].first.w);
+                const float x = (quats[j].x - min_max[j].first.x) / (min_max[j].second.x - min_max[j].first.x);
+                const float y = (quats[j].y - min_max[j].first.y) / (min_max[j].second.y - min_max[j].first.y);
+                const float z = (quats[j].z - min_max[j].first.z) / (min_max[j].second.z - min_max[j].first.z);
+
                 Quaternion current = {w, x, y, z};
-                current = current / norm(quats[j]);
+                const float norm_val = norm(current);
+                current = current / norm_val;
                 quaternions[j] = current;
             }
             normalized_quaternions[i] = quaternions;

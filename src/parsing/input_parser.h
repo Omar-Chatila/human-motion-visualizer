@@ -19,12 +19,15 @@
 class Input_parser {
 private:
     std::vector<Frame> frames;
-    const char* file;
+    const char *file;
 
-    Frame line_to_frame(std::string &line, int time_frame);
+    static Frame line_to_frame(std::string &line, int time_frame);
+
 public:
-    Input_parser(const char* path_to_file);
+    Input_parser(const char *path_to_file);
+
     ~Input_parser();
+
     std::vector<Frame> get_frames();
 };
 
