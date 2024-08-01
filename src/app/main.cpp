@@ -3,6 +3,7 @@
 #include "data.h"
 #include "../tests/tests.h"
 #include "AnalysisScript.h"
+#include "test_lcdfm.h"
 #include <chrono>
 
 Data *Data::instance = nullptr;
@@ -13,9 +14,11 @@ const char *default_file =
 int main(int argc, char *argv[]) {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
+
+    testLcdfm();
+    return 0;
     //runAnalysis();
     //return 0;
-
 
     // start time measurement
     std::chrono::time_point<std::chrono::system_clock> cpu_start = std::chrono::system_clock::now();
