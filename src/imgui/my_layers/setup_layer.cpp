@@ -13,7 +13,7 @@ int SetupLayer::wdtw_tooltip_height2;
 GLuint SetupLayer::wdtw_tooltip_texture2;
 
 SetupLayer::SetupLayer(Data *p_data) : data(p_data) {
-    bool ret = LoadTextureFromFile("../resources/images/hanim2.png", &my_image_texture, &my_image_width,
+    bool ret = LoadTextureFromFile("../resources/images/hanim3.png", &my_image_texture, &my_image_width,
                                    &my_image_height);
     bool tt = LoadTextureFromFile("../resources/images/tooltips/wdtwtt1.png", &wdtw_tooltip_texture,
                                   &wdtw_tooltip_width,

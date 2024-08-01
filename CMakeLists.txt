@@ -30,7 +30,8 @@ set(PROJ_SOURCES
         src/algorithms/dtw/wdtw.cpp
         src/algorithms/dtw/local_weights_dtw.cpp
         src/algorithms/edit_distance.cpp
-        src/algorithms/frechet.cpp
+        src/algorithms/frechet/frechet.cpp
+        src/algorithms/frechet/LCDFM.cpp
         src/algorithms/lcss.cpp
         src/algorithms/algorithm_executor.cpp
         src/app/main.cpp
@@ -51,6 +52,9 @@ set(PROJ_SOURCES
         src/parsing/input_parser.cpp
         #src/imgui_impl_opengl3.cpp
         imgui/imgui_demo.cpp
+        src/algorithms/frechet/LCDFM.cpp
+        src/algorithms/frechet/LCDFM.h
+        src/tests/test_lcdfm.h
 )
 
 # Create the executable target
@@ -71,6 +75,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         src/data/
         src/algorithms/
         src/algorithms/dtw/
+        src/algorithms/frechet/
         src/app/engine/
         src/imgui/
         src/opengl/
