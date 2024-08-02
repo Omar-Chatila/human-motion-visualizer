@@ -5,11 +5,11 @@ void Layer::precomputePathDeviation() {
     auto selected_matching = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant];
     IM_ASSERT(selected_matching != nullptr);
     MatrixContext context{
-            selected_matching->alignmentPath,
-            selected_matching->n,
-            selected_matching->m,
-            selected_matching->distMatrix,
-            false
+        selected_matching->alignmentPath,
+        selected_matching->n,
+        selected_matching->m,
+        selected_matching->distMatrix,
+        false
     };
     precomputeDeviation(context);
 }
@@ -22,7 +22,9 @@ void Layer::precomputeDeviation(MatrixContext &context) {
     values2.reset();
     int n = context.n;
     int m = context.m;
-    if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
+    if (DTW_VARIANT == LC_DFM) {
+        COL = m;
+    } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
         COL = m + 1;
     } else if (DTW_VARIANT == SSC1DTW) {
         COL = m + 2;
@@ -38,14 +40,22 @@ void Layer::precomputeDeviation(MatrixContext &context) {
     auto *reT = data->bestMatch->refTrajectories;
     float *costMatrix;
     auto dist = AlgoSettings::getInstance().dtw_distance;
-    if (dist <= PHI_4) {
-        costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(),
-                                          reT->get_quatTrajectories(),
-                                          selectFunctions[dist]);
+    if (DTW_VARIANT == LC_DFM) {
+        if (dist <= PHI_4) {
+            costMatrix = Frechet::getCostMatrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
+                                                selectFunctions[dist]);
+        } else {
+            costMatrix = Frechet::getCostMatrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
+                                                weightFunctions[dist - 4]);
+        }
     } else {
-        costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(),
-                                          reT->get_quatTrajectories(),
-                                          weightFunctions[dist - 4]);
+        if (dist <= PHI_4) {
+            costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
+                                              selectFunctions[dist]);
+        } else {
+            costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
+                                              weightFunctions[dist - 4]);
+        }
     }
 
     costM = new float *[n];
@@ -55,19 +65,34 @@ void Layer::precomputeDeviation(MatrixContext &context) {
 
     for (int i = 0; i <= n; i++) {
         for (int j = 0; j <= m; j++) {
+            if (DTW_VARIANT == LC_DFM && (i == n || j == m)) continue;
             float minCostToPath;
             int r = 0;
             for (auto num: context.align_path) {
+                if (DTW_VARIANT == LC_DFM && num / m >= n) goto M;
                 if (num / COL == i && num % COL == j) {
                     r = num;
                     break;
                 }
             }
-            minCostToPath = std::abs(costMatrix[i * (m + 1) + j] - costMatrix[r]);
-            if (i > 0 && j > 0) {
-                costM[i - 1][j - 1] = minCostToPath;
+
+            if (DTW_VARIANT == LC_DFM) {
+                minCostToPath = std::abs(costMatrix[i * (m) + j] - costMatrix[r]);
+            } else {
+                minCostToPath = std::abs(costMatrix[i * (m + 1) + j] - costMatrix[r]);
+            }
+            if (DTW_VARIANT == LC_DFM) {
+                costM[i][j] = minCostToPath;
+            } else {
+                if (i > 0 && j > 0) {
+                    costM[i - 1][j - 1] = minCostToPath;
+                }
             }
         }
+    M:
+
+
+
     }
 
     for (int i = 0; i < n; i++) {

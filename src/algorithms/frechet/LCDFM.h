@@ -34,20 +34,14 @@ struct Node {
     }
 
     static Node *LCA(Node *n1, Node *n2) {
-        std::unordered_set<Node *> ancestors;
+        Node *a = n1;
+        Node *b = n2;
 
-        while (n1 != nullptr) {
-            ancestors.insert(n1);
-            n1 = n1->parent;
+        while (a != b) {
+            a = (a == nullptr) ? n2 : a->parent;
+            b = (b == nullptr) ? n1 : b->parent;
         }
-
-        while (n2 != nullptr) {
-            if (ancestors.contains(n2)) {
-                return n2;
-            }
-            n2 = n2->parent;
-        }
-        return nullptr;
+        return a;
     }
 
     static std::pair<float, float> getPathCost(const Node *c1, const Node *c2, const Node *lca) {

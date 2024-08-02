@@ -55,12 +55,17 @@ void TrajectoryAnalysisManager::performAnalysis() {
                                                      settings.dtw_distance,
                                                      settings.localWeights);
 
+    lc_frechet_alignment = AlgorithmExecutor::perform_LCDFM(q_input_trajectories, q_ref_trajectories,
+                                                            e_input_trajectories, e_ref_trajectories,
+                                                            settings.dtw_distance);
+
 
     algorithms_results[DTW] = std::get<0>(alignment);
     algorithms_results[SSC1_DTW] = std::get<float>(ssc1_alignment);
     algorithms_results[SSC2_DTW] = std::get<float>(ssc2_alignment);
     algorithms_results[LW_DTW] = std::get<float>(lw_alignment);
     algorithms_results[WDTW] = std::get<float>(wdtw_alignment);
+    algorithms_results[LC_FRECHET] = std::get<float>(lc_frechet_alignment);
     algorithms_results[EDR] = AlgorithmExecutor::perform_EDR_Quat(q_input_trajectories,
                                                                   q_ref_trajectories,
                                                                   e_input_trajectories,
@@ -89,8 +94,6 @@ void TrajectoryAnalysisManager::performAnalysis() {
         q_input_trajectories,
         q_ref_trajectories, e_input_trajectories, e_ref_trajectories,
         settings.frechet_distance);
-    // TODO: Placeholder for LCDFM
-    algorithms_results[LC_FRECHET] = static_cast<float>(rand() % 10);
     algorithms_results[WDDTW] = std::get<float>(wddtw_alignment);
 }
 
@@ -134,6 +137,12 @@ void TrajectoryAnalysisManager::setSegmentsAndMatchings() {
                                        lwdtw_segments, n, m,
                                        std::get<0>(lw_alignment));
     this->matching_algorithms[LW_DTW] = lwdtw_matching;
+
+    auto lcdfm_segments = calcSegmentsAlignedFrechet(std::get<1>(lc_frechet_alignment), inputFrames, refFrames);
+    auto lcdfm_matching = new Matching(LCD_FRECHET, std::get<float *>(lc_frechet_alignment),
+                                       std::get<1>(lc_frechet_alignment), lcdfm_segments, n, m,
+                                       std::get<float>(lc_frechet_alignment));
+    this->matching_algorithms[LC_FRECHET] = lcdfm_matching;
 
     // Calculate segments for reference and input (unaligned)
     this->inpSegments = calculateSegments(inputFrames);

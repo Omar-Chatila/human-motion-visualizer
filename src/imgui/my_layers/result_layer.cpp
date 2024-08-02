@@ -57,15 +57,13 @@ void calculateCorrelations(const std::vector<std::vector<float> > &costs, Eigen:
 
 void plotCorrelationMatrix(const Eigen::MatrixXf &correlationMatrix) {
     const char *algorithmNames[] = {
-        "DTW", "WDTW", "WDDTW", "SSC1 DTW", "SSC2 DTW", "LW DTW", "EDR", "TWED", "FRECHET",
-        "FRECHET_QUAT", "LC_FRECHET",
+        "DTW", "WDTW", "WDDTW", "SSC1 DTW", "SSC2 DTW", "LW DTW", "LC_FRECHET", "EDR", "TWED", "FRECHET",
+        "FRECHET_QUAT",
         "LCSS"
     };
     // cheap fix for reversed y-Axis...
     const char *algorithmNames_r[] = {
-        "LCSS", "LC_FRECHET", "FRECHET_QUAT", "FRECHET", "TWED", "EDR", "LW DTW",
-        "SSC2 DTW",
-        "SSC1 DTW",
+        "LCSS", "FRECHET_QUAT", "FRECHET", "TWED", "EDR", "LC_FRECHET", "LW DTW", "SSC2 DTW", "SSC1 DTW",
         "WDDTW", "WDTW", "DTW"
     };
 
@@ -105,11 +103,11 @@ void ResultLayer::onRender() {
         ImGui::TableSetupColumn("SSC1 DTW", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("SSC2 DTW", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("LW DTW", ImGuiTableColumnFlags_None);
+        ImGui::TableSetupColumn("LC_FRECHET", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("EDR", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("TWED", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("FRECHET", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("FRECHET_QUAT", ImGuiTableColumnFlags_None);
-        ImGui::TableSetupColumn("LC_FRECHET", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("LCSS", ImGuiTableColumnFlags_None);
 
         // Draw sorting buttons

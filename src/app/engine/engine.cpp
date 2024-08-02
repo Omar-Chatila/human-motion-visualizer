@@ -82,15 +82,15 @@ int Renderer::display() {
 
     // Create floor vertex data
     float floorVertices[] = {
-            // positions          // normals      // texture coords
-            -10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-            10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-            10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-            -10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
+        // positions          // normals      // texture coords
+        -10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+        10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+        -10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
     };
     unsigned int floorIndices[] = {
-            0, 1, 2,
-            0, 2, 3
+        0, 1, 2,
+        0, 2, 3
     };
 
     unsigned int floorVAO, floorVBO, floorEBO;
@@ -189,7 +189,9 @@ int Renderer::display() {
             IM_ASSERT(!alignment.empty());
             int mapping = alignment[map_index % alignment.size()];
             int m = ref_frms.size();
-            if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
+            if (DTW_VARIANT == LC_DFM) {
+                COL = m;
+            } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
                 COL = m + 1;
             } else if (DTW_VARIANT == SSC1DTW) {
                 COL = m + 2;
@@ -198,6 +200,12 @@ int Renderer::display() {
             }
             int in = mapping / (COL) - 1;
             int ref = mapping % (COL) - 1;
+            if (DTW_VARIANT == LC_DFM) {
+                in++;
+                ref++;
+            }
+            assert(in >= 0);
+            assert(ref >= 0);
             data->c_ref_frame_aligned = ref;
             data->c_inp_frame_aligned = in;
             data->mainLayerContext->inpPaused = lastInpIndex == in;
@@ -206,13 +214,12 @@ int Renderer::display() {
             lastRefIndex = ref;
             data->mainLayerContext->c_frame = map_index % alignment.size();
             if (data->mainLayerContext->autoMode) {
-                update_SpherePos_Aligned(in_frms, ref_frms, mapping, false, true);
+                update_SpherePos_Aligned(in_frms, ref_frms, mapping);
             } else {
                 update_SpherePos_Aligned(in_frms, ref_frms, data->mainLayerContext->mousePos.second,
                                          data->mainLayerContext->mousePos.first);
             }
             map_index++;
-
         } else {
             data->c_ref_frame = static_cast<int>(current_frame % ref_frms.size());
             data->c_inp_frame = static_cast<int>(current_frame % in_frms.size());
@@ -277,7 +284,7 @@ int Renderer::display() {
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f);
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(2.0f, 2.0f));  // Adjust window padding
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(2.0f, 2.0f)); // Adjust window padding
 
         ImGui::Begin("Reference Viewport");
         ImVec2 windowSize1 = ImGui::GetContentRegionAvail();
@@ -337,7 +344,7 @@ Renderer::draw_scene(const std::vector<glm::vec3> &spherePositions, Sphere &sphe
         sphereShader.setUniformMat4("model", model);
         sphere.draw();
     }
-    sphereShader.unuse();  // Unbind the sphere shader program
+    sphereShader.unuse(); // Unbind the sphere shader program
     for (auto &bone: Joint::bones) {
         glm::vec3 start = spherePositions[bone.first];
         glm::vec3 end = spherePositions[bone.second];
@@ -363,12 +370,14 @@ void Renderer::update_SpherePos_noAlign(Frame &ref_frame, Frame &inp_frame) {
 }
 
 void
-Renderer::update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int mapping,
-                                   bool refPause, bool inpPause) {
+Renderer::update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int mapping) {
     int m = ref_frames.size();
     int in;
     int ref;
-    if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
+    if (DTW_VARIANT == LC_DFM) {
+        in = mapping / (m);
+        ref = mapping % (m);
+    } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
         in = mapping / (m + 1) - 1;
         ref = mapping % (m + 1) - 1;
     } else if (DTW_VARIANT == SSC1DTW) {
@@ -444,10 +453,10 @@ ImGuiIO &Renderer::init_imgui(GLFWwindow *p_window) {
     ImGui::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
     (void) io;
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
-    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;         // Enable Docking
-    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;       // Enable Multi-Viewport / Platform Windows
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad; // Enable Gamepad Controls
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable; // Enable Docking
+    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; // Enable Multi-Viewport / Platform Windows
     io.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
     ImGui::StyleColorsDark();
     ImGuiStyle &style = ImGui::GetStyle();

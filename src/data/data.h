@@ -19,6 +19,7 @@ enum DTW_Variant {
     SSC1DTW,
     SSC2DTW,
     LWDTW,
+    LC_DFM
 };
 
 struct MainLayerContext {
@@ -40,7 +41,6 @@ struct MainLayerContext {
                                                                    mousePos({0.0f, 0.0f}), autoMode(true),
                                                                    dtwVariant(CLASSIC), input_file(std::move(pInpfile)),
                                                                    reference_file(std::move(pReffile)) {
-
     }
 
     ~MainLayerContext() = default;
@@ -97,9 +97,9 @@ public:
     }
 
     std::map<DTW_Variant, Algorithm> dtwMap = {
-            {CLASSIC,             DTW},
-            {WEIGHTED,            WDTW},
-            {WEIGHTED_DERIVATIVE, WDDTW}
+        {CLASSIC, DTW},
+        {WEIGHTED, WDTW},
+        {WEIGHTED_DERIVATIVE, WDDTW}
     };
 
 

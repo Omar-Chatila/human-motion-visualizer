@@ -1,6 +1,7 @@
 #include "frechet.h"
 #include "algo_settings.h"
 #include <cassert>
+#include <fstream>
 
 #define INDEX(x, y) ((x)* (m) + (y))
 
@@ -105,4 +106,104 @@ float Frechet::frechet(const std::vector<EulerAngles *> &inpF, const std::vector
     return result;
 }
 
+#define IDX(i, j) (i * m + j)
 
+std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(const std::vector<Quaternion *> &inpF,
+                                                                               const std::vector<Quaternion *> &refF,
+                                                                               std::function<float(
+                                                                                   const Quaternion *,
+                                                                                   const Quaternion *,
+                                                                                   const std::array<bool, JOINT_COUNT> &
+                                                                                   selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = getCostMatrix(inpF, refF, func);
+
+    LCDFM *frechet_matching = new LCDFM(G, n, m);
+    auto [path, cost] = frechet_matching->ComputeDiscreteLCFM();
+    std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
+    std::cout << cost << " - ";
+    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
+    delete frechet_matching;
+    return result;
+}
+
+std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(const std::vector<Quaternion *> &inpF,
+                                                                               const std::vector<Quaternion *> &refF,
+                                                                               std::function<float(
+                                                                                   const Quaternion *,
+                                                                                   const Quaternion *,
+                                                                                   const std::array<float, JOINT_COUNT>
+                                                                                   &
+                                                                                   selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().joint_weights);
+        }
+    }
+
+    LCDFM *frechet_matching = new LCDFM(G, n, m);
+    auto [path, cost] = frechet_matching->ComputeDiscreteLCFM();
+    std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
+    std::cout << cost << " - ";
+    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
+    delete frechet_matching;
+    return result;
+}
+
+std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(
+    const std::vector<EulerAngles *> &inpF, const std::vector<EulerAngles *> &refF,
+    bool weighted) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto jointW = AlgoSettings::getInstance().joint_weights;
+    auto jointS = AlgoSettings::getInstance().selected_joints;
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            const float dist = weighted
+                                   ? ea_phi_1_w(inpF[i], refF[j], jointW)
+                                   : ea_phi_1(inpF[i], refF[j], jointS);
+            G[IDX(i, j)] = dist;
+        }
+    }
+
+    LCDFM *frechet_matching = new LCDFM(G, n, m);
+    auto [path, cost] = frechet_matching->ComputeDiscreteLCFM();
+    std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
+    std::cout << cost << " - ";
+    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
+    delete frechet_matching;
+    return result;
+}
+
+float *Frechet::getCostMatrix(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF,
+                              std::function<float(const Quaternion *, const Quaternion *,
+                                                  const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().selected_joints);
+        }
+    }
+    return G;
+}
+
+float *Frechet::getCostMatrix(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF,
+                              std::function<float(const Quaternion *, const Quaternion *,
+                                                  const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().joint_weights);
+        }
+    }
+    return G;
+}

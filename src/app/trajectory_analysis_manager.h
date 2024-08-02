@@ -12,17 +12,16 @@ static constexpr int ALGO_COUNT = 12;
 
 enum Algorithm {
     DTW,
-    //STANDARDIZED_DTW,
     WDTW,
     WDDTW,
     SSC1_DTW,
     SSC2_DTW,
     LW_DTW,
+    LC_FRECHET,
     EDR,
     TWED,
     FRECHET,
     FRECHET_QUAT,
-    LC_FRECHET,
     LCSS
 };
 
@@ -31,7 +30,7 @@ static const Algorithm AllAlgorithms[] = {
     FRECHET, FRECHET_QUAT, LC_FRECHET, LCSS
 };
 
-constexpr int MATCHING_COUNT = 6;
+constexpr int MATCHING_COUNT = 7;
 
 enum MatchingType {
     CDTW,
@@ -40,6 +39,7 @@ enum MatchingType {
     SS_CONDITION1DTW,
     SS_CONDITION2DTW,
     LOCAL_WEIGHTS_DTW,
+    LCD_FRECHET
 };
 
 struct Matching {
@@ -99,4 +99,5 @@ private:
     std::tuple<float, std::vector<int>, float *> ssc2_alignment;
     std::tuple<float, std::vector<int>, float *> lw_alignment;
     std::tuple<float, std::vector<int>, float *> standard_DTW_alignment;
+    std::tuple<float, std::vector<int>, float *> lc_frechet_alignment;
 };

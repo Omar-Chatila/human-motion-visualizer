@@ -71,6 +71,11 @@ public:
                          const std::vector<EulerAngles *> &e_inp_traj, const std::vector<EulerAngles *> &e_ref_traj,
                          Distances type);
 
+    static std::tuple<float, std::vector<int>, float *>
+    perform_LCDFM(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+                  const std::vector<EulerAngles *> &e_inp_traj, const std::vector<EulerAngles *> &e_ref_traj,
+                  Distances dist);
+
     static float
     perform_FRECHET_Pos(const std::vector<Vec3D *> &inpTraj, const std::vector<Vec3D *> &refTraj, Distances type);
 };

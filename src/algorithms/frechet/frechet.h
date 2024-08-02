@@ -5,6 +5,7 @@
 #include <functional>
 #include "distance_measures.h"
 
+// TODO: free cost arrays of LCDFM
 class Frechet {
 private:
 
@@ -24,6 +25,29 @@ public:
                                              const std::array<float, JOINT_COUNT> &jWeights)> &func);
 
     static float frechet(const std::vector<EulerAngles *> &inpF, const std::vector<EulerAngles *> &refF, bool weighted);
+
+    static std::tuple<float, std::vector<int>, float *> locally_correct_matching(const std::vector<Quaternion *> &inpF,
+        const std::vector<Quaternion *> &refF,
+        std::function<float(const Quaternion *, const Quaternion *,
+                            const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
+
+    static std::tuple<float, std::vector<int>, float *> locally_correct_matching(const std::vector<Quaternion *> &inpF,
+        const std::vector<Quaternion *> &refF,
+        std::function<float(const Quaternion *, const Quaternion *,
+                            const std::array<float, JOINT_COUNT> &selectedJ)> &func);
+
+    static std::tuple<float, std::vector<int>, float *> locally_correct_matching(const std::vector<EulerAngles *> &inpF,
+        const std::vector<EulerAngles *> &refF, bool weighted);
+
+    static float *getCostMatrix(const std::vector<Quaternion *> &inpF,
+                                const std::vector<Quaternion *> &refF,
+                                std::function<float(const Quaternion *, const Quaternion *,
+                                                    const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
+
+    static float *getCostMatrix(const std::vector<Quaternion *> &inpF,
+                                const std::vector<Quaternion *> &refF,
+                                std::function<float(const Quaternion *, const Quaternion *,
+                                                    const std::array<float, JOINT_COUNT> &selectedJ)> &func);
 };
 
 

@@ -15,8 +15,8 @@ int main(int argc, char *argv[]) {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    testLcdfm();
-    return 0;
+    //testLcdfm();
+    //return 0;
     //runAnalysis();
     //return 0;
 
@@ -40,7 +40,7 @@ int main(int argc, char *argv[]) {
     std::cout << "find closest matches" << std::endl;
 
     // Find best match based on DTW
-    auto kNNResults = motionFileProcessor->getKClosestMatches(16, std::string(default_file), DTW);
+    auto kNNResults = motionFileProcessor->getKClosestMatches(15, std::string(default_file), DTW);
     TrajectoryAnalysisManager *manager = kNNResults.front();
     manager->setSegmentsAndMatchings();
     Data *data = Data::getInstance(motionFileProcessor, manager);

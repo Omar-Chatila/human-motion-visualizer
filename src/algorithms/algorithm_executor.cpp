@@ -120,6 +120,21 @@ float AlgorithmExecutor::perform_FRECHET_Pos(const std::vector<Vec3D *> &inpTraj
 }
 
 std::tuple<float, std::vector<int>, float *>
+AlgorithmExecutor::perform_LCDFM(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+                                 const std::vector<EulerAngles *> &e_inp, const std::vector<EulerAngles *> &e_ref,
+                                 Distances dist) {
+    std::tuple<float, std::vector<int>, float *> pair;
+    if (dist == PHI_1 || dist == PHI_1_WEIGHTED) {
+        pair = Frechet::locally_correct_matching(e_inp, e_ref, dist == PHI_1_WEIGHTED);
+    } else if (dist <= PHI_4) {
+        pair = Frechet::locally_correct_matching(inp_traj, ref_traj, selectFunctions[dist]);
+    } else {
+        pair = Frechet::locally_correct_matching(inp_traj, ref_traj, selectFunctions[dist - 4]);
+    }
+    return pair;
+}
+
+std::tuple<float, std::vector<int>, float *>
 AlgorithmExecutor::perform_SSC1_DTW(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
                                     const std::vector<EulerAngles *> &e_inp_traj,
                                     const std::vector<EulerAngles *> &e_ref_traj,

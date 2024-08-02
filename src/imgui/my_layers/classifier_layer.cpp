@@ -41,7 +41,12 @@ void ClassifierLayer::errorPlot() {
     for (int frame_idx = 0; frame_idx < num_frames; ++frame_idx) {
         int align_index = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath[
             frame_idx];
-        int inp_index = align_index / (m + 1) - 1;
+        int inp_index;
+        if (DTW_VARIANT == LC_DFM) {
+            inp_index = align_index / (m);
+        } else {
+            inp_index = align_index / (m + 1) - 1;
+        }
         x_data[frame_idx] = static_cast<float>(frame_idx);
         std::array<Vec3D, ERROR_COUNT> errors = inp_frames[inp_index].meta_info.parameters;
         for (int i = 0; i < ERROR_COUNT; ++i) {

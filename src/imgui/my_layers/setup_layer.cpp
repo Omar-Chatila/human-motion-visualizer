@@ -276,7 +276,7 @@ void SetupLayer::applySettings() {
         auto motionFileProcessor = data->motionFileProcessor;
         auto currentFile = data->bestMatch->inputFile;
         data->motionFileProcessor->processInputFile(data->bestMatch->inputFile);
-        auto knnResults = motionFileProcessor->getKClosestMatches(16, currentFile,
+        auto knnResults = motionFileProcessor->getKClosestMatches(15, currentFile,
                                                                   data->dtwMap[data->mainLayerContext->dtwVariant]);
         data->bestMatch = knnResults.front();
         data->mainLayerContext->reference_file = data->bestMatch->refFile;

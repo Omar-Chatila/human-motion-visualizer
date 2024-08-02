@@ -45,8 +45,7 @@ private:
 
     void update_SpherePos_noAlign(Frame &ref_frame, Frame &inp_frame);
 
-    void update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int mapping,
-                                  bool refPause, bool inpPause);
+    void update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int mapping);
 
     GLFWwindow *init_window();
 
