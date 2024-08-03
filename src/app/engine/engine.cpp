@@ -74,8 +74,8 @@ void Renderer::init_fbo() {
 
 int Renderer::display() {
     // Compile and link shaders
-    Shader sphereShader(vertexShaderPath, fragmentShaderPath);
-    Shader floorShader(floor_vertex_shader_path, floor_fragment_shader_path); // New shader for the floor
+    Shader_ sphereShader(vertexShaderPath, fragmentShaderPath);
+    Shader_ floorShader(floor_vertex_shader_path, floor_fragment_shader_path); // New shader for the floor
 
     // Create a sphere
     Sphere sphere(0.04f, 256, 128);
@@ -315,7 +315,7 @@ int Renderer::display() {
 }
 
 void
-Renderer::draw_scene(const std::vector<glm::vec3> &spherePositions, Sphere &sphere, Shader &sphereShader,
+Renderer::draw_scene(const std::vector<glm::vec3> &spherePositions, Sphere &sphere, Shader_ &sphereShader,
                      bool ref) {
     glm::mat4 view = glm::lookAt(ref ? data->refView->camera_pos : data->inputView->camera_pos,
                                  ref ? data->refView->center : data->inputView->center,

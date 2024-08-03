@@ -1,7 +1,7 @@
 #include "dtw.h"
 
-float *Dtw::local_weights_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                              std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::local_weights_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                              std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                   const std::array<float, JOINT_COUNT> &)> &func,
                               const Vec3D &w) {
     const int n = inp_traj.size();
@@ -27,8 +27,8 @@ float *Dtw::local_weights_dtw(const std::vector<Quaternion *> &inp_traj, const s
     return S;
 }
 
-float *Dtw::local_weights_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                              std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::local_weights_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                              std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                   const std::array<bool, JOINT_COUNT> &)> &func, const Vec3D &w) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();

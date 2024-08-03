@@ -4,8 +4,8 @@
 #include "util.h"
 
 namespace Joint {
-// Distance functions for error recognition
-    inline float too_deep_dist(const Quaternion *first, const Quaternion *second) {
+    // Distance functions for error recognition
+    inline float too_deep_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 0.0f;
         distance += 1 - std::abs(first[l_hip] * second[l_hip]);
         distance += 1 - std::abs(first[l_knee] * second[l_knee]);
@@ -17,7 +17,7 @@ namespace Joint {
         return distance;
     }
 
-    inline float feet_too_close_dist(const Quaternion *first, const Quaternion *second) {
+    inline float feet_too_close_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 1 - std::abs(first[l_ankle] * second[l_ankle]);
         distance += 1 - std::abs(first[r_ankle] * second[r_ankle]);
         return distance;
@@ -33,7 +33,7 @@ namespace Joint {
      * Right hip, important for lower body weight distribution
      * Right knee, crucial for assessing leg alignment
      * Right ankle, key for foot placement and balance */
-    inline float incorrect_weight_dist(const Quaternion *first, const Quaternion *second) {
+    inline float incorrect_weight_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 0.0f;
         distance += 1 - std::abs(first[HumanoidRoot] * second[HumanoidRoot]);
         distance += 1 - std::abs(first[vl5] * second[vl5]);
@@ -48,7 +48,7 @@ namespace Joint {
     }
 
     // maybe use movement segments instead
-    inline float hips_dont_start_dist(const Quaternion *first, const Quaternion *second) {
+    inline float hips_dont_start_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 0.0f;
         distance += 1 - std::abs(first[HumanoidRoot] * second[HumanoidRoot]);
         distance += 1 - std::abs(first[l_hip] * second[l_hip]);
@@ -56,7 +56,7 @@ namespace Joint {
         return distance;
     }
 
-    inline float movement_dyn_dist(const Quaternion *first, const Quaternion *second) {
+    inline float movement_dyn_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 0.0f;
         distance += 1 - std::abs(first[l_hip] * second[l_hip]);
         distance += 1 - std::abs(first[l_knee] * second[l_knee]);
@@ -68,14 +68,14 @@ namespace Joint {
         return distance;
     }
 
-    inline float arched_neck_dist(const Quaternion *first, const Quaternion *second) {
+    inline float arched_neck_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 0.0f;
         distance += 1 - std::abs(first[skullbase] * second[skullbase]);
         distance += 1 - std::abs(first[vc7] * second[vc7]);
         return distance;
     }
 
-    inline float hollow_back_dist(const Quaternion *first, const Quaternion *second) {
+    inline float hollow_back_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 0.0f;
         distance += 1 - std::abs(first[skullbase] * second[skullbase]);
         distance += 1 - std::abs(first[vl5] * second[vl5]);
@@ -85,14 +85,14 @@ namespace Joint {
         return distance;
     }
 
-    inline float knees_sideways_dist(const Quaternion *first, const Quaternion *second) {
+    inline float knees_sideways_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 0.0f;
         distance += 1 - std::abs(first[l_knee] * second[l_knee]);
         distance += 1 - std::abs(first[r_knee] * second[r_knee]);
         return distance;
     }
 
-    inline float symmetry_dist(const Quaternion *first, const Quaternion *second) {
+    inline float symmetry_dist(const Quaternion_ *first, const Quaternion_ *second) {
         float distance = 0.0f;
         distance += 1 - std::abs(first[l_hip] * second[l_hip]);
         distance += 1 - std::abs(first[l_knee] * second[l_knee]);

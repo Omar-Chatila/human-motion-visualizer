@@ -26,8 +26,8 @@ float *Dtw::dtw(const Vec3D *v1, const Vec3D *v2, int size_v1, int size_v2,
     return S;
 }
 
-float *Dtw::dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                std::function<float(const Quaternion_ *, const Quaternion_ *,
                                     const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     const int n = inp_traj.size(); // NOLINT
     const int m = ref_traj.size(); // NOLINT
@@ -51,8 +51,8 @@ float *Dtw::dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Qua
     return S;
 }
 
-float *Dtw::dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                std::function<float(const Quaternion_ *, const Quaternion_ *,
                                     const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();
@@ -98,8 +98,8 @@ std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment(float *cost_matr
     return {cost, alignment};
 }
 
-float *Dtw::get_cost_matrix(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                            std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::get_cost_matrix(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                            std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                 const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();
@@ -121,8 +121,8 @@ float *Dtw::get_cost_matrix(const std::vector<Quaternion *> &inp_traj, const std
     return S;
 }
 
-float *Dtw::get_cost_matrix(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                            std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::get_cost_matrix(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                            std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                 const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();
@@ -144,13 +144,13 @@ float *Dtw::get_cost_matrix(const std::vector<Quaternion *> &inp_traj, const std
     return S;
 }
 
-std::vector<Quaternion *> Dtw::deep_copy(const std::vector<Quaternion *> &original) {
-    std::vector<Quaternion *> copy;
+std::vector<Quaternion_ *> Dtw::deep_copy(const std::vector<Quaternion_ *> &original) {
+    std::vector<Quaternion_ *> copy;
     copy.reserve(original.size());
     for (auto *q: original) {
-        auto *joints = (Quaternion *) (malloc(JOINT_COUNT * sizeof(Quaternion)));
+        auto *joints = (Quaternion_ *) (malloc(JOINT_COUNT * sizeof(Quaternion_)));
         for (int i = 0; i < JOINT_COUNT; i++) {
-            joints[i] = new Quaternion(q[i]);
+            joints[i] = new Quaternion_(q[i]);
         }
         copy.push_back(joints);
     }

@@ -58,7 +58,7 @@ private:
     void init_fbo();
 
     void
-    draw_scene(const std::vector<glm::vec3> &spherePositions, Sphere &sphere, Shader &sphereShader,
+    draw_scene(const std::vector<glm::vec3> &spherePositions, Sphere &sphere, Shader_ &sphereShader,
                bool ref);
 
 public:

@@ -3,8 +3,8 @@
 #define INF 10000.0f
 #define INDEX4(n, m) ((n) * (M + 2) + (m))
 
-float *Dtw::ss1_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                    std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::ss1_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                    std::function<float(const Quaternion_ *, const Quaternion_ *,
                                         const std::array<bool, JOINT_COUNT> &)> &func) {
     const size_t N = inp_traj.size();
     const size_t M = ref_traj.size();
@@ -35,8 +35,8 @@ float *Dtw::ss1_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector
     return S;
 }
 
-float *Dtw::ss1_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                    std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::ss1_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                    std::function<float(const Quaternion_ *, const Quaternion_ *,
                                         const std::array<float, JOINT_COUNT> &)> &func) {
     const size_t N = inp_traj.size();
     const size_t M = ref_traj.size();
@@ -91,8 +91,8 @@ std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment_ss1(float *D, in
     return {cost, alignment};
 }
 
-float *Dtw::ssc2_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                     std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::ssc2_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                     std::function<float(const Quaternion_ *, const Quaternion_ *,
                                          const std::array<float, JOINT_COUNT> &)> &func) {
     const size_t N = inp_traj.size();
     const size_t M = ref_traj.size();
@@ -133,8 +133,8 @@ float *Dtw::ssc2_dtw(const std::vector<Quaternion *> &inp_traj, const std::vecto
     return D;
 }
 
-float *Dtw::ssc2_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                     std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::ssc2_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                     std::function<float(const Quaternion_ *, const Quaternion_ *,
                                          const std::array<bool, JOINT_COUNT> &)> &func) {
     const size_t N = inp_traj.size();
     const size_t M = ref_traj.size();

@@ -16,7 +16,7 @@ inline float euclid(const Vec3D &a, const Vec3D &b) {
     return sqrtf(std::powf(a.x - b.x, 2) + std::powf(a.y - b.y, 2) + std::powf(a.z - b.z, 2));
 }
 
-inline float euclid(const Quaternion &a) {
+inline float euclid(const Quaternion_ &a) {
     return sqrtf(std::powf(a.w, 2) + std::powf(a.x, 2) + std::powf(a.y, 2) + std::powf(a.z, 2));
 }
 
@@ -104,7 +104,7 @@ ea_phi_1_w(const EulerAngles *first, const EulerAngles *second, const std::array
 
 // NOT FOR BENCHMARKING!!
 inline float
-q_phi_1(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
+q_phi_1(const Quaternion_ *first, const Quaternion_ *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
         if (selectedJoints[i]) {
@@ -120,7 +120,7 @@ q_phi_1(const Quaternion *first, const Quaternion *second, const std::array<bool
 
 // NOT FOR BENCHMARKING!!
 inline float
-q_phi_1_w(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> &jointW) {
+q_phi_1_w(const Quaternion_ *first, const Quaternion_ *second, const std::array<float, JOINT_COUNT> &jointW) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
         EulerAngles a = ToEulerAngles(first[i]);
@@ -132,13 +132,13 @@ q_phi_1_w(const Quaternion *first, const Quaternion *second, const std::array<fl
     return distance;
 }
 
-// 3.3 Norm of the Difference of Quaternions
-inline float q_min(const Quaternion &q1, const Quaternion &q2) {
+// 3.3 Norm of the Difference of Quaternion_s
+inline float q_min(const Quaternion_ &q1, const Quaternion_ &q2) {
     return std::min(euclid(q1 - q2), euclid(q1 + q2));
 }
 
 inline float
-q_phi_2(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
+q_phi_2(const Quaternion_ *first, const Quaternion_ *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
         if (selectedJoints[i])
@@ -148,7 +148,8 @@ q_phi_2(const Quaternion *first, const Quaternion *second, const std::array<bool
 }
 
 inline float
-q_phi_2_weight(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> &jointWeights) {
+q_phi_2_weight(const Quaternion_ *first, const Quaternion_ *second,
+               const std::array<float, JOINT_COUNT> &jointWeights) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
         distance += jointWeights[i] * q_min(first[i], second[i]);
@@ -156,9 +157,9 @@ q_phi_2_weight(const Quaternion *first, const Quaternion *second, const std::arr
     return distance;
 }
 
-// 3.4 Inner Product of Unit Quaternions
+// 3.4 Inner Product of Unit Quaternion_s
 inline float
-q_phi_3(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
+q_phi_3(const Quaternion_ *first, const Quaternion_ *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
         if (selectedJoints[i])
@@ -168,7 +169,8 @@ q_phi_3(const Quaternion *first, const Quaternion *second, const std::array<bool
 }
 
 inline float
-q_phi_3_weight(const Quaternion *first, const Quaternion *second, const std::array<float, JOINT_COUNT> &jointWeights) {
+q_phi_3_weight(const Quaternion_ *first, const Quaternion_ *second,
+               const std::array<float, JOINT_COUNT> &jointWeights) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
         distance += jointWeights[i] * std::acosf(first[i] * second[i]);
@@ -178,7 +180,7 @@ q_phi_3_weight(const Quaternion *first, const Quaternion *second, const std::arr
 
 // Metrics for 3D Rotations: Comparison and Analysis Du Q. Huynh: phi_4 Formel 20
 inline float
-q_phi_4(const Quaternion *first, const Quaternion *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
+q_phi_4(const Quaternion_ *first, const Quaternion_ *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
         if (selectedJoints[i])
@@ -188,7 +190,7 @@ q_phi_4(const Quaternion *first, const Quaternion *second, const std::array<bool
 }
 
 inline float
-q_phi_4_weighted(const Quaternion *first, const Quaternion *second,
+q_phi_4_weighted(const Quaternion_ *first, const Quaternion_ *second,
                  const std::array<float, JOINT_COUNT> joint_weights) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {

@@ -9,8 +9,8 @@ float MLWF(const int i, const int j, const float g, const float w_max, const int
 }
 
 // Compute the mean quaternion for each joint
-std::vector<Quaternion> compute_mean_per_joint(const std::vector<Quaternion *> &data, int num_joints) {
-    std::vector<Quaternion> means(num_joints, Quaternion());
+std::vector<Quaternion_> compute_mean_per_joint(const std::vector<Quaternion_ *> &data, int num_joints) {
+    std::vector<Quaternion_> means(num_joints, Quaternion_());
 
     // Compute sums of each joint's quaternions
     int count = data.size();
@@ -30,13 +30,13 @@ std::vector<Quaternion> compute_mean_per_joint(const std::vector<Quaternion *> &
 }
 
 // Normalize each quaternion by dividing by the mean quaternion of its joint
-std::vector<Quaternion *> zscore(const std::vector<Quaternion *> &data) {
-    std::vector<Quaternion> means = compute_mean_per_joint(data, JOINT_COUNT);
-    std::vector<Quaternion> stdevs = compute_stdev(data, JOINT_COUNT, means);
+std::vector<Quaternion_ *> zscore(const std::vector<Quaternion_ *> &data) {
+    std::vector<Quaternion_> means = compute_mean_per_joint(data, JOINT_COUNT);
+    std::vector<Quaternion_> stdevs = compute_stdev(data, JOINT_COUNT, means);
 
-    std::vector<Quaternion *> normalized_data;
+    std::vector<Quaternion_ *> normalized_data;
     for (const auto &traj: data) {
-        auto *normalized_traj = new Quaternion[JOINT_COUNT];
+        auto *normalized_traj = new Quaternion_[JOINT_COUNT];
         for (int i = 0; i < JOINT_COUNT; ++i) {
             normalized_traj[i] = (traj[i] - means[i]) / stdevs[i];
         }
@@ -46,8 +46,8 @@ std::vector<Quaternion *> zscore(const std::vector<Quaternion *> &data) {
 }
 
 
-float *Dtw::wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                 std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::wdtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                 std::function<float(const Quaternion_ *, const Quaternion_ *,
                                      const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float g, float w_max) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();
@@ -75,8 +75,8 @@ float *Dtw::wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Qu
     return S;
 }
 
-float *Dtw::wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                 std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::wdtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                 std::function<float(const Quaternion_ *, const Quaternion_ *,
                                      const std::array<float, JOINT_COUNT> &selectedJ)> &func, float g, float w_max) {
     const int n = inp_traj.size();
     const int m = ref_traj.size();
@@ -119,7 +119,7 @@ void derivative_transform(const std::vector<EulerAngles *> &trajectory) {
     }
 }
 
-void derivative_transform(const std::vector<Quaternion *> &trajectory) {
+void derivative_transform(const std::vector<Quaternion_ *> &trajectory) {
     for (size_t i = 1; i < trajectory.size() - 1; ++i) {
         for (size_t j = 0; j < JOINT_COUNT; ++j) {
             trajectory[i][j] = ((trajectory[i][j] - trajectory[i - 1][j]) +
@@ -136,11 +136,11 @@ void derivative_transform(const std::vector<Quaternion *> &trajectory) {
 }
 
 
-float *Dtw::wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                  std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::wddtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                  std::function<float(const Quaternion_ *, const Quaternion_ *,
                                       const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float g, float w_max) {
-    std::vector<Quaternion *> inp_traj_copy = deep_copy(inp_traj);
-    std::vector<Quaternion *> ref_traj_copy = deep_copy(ref_traj);
+    std::vector<Quaternion_ *> inp_traj_copy = deep_copy(inp_traj);
+    std::vector<Quaternion_ *> ref_traj_copy = deep_copy(ref_traj);
 
     derivative_transform(inp_traj_copy);
     derivative_transform(ref_traj_copy);
@@ -172,11 +172,11 @@ float *Dtw::wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Q
     return S;
 }
 
-float *Dtw::wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                  std::function<float(const Quaternion *, const Quaternion *,
+float *Dtw::wddtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                  std::function<float(const Quaternion_ *, const Quaternion_ *,
                                       const std::array<float, JOINT_COUNT> &jWeights)> &func, float g, float w_max) {
-    std::vector<Quaternion *> inp_traj_copy = deep_copy(inp_traj);
-    std::vector<Quaternion *> ref_traj_copy = deep_copy(ref_traj);
+    std::vector<Quaternion_ *> inp_traj_copy = deep_copy(inp_traj);
+    std::vector<Quaternion_ *> ref_traj_copy = deep_copy(ref_traj);
 
     derivative_transform(inp_traj_copy);
     derivative_transform(ref_traj_copy);

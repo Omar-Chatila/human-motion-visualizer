@@ -3,10 +3,12 @@
 #include <cassert>
 #include <fstream>
 
+#include "LCDFM.h"
+
 #define INDEX(x, y) ((x)* (m) + (y))
 
-float Frechet::frechet(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF,
-                       std::function<float(const Quaternion *, const Quaternion *,
+float Frechet::frechet(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF,
+                       std::function<float(const Quaternion_ *, const Quaternion_ *,
                                            const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     size_t n = inpF.size();
     size_t m = refF.size();
@@ -30,8 +32,8 @@ float Frechet::frechet(const std::vector<Quaternion *> &inpF, const std::vector<
     return result;
 }
 
-float Frechet::frechet(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF,
-                       std::function<float(const Quaternion *, const Quaternion *,
+float Frechet::frechet(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF,
+                       std::function<float(const Quaternion_ *, const Quaternion_ *,
                                            const std::array<float, JOINT_COUNT> &jWeights)> &func) {
     size_t n = inpF.size();
     size_t m = refF.size();
@@ -108,11 +110,11 @@ float Frechet::frechet(const std::vector<EulerAngles *> &inpF, const std::vector
 
 #define IDX(i, j) (i * m + j)
 
-std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(const std::vector<Quaternion *> &inpF,
-                                                                               const std::vector<Quaternion *> &refF,
+std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(const std::vector<Quaternion_ *> &inpF,
+                                                                               const std::vector<Quaternion_ *> &refF,
                                                                                std::function<float(
-                                                                                   const Quaternion *,
-                                                                                   const Quaternion *,
+                                                                                   const Quaternion_ *,
+                                                                                   const Quaternion_ *,
                                                                                    const std::array<bool, JOINT_COUNT> &
                                                                                    selectedJ)> &func) {
     const int n = inpF.size();
@@ -128,11 +130,11 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     return result;
 }
 
-std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(const std::vector<Quaternion *> &inpF,
-                                                                               const std::vector<Quaternion *> &refF,
+std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(const std::vector<Quaternion_ *> &inpF,
+                                                                               const std::vector<Quaternion_ *> &refF,
                                                                                std::function<float(
-                                                                                   const Quaternion *,
-                                                                                   const Quaternion *,
+                                                                                   const Quaternion_ *,
+                                                                                   const Quaternion_ *,
                                                                                    const std::array<float, JOINT_COUNT>
                                                                                    &
                                                                                    selectedJ)> &func) {
@@ -180,8 +182,8 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(
     return result;
 }
 
-float *Frechet::getCostMatrix(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF,
-                              std::function<float(const Quaternion *, const Quaternion *,
+float *Frechet::getCostMatrix(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF,
+                              std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                   const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     const int n = inpF.size();
     const int m = refF.size();
@@ -194,8 +196,8 @@ float *Frechet::getCostMatrix(const std::vector<Quaternion *> &inpF, const std::
     return G;
 }
 
-float *Frechet::getCostMatrix(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF,
-                              std::function<float(const Quaternion *, const Quaternion *,
+float *Frechet::getCostMatrix(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF,
+                              std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                   const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
     const int n = inpF.size();
     const int m = refF.size();

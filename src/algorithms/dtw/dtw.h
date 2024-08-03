@@ -32,7 +32,7 @@ public:
   * @param original The original vector to copy.
   * @return A new vector that is a deep copy of the original.
   */
- static std::vector<Quaternion *> deep_copy(const std::vector<Quaternion *> &original);
+ static std::vector<Quaternion_ *> deep_copy(const std::vector<Quaternion_ *> &original);
 
  /**
   * @brief Creates a deep copy of a vector of Euler Angles pointers.
@@ -60,8 +60,8 @@ public:
   * @param func Distance function to use.
   * @return A pointer to the cost matrix.
   */
- static float *dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                   std::function<float(const Quaternion *, const Quaternion *,
+ static float *dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                   std::function<float(const Quaternion_ *, const Quaternion_ *,
                                        const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
 
  /**
@@ -71,8 +71,8 @@ public:
   * @param func Distance function to use.
   * @return A pointer to the cost matrix.
   */
- static float *dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                   std::function<float(const Quaternion *, const Quaternion *,
+ static float *dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                   std::function<float(const Quaternion_ *, const Quaternion_ *,
                                        const std::array<float, JOINT_COUNT> &jWeights)> &func);
 
  /**
@@ -82,8 +82,8 @@ public:
   * @param func Distance function to use.
   * @return A pointer to the cost matrix.
   */
- static float *ss1_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                       std::function<float(const Quaternion *, const Quaternion *,
+ static float *ss1_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                       std::function<float(const Quaternion_ *, const Quaternion_ *,
                                            const std::array<float, JOINT_COUNT> &jWeights)> &func);
 
  /**
@@ -93,8 +93,8 @@ public:
   * @param func Distance function to use.
   * @return A pointer to the cost matrix.
   */
- static float *ss1_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                       std::function<float(const Quaternion *, const Quaternion *,
+ static float *ss1_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                       std::function<float(const Quaternion_ *, const Quaternion_ *,
                                            const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
 
  /**
@@ -104,8 +104,8 @@ public:
   * @param func Distance function to use.
   * @return A pointer to the cost matrix.
   */
- static float *ssc2_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                        std::function<float(const Quaternion *, const Quaternion *,
+ static float *ssc2_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                        std::function<float(const Quaternion_ *, const Quaternion_ *,
                                             const std::array<float, JOINT_COUNT> &jWeights)> &func);
 
  /**
@@ -115,8 +115,8 @@ public:
   * @param func Distance function to use.
   * @return A pointer to the cost matrix.
   */
- static float *ssc2_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                        std::function<float(const Quaternion *, const Quaternion *,
+ static float *ssc2_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                        std::function<float(const Quaternion_ *, const Quaternion_ *,
                                             const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
 
  /**
@@ -128,8 +128,8 @@ public:
   * @param w_max Maximum weight.
   * @return A pointer to the cost matrix.
   */
- static float *wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                    std::function<float(const Quaternion *, const Quaternion *,
+ static float *wdtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                    std::function<float(const Quaternion_ *, const Quaternion_ *,
                                         const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float g,
                     float w_max);
 
@@ -142,8 +142,8 @@ public:
   * @param w_max Maximum weight.
   * @return A pointer to the cost matrix.
   */
- static float *wdtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                    std::function<float(const Quaternion *, const Quaternion *,
+ static float *wdtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                    std::function<float(const Quaternion_ *, const Quaternion_ *,
                                         const std::array<float, JOINT_COUNT> &selectedJ)> &func, float g,
                     float w_max);
 
@@ -156,8 +156,8 @@ public:
   * @param w_max Maximum weight.
   * @return A pointer to the cost matrix.
   */
- static float *wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                     std::function<float(const Quaternion *, const Quaternion *,
+ static float *wddtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                     std::function<float(const Quaternion_ *, const Quaternion_ *,
                                          const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float g,
                      float w_max);
 
@@ -170,8 +170,8 @@ public:
   * @param w_max Maximum weight.
   * @return A pointer to the cost matrix.
   */
- static float *wddtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                     std::function<float(const Quaternion *, const Quaternion *,
+ static float *wddtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                     std::function<float(const Quaternion_ *, const Quaternion_ *,
                                          const std::array<float, JOINT_COUNT> &selectedJ)> &func, float g,
                      float w_max);
 
@@ -195,8 +195,8 @@ public:
   * @param func Distance function to use.
   * @return A pointer to the cost matrix.
   */
- static float *get_cost_matrix(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                               std::function<float(const Quaternion *, const Quaternion *,
+ static float *get_cost_matrix(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                               std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                    const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
 
  /**
@@ -206,8 +206,8 @@ public:
   * @param func Distance function to use.
   * @return A pointer to the cost matrix.
   */
- static float *get_cost_matrix(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                               std::function<float(const Quaternion *, const Quaternion *,
+ static float *get_cost_matrix(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                               std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                    const std::array<float, JOINT_COUNT> &selectedJ)> &func);
 
  /**
@@ -246,8 +246,8 @@ public:
   * @return A pointer to the cost matrix.
   */
  static float *
- local_weights_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                   std::function<float(const Quaternion *, const Quaternion *,
+ local_weights_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                   std::function<float(const Quaternion_ *, const Quaternion_ *,
                                        const std::array<float, JOINT_COUNT> &jWeights)> &func, const Vec3D &weights);
 
  /**
@@ -259,8 +259,8 @@ public:
   * @return A pointer to the cost matrix.
   */
  static float *
- local_weights_dtw(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
-                   std::function<float(const Quaternion *, const Quaternion *,
+ local_weights_dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
+                   std::function<float(const Quaternion_ *, const Quaternion_ *,
                                        const std::array<bool, JOINT_COUNT> &selectedJ)> &func, const Vec3D &weights);
 
 

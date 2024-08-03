@@ -20,10 +20,10 @@ TrajectoryAnalysisManager::~TrajectoryAnalysisManager() {
 void TrajectoryAnalysisManager::performAnalysis() {
     AlgoSettings &settings = AlgoSettings::getInstance();
     auto q_input_trajectories = settings.standardized
-                                    ? inputTrajectories->get_normalized_quaternions()
+                                    ? inputTrajectories->get_normalized_Quaternion_s()
                                     : inputTrajectories->get_quatTrajectories();
     auto q_ref_trajectories = settings.standardized
-                                  ? refTrajectories->get_normalized_quaternions()
+                                  ? refTrajectories->get_normalized_Quaternion_s()
                                   : refTrajectories->get_quatTrajectories();
     // TODO: Standardize euler trajectories
     auto e_input_trajectories = settings.standardized

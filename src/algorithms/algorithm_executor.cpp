@@ -1,7 +1,7 @@
 #include "algorithm_executor.h"
 
 std::tuple<float, std::vector<int>, float *>
-AlgorithmExecutor::perform_DTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+AlgorithmExecutor::perform_DTW(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
                                const std::vector<EulerAngles *> &e_inp_traj,
                                const std::vector<EulerAngles *> &e_ref_traj,
                                Distances dist) {
@@ -18,7 +18,7 @@ AlgorithmExecutor::perform_DTW(const std::vector<Quaternion *> &inp_traj, const 
 }
 
 std::tuple<float, std::vector<int>, float *>
-AlgorithmExecutor::perform_WDTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+AlgorithmExecutor::perform_WDTW(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
                                 const std::vector<EulerAngles *> &e_inp_traj,
                                 const std::vector<EulerAngles *> &e_ref_traj,
                                 float g, float w_max,
@@ -35,7 +35,7 @@ AlgorithmExecutor::perform_WDTW(const std::vector<Quaternion *> &inp_traj, const
 }
 
 std::tuple<float, std::vector<int>, float *>
-AlgorithmExecutor::perform_WDDTW(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+AlgorithmExecutor::perform_WDDTW(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
                                  const std::vector<EulerAngles *> &e_inp_traj,
                                  const std::vector<EulerAngles *> &e_ref_traj,
                                  float g,
@@ -58,8 +58,8 @@ float AlgorithmExecutor::perform_EDR_Pos(const std::vector<Vec3D *> &inpTraj, co
 }
 
 //Perform EDR on all Joint Angles
-float AlgorithmExecutor::perform_EDR_Quat(const std::vector<Quaternion *> &inp_traj,
-                                          const std::vector<Quaternion *> &ref_traj,
+float AlgorithmExecutor::perform_EDR_Quat(const std::vector<Quaternion_ *> &inp_traj,
+                                          const std::vector<Quaternion_ *> &ref_traj,
                                           const std::vector<EulerAngles *> &e_inp_traj,
                                           const std::vector<EulerAngles *> &e_ref_traj, Distances type, float epsilon) {
     if (type == PHI_1 || type == PHI_1_WEIGHTED)
@@ -77,8 +77,8 @@ float AlgorithmExecutor::perform_EDR_Quat(const std::vector<Quaternion *> &inp_t
 }
 
 //Perform TWED on all Joint angles
-float AlgorithmExecutor::perform_TWED_Quat(const std::vector<Quaternion *> &inp_traj,
-                                           const std::vector<Quaternion *> &ref_traj,
+float AlgorithmExecutor::perform_TWED_Quat(const std::vector<Quaternion_ *> &inp_traj,
+                                           const std::vector<Quaternion_ *> &ref_traj,
                                            const std::vector<EulerAngles *> &e_inp_traj,
                                            const std::vector<EulerAngles *> &e_ref_traj, Distances type, float nu,
                                            float lambda) {
@@ -90,8 +90,8 @@ float AlgorithmExecutor::perform_TWED_Quat(const std::vector<Quaternion *> &inp_
 }
 
 //Perform LCSS on all Joint angles
-float AlgorithmExecutor::perform_LCSS_Quat(const std::vector<Quaternion *> &inp_traj,
-                                           const std::vector<Quaternion *> &ref_traj,
+float AlgorithmExecutor::perform_LCSS_Quat(const std::vector<Quaternion_ *> &inp_traj,
+                                           const std::vector<Quaternion_ *> &ref_traj,
                                            const std::vector<EulerAngles *> &e_inp_traj,
                                            const std::vector<EulerAngles *> &e_ref_traj, Distances type, float epsilon,
                                            float delta) {
@@ -103,8 +103,8 @@ float AlgorithmExecutor::perform_LCSS_Quat(const std::vector<Quaternion *> &inp_
 }
 
 // Perform Frechet distance on all Joint angles
-float AlgorithmExecutor::perform_FRECHET_Quat(const std::vector<Quaternion *> &inp_traj,
-                                              const std::vector<Quaternion *> &ref_traj,
+float AlgorithmExecutor::perform_FRECHET_Quat(const std::vector<Quaternion_ *> &inp_traj,
+                                              const std::vector<Quaternion_ *> &ref_traj,
                                               const std::vector<EulerAngles *> &e_inp_traj,
                                               const std::vector<EulerAngles *> &e_ref_traj, Distances type) {
     if (type == PHI_1 || type == PHI_1_WEIGHTED)
@@ -120,7 +120,7 @@ float AlgorithmExecutor::perform_FRECHET_Pos(const std::vector<Vec3D *> &inpTraj
 }
 
 std::tuple<float, std::vector<int>, float *>
-AlgorithmExecutor::perform_LCDFM(const std::vector<Quaternion *> &inp_traj, const std::vector<Quaternion *> &ref_traj,
+AlgorithmExecutor::perform_LCDFM(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
                                  const std::vector<EulerAngles *> &e_inp, const std::vector<EulerAngles *> &e_ref,
                                  Distances dist) {
     std::tuple<float, std::vector<int>, float *> pair;
@@ -135,7 +135,7 @@ AlgorithmExecutor::perform_LCDFM(const std::vector<Quaternion *> &inp_traj, cons
 }
 
 std::tuple<float, std::vector<int>, float *>
-AlgorithmExecutor::perform_SSC1_DTW(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
+AlgorithmExecutor::perform_SSC1_DTW(const vector<Quaternion_ *> &inp_traj, const vector<Quaternion_ *> &ref_traj,
                                     const std::vector<EulerAngles *> &e_inp_traj,
                                     const std::vector<EulerAngles *> &e_ref_traj,
                                     Distances dist) {
@@ -152,7 +152,7 @@ AlgorithmExecutor::perform_SSC1_DTW(const vector<Quaternion *> &inp_traj, const 
 }
 
 std::tuple<float, std::vector<int>, float *>
-AlgorithmExecutor::perform_SSC2_DTW(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
+AlgorithmExecutor::perform_SSC2_DTW(const vector<Quaternion_ *> &inp_traj, const vector<Quaternion_ *> &ref_traj,
                                     const std::vector<EulerAngles *> &e_inp_traj,
                                     const std::vector<EulerAngles *> &e_ref_traj,
                                     Distances dist) {
@@ -169,7 +169,7 @@ AlgorithmExecutor::perform_SSC2_DTW(const vector<Quaternion *> &inp_traj, const 
 }
 
 std::tuple<float, std::vector<int>, float *>
-AlgorithmExecutor::perform_LW_DTW(const vector<Quaternion *> &inp_traj, const vector<Quaternion *> &ref_traj,
+AlgorithmExecutor::perform_LW_DTW(const vector<Quaternion_ *> &inp_traj, const vector<Quaternion_ *> &ref_traj,
                                   const std::vector<EulerAngles *> &e_inp_traj,
                                   const std::vector<EulerAngles *> &e_ref_traj,
                                   Distances dist, Vec3D &localWeights) {

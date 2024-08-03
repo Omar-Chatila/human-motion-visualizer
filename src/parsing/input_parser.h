@@ -2,6 +2,8 @@
 #define INPUT_PARSER_H
 
 #include "util.h"
+#include <Animation.h>
+#include <Skeleton.h>
 #include <array>
 
 /*
@@ -21,7 +23,7 @@ private:
     std::vector<Frame> frames;
     const char *file;
 
-    static Frame line_to_frame(std::string &line, int time_frame);
+    static Frame line_to_frame(Skeleton &skeleton, std::string &line, int time_frame);
 
 public:
     Input_parser(const char *path_to_file);

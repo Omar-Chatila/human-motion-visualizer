@@ -1,4 +1,5 @@
 #include "input_parser.h"
+#include <array>
 
 Input_parser::Input_parser(const char *path_to_file) {
     this->file = path_to_file;
@@ -6,7 +7,13 @@ Input_parser::Input_parser(const char *path_to_file) {
 
 Input_parser::~Input_parser() = default;
 
-Frame Input_parser::line_to_frame(std::string &line, int time_frame) {
+static std::vector<const char *> joint_names = {
+    "HumanoidRoot", "vl5", "vt10", "vc7", "skullbase", "l_sternoclavicular", "l_shoulder", "l_elbow", "l_wrist",
+    "r_sternoclavicular", "r_shoulder", "r_elbow",
+    "r_wrist", "l_hip", "l_knee", "l_ankle", "r_hip", "r_knee", "r_ankle"
+};
+
+Frame Input_parser::line_to_frame(Skeleton &skeleton, std::string &line, int time_frame) {
     // separate movement data and meta info
     std::vector<std::string> parts_and_meta = split(line, ';');
     std::vector<std::string> parts = split(parts_and_meta[0], ',');
@@ -25,7 +32,7 @@ Frame Input_parser::line_to_frame(std::string &line, int time_frame) {
     parts.erase(parts.begin());
 
     int joint_index = 0;
-    auto *joint_rotations = static_cast<Quaternion *>(malloc(JOINT_COUNT * sizeof(Quaternion)));
+    auto *joint_rotations = static_cast<Quaternion_ *>(malloc(JOINT_COUNT * sizeof(Quaternion_)));
     auto *joint_translations = static_cast<Vec3D *>(malloc(JOINT_COUNT * sizeof(Vec3D)));
 
     // Extract joint rotations
@@ -36,18 +43,13 @@ Frame Input_parser::line_to_frame(std::string &line, int time_frame) {
         float x1 = std::stof(coords[1]);
         float y1 = std::stof(coords[2]);
         float z1 = std::stof(coords[3]);
-        joint_rotations[joint_index] = Quaternion{w, x1, y1, z1};
+        joint_rotations[joint_index] = Quaternion_{w, x1, y1, z1};
     }
 
-    // Extract joint translations 
-    joint_index = 0;
-    for (int i = JOINT_COUNT; i < 2 * JOINT_COUNT; i++, joint_index++) {
-        std::string component = parts[i];
-        std::vector<std::string> coords = split(component, ' ');
-        float x2 = x + std::stof(coords[0]);
-        float y2 = y + std::stof(coords[1]);
-        float z2 = z + std::stof(coords[2]);
-        joint_translations[joint_index] = Vec3D{x2, y2, z2};
+    // Extract joint translations
+    for (int j = 0; j < JOINT_COUNT; ++j) {
+        vec3 pos = skeleton.get_joint(joint_names[j])->get_global_translation();
+        joint_translations[j] = {pos[0], pos[1], pos[2]};
     }
 
     std::vector<std::string> meta_data;
@@ -89,10 +91,22 @@ Frame Input_parser::line_to_frame(std::string &line, int time_frame) {
 }
 
 std::vector<Frame> Input_parser::get_frames() {
+    Skeleton skeleton;
+    skeleton.init();
+
+    Animation animation(skeleton);
+
+    if (!animation.load(this->file)) {
+        std::cerr << "Failed to load animation file." << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+
     std::vector<std::string> lines = readAllLines(this->file, 15);
     int time_frame = 0;
+
     for (auto &line: lines) {
-        this->frames.push_back(line_to_frame(line, time_frame++));
+        animation.step(1);
+        this->frames.push_back(line_to_frame(skeleton, line, time_frame++));
     }
     return this->frames;
 }

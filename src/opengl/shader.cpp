@@ -4,7 +4,7 @@
 #include <sstream>
 #include <glm/gtc/type_ptr.hpp>
 
-Shader::Shader(const char* vertexPath, const char* fragmentPath) {
+Shader_::Shader_(const char* vertexPath, const char* fragmentPath) {
     // Load shader source code
     std::string vertexCode;
     std::string fragmentCode;
@@ -56,23 +56,23 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     glDeleteShader(fragment);
 }
 
-void Shader::use() {
+void Shader_::use() {
     glUseProgram(ID);
 }
 
-void Shader::unuse() {
+void Shader_::unuse() {
     glUseProgram(0);
 }
 
-void Shader::setUniformMat4(const std::string &name, const glm::mat4 &mat) const {
+void Shader_::setUniformMat4(const std::string &name, const glm::mat4 &mat) const {
     glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, glm::value_ptr(mat));
 }
 
-void Shader::setUniformVec3(const std::string &name, const glm::vec3 &value) const {
+void Shader_::setUniformVec3(const std::string &name, const glm::vec3 &value) const {
     glUniform3fv(glGetUniformLocation(ID, name.c_str()), 1, glm::value_ptr(value));
 }
 
-void Shader::checkCompileErrors(GLuint shader, std::string type) {
+void Shader_::checkCompileErrors(GLuint shader, std::string type) {
     GLint success;
     GLchar infoLog[1024];
     if (type != "PROGRAM") {

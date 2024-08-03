@@ -10,8 +10,8 @@ bool LCSS::match(Vec3D *vec1, Vec3D *vec2, float epsilon, std::function<float(co
     return func(vec1, vec2) < epsilon;
 }
 
-bool LCSS::match(Quaternion *vec1, Quaternion *vec2, float epsilon,
-                 std::function<float(const Quaternion *, const Quaternion *,
+bool LCSS::match(Quaternion_ *vec1, Quaternion_ *vec2, float epsilon,
+                 std::function<float(const Quaternion_ *, const Quaternion_ *,
                                      const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     return func(vec1, vec2, AlgoSettings::getInstance().selected_joints) < epsilon;
 }
@@ -26,8 +26,8 @@ bool LCSS::match(EulerAngles *vec1, EulerAngles *vec2, float epsilon, bool weigh
 #define INDEX(x, y) ((x)* (m + 1) + (y))
 
 float
-LCSS::lcss(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF, float epsilon, float delta,
-           std::function<float(const Quaternion *, const Quaternion *,
+LCSS::lcss(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float epsilon, float delta,
+           std::function<float(const Quaternion_ *, const Quaternion_ *,
                                const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     size_t n = inpF.size();
     size_t m = refF.size();
@@ -42,14 +42,14 @@ LCSS::lcss(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *
             }
         }
     }
-    float result = L[INDEX(n, m)];
+    const float result = L[INDEX(n, m)];
     delete[] L;
     return result;
 }
 
 float
-LCSS::lcss(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF, float epsilon, float delta,
-           std::function<float(const Quaternion *, const Quaternion *,
+LCSS::lcss(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float epsilon, float delta,
+           std::function<float(const Quaternion_ *, const Quaternion_ *,
                                const std::array<float, JOINT_COUNT> &jWeights)> &func) {
     size_t n = inpF.size();
     size_t m = refF.size();

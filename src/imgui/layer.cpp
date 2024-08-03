@@ -69,7 +69,7 @@ void Layer::precomputeDeviation(MatrixContext &context) {
             float minCostToPath;
             int r = 0;
             for (auto num: context.align_path) {
-                if (DTW_VARIANT == LC_DFM && num / m >= n) goto M;
+                if (DTW_VARIANT == LC_DFM && num / m >= n) goto END;
                 if (num / COL == i && num % COL == j) {
                     r = num;
                     break;
@@ -89,7 +89,7 @@ void Layer::precomputeDeviation(MatrixContext &context) {
                 }
             }
         }
-    M:
+    END:
 
 
 

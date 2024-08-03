@@ -15,14 +15,14 @@ EditDistance::match(Vec3D *vec1, Vec3D *vec2, float epsilon, std::function<float
     return func(vec1, vec2) < epsilon;
 }
 
-bool EditDistance::match(Quaternion *vec1, Quaternion *vec2, float epsilon,
-                         std::function<float(const Quaternion *, const Quaternion *,
+bool EditDistance::match(Quaternion_ *vec1, Quaternion_ *vec2, float epsilon,
+                         std::function<float(const Quaternion_ *, const Quaternion_ *,
                                              const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     return func(vec1, vec2, JOINT_SELECTION) < epsilon;
 }
 
-bool EditDistance::match(Quaternion *vec1, Quaternion *vec2, float epsilon,
-                         std::function<float(const Quaternion *, const Quaternion *,
+bool EditDistance::match(Quaternion_ *vec1, Quaternion_ *vec2, float epsilon,
+                         std::function<float(const Quaternion_ *, const Quaternion_ *,
                                              const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
     return func(vec1, vec2, JOINT_WEIGHTS) < epsilon;
 }
@@ -92,8 +92,8 @@ int EditDistance::edr(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D 
     return result;
 }
 
-int EditDistance::edr(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF, float epsilon,
-                      std::function<float(const Quaternion *, const Quaternion *,
+int EditDistance::edr(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float epsilon,
+                      std::function<float(const Quaternion_ *, const Quaternion_ *,
                                           const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     const size_t n = inpF.size();
     const size_t m = refF.size();
@@ -122,8 +122,8 @@ int EditDistance::edr(const std::vector<Quaternion *> &inpF, const std::vector<Q
     return result;
 }
 
-int EditDistance::edr(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF, float epsilon,
-                      std::function<float(const Quaternion *, const Quaternion *,
+int EditDistance::edr(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float epsilon,
+                      std::function<float(const Quaternion_ *, const Quaternion_ *,
                                           const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
     const size_t n = inpF.size();
     const size_t m = refF.size();
@@ -176,8 +176,8 @@ doi = {10.1109/TPAMI.2008.76},
 keywords = {Dynamic programming, Pattern recognition, Pattern recognition, time series, algorithms, similarity measures., Similarity measures, algorithms, similarity measures., time series},
 }
 */
-float EditDistance::twed(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF, float nu,
-                         float lambda, std::function<float(const Quaternion *, const Quaternion *,
+float EditDistance::twed(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float nu,
+                         float lambda, std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                            const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     size_t arr2_lgt = refF.size();
     size_t arr1_lgt = inpF.size();
@@ -212,8 +212,8 @@ float EditDistance::twed(const std::vector<Quaternion *> &inpF, const std::vecto
     return ret;
 }
 
-float EditDistance::twed(const std::vector<Quaternion *> &inpF, const std::vector<Quaternion *> &refF, float nu,
-                         float lambda, std::function<float(const Quaternion *, const Quaternion *,
+float EditDistance::twed(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float nu,
+                         float lambda, std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                            const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
     size_t arr2_lgt = refF.size();
     size_t arr1_lgt = inpF.size();

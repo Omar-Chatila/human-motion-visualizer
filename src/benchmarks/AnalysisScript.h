@@ -172,8 +172,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
     int st = standard;
 
     if (standard && dist != PHI_1) {
-        inp_traj = inp_trajectories->get_normalized_quaternions();
-        ref_traj = ref_trajectories->get_normalized_quaternions();
+        inp_traj = inp_trajectories->get_normalized_Quaternion_s();
+        ref_traj = ref_trajectories->get_normalized_Quaternion_s();
     }
 
     auto e_inp_traj = inp_trajectories->get_euler_trajectories();

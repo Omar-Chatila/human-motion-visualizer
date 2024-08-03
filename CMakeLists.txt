@@ -4,7 +4,7 @@ project(DistanceMeasuresHMT)
 set(CMAKE_CXX_STANDARD 23)
 
 # Add -O3 optimization flag
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
+#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
 
 # Set the path to your local Armadillo installation
 set(ARMADILLO_ROOT "include/armadillo-14.0.1")
@@ -20,6 +20,7 @@ endif ()
 
 add_subdirectory(lib/glm)
 add_subdirectory(lib/glfw-3.4)
+add_subdirectory(include/bim)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -50,10 +51,18 @@ set(PROJ_SOURCES
         src/opengl/shader.cpp
         src/opengl/sphere.cpp
         src/parsing/input_parser.cpp
-        #src/imgui_impl_opengl3.cpp
+        src/forward_kinematics/Joint.cpp
+        src/forward_kinematics/Skeleton.cpp
+        src/forward_kinematics/Animation.cpp
         imgui/imgui_demo.cpp
         src/algorithms/frechet/LCDFM.cpp
         src/algorithms/frechet/LCDFM.h
+        include/stb_image_write.cpp
+        include/pmp/Shader.cpp
+        include/pmp/TrackballViewer.cpp
+        include/pmp/Window.cpp
+        include/bim/BIM_file.cpp
+        include/bim/remove_blendshapes.cpp
         src/tests/test_lcdfm.h
 )
 
@@ -67,6 +76,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         include/GLFW/
         include/imgui/
         include/Eigen/
+        include/pmp/
+        include/bim/
         lib/
         src/benchmarks
         src/
@@ -81,6 +92,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         src/opengl/
         src/parsing/
         src/misc/
+        src/forward_kinematics/
         ${ARMADILLO_INCLUDE_DIRS}
 )
 
@@ -108,6 +120,16 @@ target_link_libraries(imgui
         PUBLIC
         OpenGL::GL
 )
+
+##############################################################################
+# pmp
+##############################################################################
+
+set(PMP_SOURCE_DIR "include/pmp")
+include_directories(include)
+add_subdirectory(include/pmp)
+target_link_libraries(pmp)
+
 target_include_directories(imgui PUBLIC include/imgui/)
 
 # Link against OpenGL libraries

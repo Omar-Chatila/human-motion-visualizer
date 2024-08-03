@@ -52,44 +52,44 @@ struct Vec3D {
     }
 };
 
-struct Quaternion {
+struct Quaternion_ {
     float w, x, y, z;
 
-    Quaternion(float w_, float x_, float y_, float z_)
+    Quaternion_(float w_, float x_, float y_, float z_)
         : w(w_), x(x_), y(y_), z(z_) {
     }
 
-    Quaternion() : w(0.0f), x(0.0f), y(0.0f), z(0.0f) {
+    Quaternion_() : w(0.0f), x(0.0f), y(0.0f), z(0.0f) {
     }
 
     // Copy constructor
-    Quaternion(const Quaternion *other)
+    Quaternion_(const Quaternion_ *other)
         : w(other->w), x(other->x), y(other->y), z(other->z) {
     }
 
-    friend std::ostream &operator<<(std::ostream &os, const Quaternion &quat) {
+    friend std::ostream &operator<<(std::ostream &os, const Quaternion_ &quat) {
         os << "Q(" << quat.w << ", " << quat.x << ", " << quat.y << ", " << quat.z << ")";
         return os;
     }
 };
 
-inline float operator*(const Quaternion &q1, const Quaternion &q2) {
+inline float operator*(const Quaternion_ &q1, const Quaternion_ &q2) {
     return q1.w * q2.w + q1.x * q2.x + q1.y * q2.y + q1.z * q2.z;
 }
 
-inline Quaternion operator-(const Quaternion &q1, const Quaternion &q2) {
+inline Quaternion_ operator-(const Quaternion_ &q1, const Quaternion_ &q2) {
     return {q1.w - q2.w, q1.x - q2.x, q1.y - q2.y, q1.z - q2.z};
 }
 
-inline Quaternion operator+(const Quaternion &q1, const Quaternion &q2) {
+inline Quaternion_ operator+(const Quaternion_ &q1, const Quaternion_ &q2) {
     return {q1.w + q2.w, q1.x + q2.x, q1.y + q2.y, q1.z + q2.z};
 }
 
-inline Quaternion operator/(const Quaternion &q1, const float divisor) {
+inline Quaternion_ operator/(const Quaternion_ &q1, const float divisor) {
     return {q1.w / divisor, q1.x / divisor, q1.y / divisor, q1.z / divisor};
 }
 
-inline Quaternion operator/(const Quaternion &q1, const Quaternion &q2) {
+inline Quaternion_ operator/(const Quaternion_ &q1, const Quaternion_ &q2) {
     return {
         q2.w != 0 ? q1.w / q2.w : q1.w, q2.x != 0 ? q1.x / q2.x : q1.x, q2.y != 0 ? q1.y / q2.y : q1.y,
         q2.z != 0 ? q1.z / q2.z : q1.z
@@ -132,7 +132,7 @@ inline EulerAngles operator/(const EulerAngles &ea, const float divisor) {
 
 // this implementation assumes normalized quaternion
 // converts to Euler angles in 3-2-1 sequence
-inline EulerAngles ToEulerAngles(Quaternion q) {
+inline EulerAngles ToEulerAngles(Quaternion_ q) {
     EulerAngles angles{};
 
     // roll (x-axis rotation)
@@ -153,7 +153,7 @@ inline EulerAngles ToEulerAngles(Quaternion q) {
     return angles;
 }
 
-inline EulerAngles *FrameToEulerAngles(Quaternion *q_array) {
+inline EulerAngles *FrameToEulerAngles(Quaternion_ *q_array) {
     auto *angles = static_cast<EulerAngles *>(malloc(JOINT_COUNT * sizeof(EulerAngles)));
     for (int i = 0; i < JOINT_COUNT; i++) {
         angles[i] = ToEulerAngles(q_array[i]);
@@ -162,19 +162,19 @@ inline EulerAngles *FrameToEulerAngles(Quaternion *q_array) {
 }
 
 
-inline float norm(const Quaternion &q) {
+inline float norm(const Quaternion_ &q) {
     return std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
 }
 
-inline std::vector<Quaternion> compute_stdev(const std::vector<Quaternion *> &data, int num_joints,
-                                             const std::vector<Quaternion> &means) {
+inline std::vector<Quaternion_> compute_stdev(const std::vector<Quaternion_ *> &data, int num_joints,
+                                              const std::vector<Quaternion_> &means) {
     // Initialize a vector to hold the sum of squares of differences
-    std::vector<Quaternion> sum_of_squares(num_joints, Quaternion());
+    std::vector<Quaternion_> sum_of_squares(num_joints, Quaternion_());
 
     // Calculate sum of squared differences for each joint
     for (const auto &traj: data) {
         for (int i = 0; i < num_joints; ++i) {
-            Quaternion diff = traj[i] - means[i];
+            Quaternion_ diff = traj[i] - means[i];
             sum_of_squares[i].w += diff.w * diff.w;
             sum_of_squares[i].x += diff.x * diff.x;
             sum_of_squares[i].y += diff.y * diff.y;
@@ -183,11 +183,11 @@ inline std::vector<Quaternion> compute_stdev(const std::vector<Quaternion *> &da
     }
 
     // Compute variance and then standard deviation for each joint
-    std::vector<Quaternion> stdevs(num_joints);
+    std::vector<Quaternion_> stdevs(num_joints);
     int total_count = data.size();
 
     for (int i = 0; i < num_joints; ++i) {
-        Quaternion variance;
+        Quaternion_ variance;
         variance.w = sum_of_squares[i].w / total_count;
         variance.x = sum_of_squares[i].x / total_count;
         variance.y = sum_of_squares[i].y / total_count;
@@ -257,7 +257,7 @@ struct Meta {
 struct Frame {
     int time_frame;
     Vec3D root_translation;
-    Quaternion *joint_rotations = static_cast<Quaternion *>(malloc(JOINT_COUNT * sizeof(Quaternion)));
+    Quaternion_ *joint_rotations = static_cast<Quaternion_ *>(malloc(JOINT_COUNT * sizeof(Quaternion_)));
     Vec3D *joint_translations = static_cast<Vec3D *>(malloc(JOINT_COUNT * sizeof(Vec3D)));
     Meta meta_info;
 
@@ -328,22 +328,17 @@ inline std::array<int, 5> calculateSegments(const std::vector<Frame> &frames) {
     return result;
 }
 
-inline std::array<int, 10>
-calcSegmentsAligned(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
-                    const std::vector<Frame> &ref_frames) {
-    int m = ref_frames.size();
-    std::array<int, 5> inp_result = {0, 0, 0, 0, 0};
-    std::array<int, 5> ref_result = {0, 0, 0, 0, 0};
+inline void calculateSegments(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
+                              const std::vector<Frame> &ref_frames, std::array<int, 5> &inp_result,
+                              std::array<int, 5> &ref_result, int m, int offset) {
     int current_inp_segment = 0;
     int current_ref_segment = 0;
     int f_index = 0;
     for (int align_index: alignmentPath) {
-        int inp_index = align_index / (m + 1) - 1;
-        int ref_index = align_index % (m + 1) - 1;
+        int inp_index = align_index / (m + offset) - 1;
+        int ref_index = align_index % (m + offset) - 1;
         if (inp_index < 0 || ref_index < 0 || inp_index >= inp_frames.size() || ref_index >= ref_frames.size())
             continue;
-        assert(ref_index >= 0 && ref_index < ref_frames.size());
-        assert(inp_index >= 0 && inp_index < inp_frames.size());
         if (static_cast<int>(inp_frames[inp_index].meta_info.segment) != current_inp_segment) {
             inp_result[current_inp_segment] = f_index - 1;
             current_inp_segment = static_cast<int>(inp_frames[inp_index].meta_info.segment);
@@ -360,6 +355,10 @@ calcSegmentsAligned(const std::vector<int> &alignmentPath, const std::vector<Fra
         if (inp_result[i] == 0) inp_result[i] = inp_result[i + 1];
         if (ref_result[i] == 0) ref_result[i] = ref_result[i + 1];
     }
+}
+
+inline std::array<int, 10>
+createResultArray(const std::array<int, 5> &inp_result, const std::array<int, 5> &ref_result) {
     std::array<int, 10> result{};
     int ind = 0;
     for (int i = 0; i < 5; i++) {
@@ -368,129 +367,48 @@ calcSegmentsAligned(const std::vector<int> &alignmentPath, const std::vector<Fra
         ind += 2;
     }
     return result;
+}
+
+inline std::array<int, 10>
+calcSegmentsAligned(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
+                    const std::vector<Frame> &ref_frames) {
+    std::array<int, 5> inp_result = {0, 0, 0, 0, 0};
+    std::array<int, 5> ref_result = {0, 0, 0, 0, 0};
+    int m = ref_frames.size();
+    calculateSegments(alignmentPath, inp_frames, ref_frames, inp_result, ref_result, m, 1);
+    return createResultArray(inp_result, ref_result);
 }
 
 inline std::array<int, 10>
 calcSegmentsAlignedFrechet(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
                            const std::vector<Frame> &ref_frames) {
-    int m = ref_frames.size();
     std::array<int, 5> inp_result = {0, 0, 0, 0, 0};
     std::array<int, 5> ref_result = {0, 0, 0, 0, 0};
-    int current_inp_segment = 0;
-    int current_ref_segment = 0;
-    int f_index = 0;
-    for (int align_index: alignmentPath) {
-        int inp_index = align_index / m;
-        int ref_index = align_index % m;
-        if (inp_index < 0 || ref_index < 0 || inp_index >= inp_frames.size() || ref_index >= ref_frames.size())
-            continue;
-        assert(ref_index >= 0 && ref_index < ref_frames.size());
-        assert(inp_index >= 0 && inp_index < inp_frames.size());
-        if (static_cast<int>(inp_frames[inp_index].meta_info.segment) != current_inp_segment) {
-            inp_result[current_inp_segment] = f_index - 1;
-            current_inp_segment = static_cast<int>(inp_frames[inp_index].meta_info.segment);
-        }
-        if (static_cast<int>(ref_frames[ref_index].meta_info.segment) != current_ref_segment) {
-            ref_result[current_ref_segment] = f_index - 1;
-            current_ref_segment = static_cast<int>(ref_frames[ref_index].meta_info.segment);
-        }
-        f_index++;
-    }
-    inp_result[4] = f_index - 1;
-    ref_result[4] = f_index - 1;
-    for (int i = 0; i < 4; i++) {
-        if (inp_result[i] == 0) inp_result[i] = inp_result[i + 1];
-        if (ref_result[i] == 0) ref_result[i] = ref_result[i + 1];
-    }
-    std::array<int, 10> result{};
-    int ind = 0;
-    for (int i = 0; i < 5; i++) {
-        result[ind] = inp_result[i];
-        result[ind + 1] = ref_result[i];
-        ind += 2;
-    }
-    return result;
+    int m = ref_frames.size();
+    calculateSegments(alignmentPath, inp_frames, ref_frames, inp_result, ref_result, m, 0);
+    return createResultArray(inp_result, ref_result);
 }
 
 inline std::array<int, 10>
 calcSegmentsSSC1Aligned(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
                         const std::vector<Frame> &ref_frames) {
-    int m = ref_frames.size();
     std::array<int, 5> inp_result = {0, 0, 0, 0, 0};
     std::array<int, 5> ref_result = {0, 0, 0, 0, 0};
-    int current_inp_segment = 0;
-    int current_ref_segment = 0;
-    int f_index = 0;
-    for (int align_index: alignmentPath) {
-        int inp_index = align_index / (m + 2) - 1;
-        int ref_index = align_index % (m + 2) - 1;
-        if (inp_index < 0 || ref_index < 0 || inp_index >= inp_frames.size() || ref_index >= ref_frames.size())
-            continue;
-        if (static_cast<int>(inp_frames[inp_index].meta_info.segment) != current_inp_segment) {
-            inp_result[current_inp_segment] = f_index - 1;
-            current_inp_segment = static_cast<int>(inp_frames[inp_index].meta_info.segment);
-        }
-        if (static_cast<int>(ref_frames[ref_index].meta_info.segment) != current_ref_segment) {
-            ref_result[current_ref_segment] = f_index - 1;
-            current_ref_segment = static_cast<int>(ref_frames[ref_index].meta_info.segment);
-        }
-        f_index++;
-    }
-    inp_result[4] = f_index - 1;
-    ref_result[4] = f_index - 1;
-    for (int i = 0; i < 4; i++) {
-        if (inp_result[i] == 0) inp_result[i] = inp_result[i + 1];
-        if (ref_result[i] == 0) ref_result[i] = ref_result[i + 1];
-    }
-    std::array<int, 10> result{};
-    int ind = 0;
-    for (int i = 0; i < 5; i++) {
-        result[ind] = inp_result[i];
-        result[ind + 1] = ref_result[i];
-        ind += 2;
-    }
-    return result;
+    int m = ref_frames.size();
+    calculateSegments(alignmentPath, inp_frames, ref_frames, inp_result, ref_result, m, 2);
+    return createResultArray(inp_result, ref_result);
 }
 
 inline std::array<int, 10>
 calcSegmentsSSC2Aligned(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
                         const std::vector<Frame> &ref_frames) {
-    int m = ref_frames.size();
     std::array<int, 5> inp_result = {0, 0, 0, 0, 0};
     std::array<int, 5> ref_result = {0, 0, 0, 0, 0};
-    int current_inp_segment = 0;
-    int current_ref_segment = 0;
-    int f_index = 0;
-    for (int align_index: alignmentPath) {
-        int inp_index = align_index / (m + 3) - 1;
-        int ref_index = align_index % (m + 3) - 1;
-        if (inp_index < 0 || ref_index < 0 || inp_index >= inp_frames.size() || ref_index >= ref_frames.size())
-            continue;
-        if (static_cast<int>(inp_frames[inp_index].meta_info.segment) != current_inp_segment) {
-            inp_result[current_inp_segment] = f_index - 1;
-            current_inp_segment = static_cast<int>(inp_frames[inp_index].meta_info.segment);
-        }
-        if (static_cast<int>(ref_frames[ref_index].meta_info.segment) != current_ref_segment) {
-            ref_result[current_ref_segment] = f_index - 1;
-            current_ref_segment = static_cast<int>(ref_frames[ref_index].meta_info.segment);
-        }
-        f_index++;
-    }
-    inp_result[4] = f_index - 1;
-    ref_result[4] = f_index - 1;
-    for (int i = 0; i < 4; i++) {
-        if (inp_result[i] == 0) inp_result[i] = inp_result[i + 1];
-        if (ref_result[i] == 0) ref_result[i] = ref_result[i + 1];
-    }
-    std::array<int, 10> result{};
-    int ind = 0;
-    for (int i = 0; i < 5; i++) {
-        result[ind] = inp_result[i];
-        result[ind + 1] = ref_result[i];
-        ind += 2;
-    }
-    return result;
+    int m = ref_frames.size();
+    calculateSegments(alignmentPath, inp_frames, ref_frames, inp_result, ref_result, m, 3);
+    return createResultArray(inp_result, ref_result);
 }
+
 
 inline std::vector<std::string> split(const std::string &str, char delimiter) {
     std::vector<std::string> tokens;
