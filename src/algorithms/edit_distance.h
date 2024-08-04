@@ -17,6 +17,11 @@ private:
           &func);
 
     static bool
+    match(Vec3D *vec1, Vec3D *vec2, float epsilon, std::function<float(const Vec3D *, const Vec3D *,
+                                                                       const std::array<float, JOINT_COUNT> &selectedJ)>
+          &func);
+
+    static bool
     match(Quaternion_ *vec1, Quaternion_ *vec2, float epsilon, std::function<float(
               const Quaternion_ *, const Quaternion_ *,
               const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
@@ -32,6 +37,10 @@ public:
     static int edr(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, float epsilon,
                    std::function<float(const Vec3D *, const Vec3D *,
                                        const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
+
+    static int edr(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, float epsilon,
+                   std::function<float(const Vec3D *, const Vec3D *,
+                                       const std::array<float, JOINT_COUNT> &selectedJ)> &func);
 
     static int edr(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float epsilon,
                    std::function<float(const Quaternion_ *, const Quaternion_ *,

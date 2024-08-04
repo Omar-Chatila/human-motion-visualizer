@@ -46,11 +46,29 @@ struct Vec3D {
     Vec3D(float p_x, float p_y, float p_z) : x(p_x), y(p_y), z(p_z) {
     }
 
+    Vec3D(const Vec3D &other) = default;
+
+    Vec3D(const Vec3D *other)
+        : x(other->x), y(other->y), z(other->z) {
+    }
+
     friend std::ostream &operator<<(std::ostream &os, const Vec3D &vec) {
         os << "V(" << vec.x << ", " << vec.y << ", " << vec.z << ")";
         return os;
     }
 };
+
+inline Vec3D operator+(const Vec3D &a, const Vec3D &b) {
+    return {a.x + b.x, a.y + b.y, a.y + b.y};
+}
+
+inline Vec3D operator-(const Vec3D &a, const Vec3D &b) {
+    return {a.x - b.x, a.y - b.y, a.y - b.y};
+}
+
+inline Vec3D operator/(const Vec3D &vec, const float div) {
+    return {vec.x / div, vec.y / div, vec.z / div};
+}
 
 struct Quaternion_ {
     float w, x, y, z;
@@ -63,6 +81,8 @@ struct Quaternion_ {
     }
 
     // Copy constructor
+    Quaternion_(const Quaternion_ &other) = default;
+
     Quaternion_(const Quaternion_ *other)
         : w(other->w), x(other->x), y(other->y), z(other->z) {
     }

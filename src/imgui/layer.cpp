@@ -36,26 +36,42 @@ void Layer::precomputeDeviation(MatrixContext &context) {
     values2 = std::make_unique<float[]>(n * m);
     align_path = context.align_path;
 
-    auto *inT = data->bestMatch->inputTrajectories;
-    auto *reT = data->bestMatch->refTrajectories;
+    const auto *inT = data->bestMatch->inputTrajectories;
+    const auto *reT = data->bestMatch->refTrajectories;
     float *costMatrix;
     auto dist = AlgoSettings::getInstance().dtw_distance;
     if (DTW_VARIANT == LC_DFM) {
-        if (dist <= PHI_4) {
+        if (isEulerFunction(dist)) // TODO: Euler dist func
             costMatrix = Frechet::getCostMatrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
                                                 selectFunctions[dist]);
-        } else {
+        else if (isQuaternionFunction(dist))
+            costMatrix = Frechet::getCostMatrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
+                                                selectFunctions[dist]);
+        else if (isQuaternionFunctionWeighted(dist))
             costMatrix = Frechet::getCostMatrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
                                                 weightFunctions[dist - 4]);
-        }
+        else if (isVectorFunction(dist))
+            costMatrix = Frechet::getCostMatrix(inT->get_positions_trajectories(), reT->get_positions_trajectories(),
+                                                selectVecFunctions[dist - 8]);
+        else
+            costMatrix = Frechet::getCostMatrix(inT->get_positions_trajectories(), reT->get_positions_trajectories(),
+                                                weightVecFunctions[dist - 18]);
     } else {
-        if (dist <= PHI_4) {
+        if (isEulerFunction(dist)) // TODO: Euler dist func
             costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
                                               selectFunctions[dist]);
-        } else {
+        else if (isQuaternionFunction(dist))
+            costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
+                                              selectFunctions[dist]);
+        else if (isQuaternionFunctionWeighted(dist))
             costMatrix = Dtw::get_cost_matrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
                                               weightFunctions[dist - 4]);
-        }
+        else if (isVectorFunction(dist))
+            costMatrix = Dtw::get_cost_matrix(inT->get_positions_trajectories(), reT->get_positions_trajectories(),
+                                              selectVecFunctions[dist - 8]);
+        else
+            costMatrix = Dtw::get_cost_matrix(inT->get_positions_trajectories(), reT->get_positions_trajectories(),
+                                              weightVecFunctions[dist - 18]);
     }
 
     costM = new float *[n];

@@ -50,8 +50,8 @@ struct Matching {
     int n, m;
     float alignmentCost;
 
-    Matching(MatchingType p_type, float *p_dist_matrix, std::vector<int> &p_alignmentPath,
-             std::array<int, 10> &p_squat_segments,
+    Matching(MatchingType p_type, float *p_dist_matrix, const std::vector<int> &p_alignmentPath,
+             const std::array<int, 10> &p_squat_segments,
              int p_n, int p_m,
              float p_alignmentCost) : matchingType(p_type), distMatrix(p_dist_matrix), alignmentPath(p_alignmentPath),
                                       squat_segments(p_squat_segments), n(p_n), m(p_m),

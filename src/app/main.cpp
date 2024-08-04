@@ -45,6 +45,11 @@ int main(int argc, char *argv[]) {
     manager->setSegmentsAndMatchings();
     Data *data = Data::getInstance(motionFileProcessor, manager);
 
+    std::chrono::time_point<std::chrono::system_clock> cpu_end2 = std::chrono::system_clock::now();
+    auto cpu_total_time_ms2 = std::chrono::duration_cast<std::chrono::milliseconds>(cpu_end2 - cpu_start).count();
+    std::cout << std::endl;
+    std::cout << "Overall setup time: " << cpu_total_time_ms2 << " ms" << std::endl;
+
     // Start engine
     std::cout << "Start GUI" << std::endl;
     PLAY = true;

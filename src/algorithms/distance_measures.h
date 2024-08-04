@@ -4,10 +4,6 @@
 #include <cmath>
 #include "util.h"
 
-enum Distances {
-    PHI_1, PHI_2, PHI_3, PHI_4, PHI_1_WEIGHTED, PHI_2_WEIGHTED, PHI_3_WEIGHTED, PHI_4_WEIGHTED
-};
-
 inline float abs(const Vec3D &a) {
     return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z);
 }

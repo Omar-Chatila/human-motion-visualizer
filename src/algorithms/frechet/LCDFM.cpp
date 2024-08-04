@@ -7,12 +7,11 @@ LCDFM::LCDFM(float *p_G, const int p_n, const int p_m) : G(p_G), n(p_n), m(p_m) 
 }
 
 LCDFM::~LCDFM() {
-    Node *root = Nodes[0];
-    delete root->diag;
-    delete root->below;
-    delete root->right;
-    delete root;
+    for (int i = 0; i < n * m; ++i) {
+        delete Nodes[i];
+    }
     free(Nodes);
+    free(G);
 }
 
 std::pair<std::vector<int>, float> LCDFM::ComputeDiscreteLCFM() {

@@ -78,9 +78,6 @@ public:
                   const std::vector<Quaternion_ *> &q_in, const std::vector<Quaternion_ *> &q_ref,
                   const std::vector<EulerAngles *> &e_in, const std::vector<EulerAngles *> &e_ref,
                   Distances dist);
-
-    static float
-    perform_FRECHET_Pos(const std::vector<Vec3D *> &inpTraj, const std::vector<Vec3D *> &refTraj, Distances type);
 };
 
 #endif

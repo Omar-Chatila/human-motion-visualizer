@@ -3,12 +3,13 @@
 #include "dtw.h"
 #include "trajectories.h"
 
-float *Dtw::dtw(const Vec3D *v1, const Vec3D *v2, int size_v1, int size_v2,
-                std::function<float(const Vec3D &, const Vec3D &)> &func) {
-    const int n = size_v1;
-    const int m = size_v2;
+float *Dtw::dtw(const std::vector<Vec3D *> &inp_traj, const std::vector<Vec3D *> &ref_traj,
+                std::function<float(const Vec3D *, const Vec3D *,
+                                    const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inp_traj.size(); // NOLINT
+    const int m = ref_traj.size(); // NOLINT
 
-    float *S = (float *) calloc((n + 1) * (m + 1), sizeof(float));
+    auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
     S[0] = 0;
     for (int i = 1; i <= n; ++i) {
         S[i * (m + 1)] = std::numeric_limits<float>::infinity();
@@ -19,7 +20,32 @@ float *Dtw::dtw(const Vec3D *v1, const Vec3D *v2, int size_v1, int size_v2,
 
     for (int i = 1; i <= n; ++i) {
         for (int j = 1; j <= m; ++j) {
-            float cost = func(v1[i - 1], v2[j - 1]);
+            float cost = func(inp_traj[i - 1], ref_traj[j - 1], AlgoSettings::getInstance().selected_joints);
+            S[CURRENT_INDEX] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
+        }
+    }
+    //write_matrix_to_file(S, n + 1, m + 1, "dtw_matrix.txt");
+    return S;
+}
+
+float *Dtw::dtw(const std::vector<Vec3D *> &inp_traj, const std::vector<Vec3D *> &ref_traj,
+                std::function<float(const Vec3D *, const Vec3D *,
+                                    const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inp_traj.size();
+    const int m = ref_traj.size();
+
+    auto *S = (float *) (malloc((n + 1) * (m + 1) * sizeof(float)));
+    S[0] = 0;
+    for (int i = 1; i <= n; ++i) {
+        S[i * (m + 1)] = std::numeric_limits<float>::infinity();
+    }
+    for (int j = 1; j <= m; ++j) {
+        S[j] = std::numeric_limits<float>::infinity();
+    }
+
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            float cost = func(inp_traj[i - 1], ref_traj[j - 1], AlgoSettings::getInstance().joint_weights);
             S[CURRENT_INDEX] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
     }
@@ -142,6 +168,65 @@ float *Dtw::get_cost_matrix(const std::vector<Quaternion_ *> &inp_traj, const st
         }
     }
     return S;
+}
+
+float *Dtw::get_cost_matrix(const std::vector<Vec3D *> &inp_traj, const std::vector<Vec3D *> &ref_traj,
+                            std::function<float(const Vec3D *, const Vec3D *,
+                                                const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inp_traj.size();
+    const int m = ref_traj.size();
+
+    float *S = (float *) calloc((n + 1) * (m + 1), sizeof(float));
+    S[0] = 0;
+    for (int i = 1; i <= n; ++i) {
+        S[i * (m + 1)] = 10.0f;
+    }
+    for (int j = 1; j <= m; ++j) {
+        S[j] = 10.0f;
+    }
+
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            S[CURRENT_INDEX] = func(inp_traj[i - 1], ref_traj[j - 1], AlgoSettings::getInstance().selected_joints);
+        }
+    }
+    return S;
+}
+
+float *Dtw::get_cost_matrix(const std::vector<Vec3D *> &inp_traj, const std::vector<Vec3D *> &ref_traj,
+                            std::function<float(const Vec3D *, const Vec3D *,
+                                                const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inp_traj.size();
+    const int m = ref_traj.size();
+
+    float *S = (float *) calloc((n + 1) * (m + 1), sizeof(float));
+    S[0] = 0;
+    for (int i = 1; i <= n; ++i) {
+        S[i * (m + 1)] = 10.0f;
+    }
+    for (int j = 1; j <= m; ++j) {
+        S[j] = 10.0f;
+    }
+
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            S[CURRENT_INDEX] = func(inp_traj[i - 1], ref_traj[j - 1], AlgoSettings::getInstance().joint_weights);
+        }
+    }
+    return S;
+}
+
+std::vector<Vec3D *> Dtw::deep_copy(const std::vector<Vec3D *> &original) {
+    std::vector<Vec3D *> copy;
+    copy.reserve(original.size());
+    for (auto *q: original) {
+        auto *joints = (Vec3D *) (malloc(JOINT_COUNT * sizeof(Vec3D)));
+        for (int i = 0; i < JOINT_COUNT; i++) {
+            joints[i] = new Vec3D(q[i]);
+        }
+        copy.push_back(joints);
+    }
+    return copy;
 }
 
 std::vector<Quaternion_ *> Dtw::deep_copy(const std::vector<Quaternion_ *> &original) {

@@ -41,6 +41,16 @@ public:
         std::function<float(const Quaternion_ *, const Quaternion_ *,
                             const std::array<float, JOINT_COUNT> &selectedJ)> &func);
 
+    static std::tuple<float, std::vector<int>, float *> locally_correct_matching(const std::vector<Vec3D *> &inpF,
+        const std::vector<Vec3D *> &refF,
+        std::function<float(const Vec3D *, const Vec3D *,
+                            const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
+
+    static std::tuple<float, std::vector<int>, float *> locally_correct_matching(const std::vector<Vec3D *> &inpF,
+        const std::vector<Vec3D *> &refF,
+        std::function<float(const Vec3D *, const Vec3D *,
+                            const std::array<float, JOINT_COUNT> &selectedJ)> &func);
+
     static std::tuple<float, std::vector<int>, float *> locally_correct_matching(const std::vector<EulerAngles *> &inpF,
         const std::vector<EulerAngles *> &refF, bool weighted);
 
@@ -52,6 +62,21 @@ public:
     static float *getCostMatrix(const std::vector<Quaternion_ *> &inpF,
                                 const std::vector<Quaternion_ *> &refF,
                                 std::function<float(const Quaternion_ *, const Quaternion_ *,
+                                                    const std::array<float, JOINT_COUNT> &selectedJ)> &func);
+
+    static float *getCostMatrix(const std::vector<Vec3D *> &inpF,
+                                const std::vector<Vec3D *> &refF,
+                                std::function<float(const Vec3D *, const Vec3D *,
+                                                    const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
+
+    static float *getCostMatrix(const std::vector<Vec3D *> &inpF,
+                                const std::vector<Vec3D *> &refF,
+                                std::function<float(const Vec3D *, const Vec3D *,
+                                                    const std::array<float, JOINT_COUNT> &selectedJ)> &func);
+
+    static float *getCostMatrix(const std::vector<EulerAngles *> &inpF,
+                                const std::vector<EulerAngles *> &refF,
+                                std::function<float(const EulerAngles *, const EulerAngles *,
                                                     const std::array<float, JOINT_COUNT> &selectedJ)> &func);
 };
 

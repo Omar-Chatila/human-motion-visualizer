@@ -10,20 +10,22 @@
 
 class LCSS {
 private:
-    static bool match(Vec3D &vec1, Vec3D &vec2, float epsilon, std::function<float(const Vec3D &, const Vec3D &)> func);
+    static bool match(const Vec3D &vec1, const Vec3D &vec2, float epsilon,
+                      const std::function<float(const Vec3D &, const Vec3D &)> &func);
 
-    static bool match(Vec3D *vec1, Vec3D *vec2, float epsilon, std::function<float(const Vec3D *, const Vec3D *)> func);
+    static bool match(const Vec3D *vec1, const Vec3D *vec2, float epsilon, const
+                      std::function<float(const Vec3D *, const Vec3D *)> &func);
 
     static bool
-    match(Quaternion_ *vec1, Quaternion_ *vec2, float epsilon, std::function<float(
+    match(const Quaternion_ *vec1, const Quaternion_ *vec2, float epsilon, const std::function<float(
               const Quaternion_ *, const Quaternion_ *,
               const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
 
-    static bool match(EulerAngles *vec1, EulerAngles *vec2, float epsilon, bool weighted);
+    static bool match(const EulerAngles *vec1, const EulerAngles *vec2, float epsilon, bool weighted);
 
 public:
     static float const lcss(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, float epsilon,
-                            std::function<float(const Vec3D *, const Vec3D *)> func);
+                            std::function<float(const Vec3D *, const Vec3D *)> &func);
 
     static float
     lcss(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float epsilon, float delta,
@@ -33,6 +35,16 @@ public:
     static float
     lcss(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float epsilon, float delta,
          std::function<float(const Quaternion_ *, const Quaternion_ *,
+                             const std::array<float, JOINT_COUNT> &jWeights)> &func);
+
+    static float
+    lcss(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, float epsilon, float delta,
+         std::function<float(const Vec3D *, const Vec3D *,
+                             const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
+
+    static float
+    lcss(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, float epsilon, float delta,
+         std::function<float(const Vec3D *, const Vec3D *,
                              const std::array<float, JOINT_COUNT> &jWeights)> &func);
 
     static float

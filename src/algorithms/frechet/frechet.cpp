@@ -12,7 +12,7 @@ float Frechet::frechet(const std::vector<Quaternion_ *> &inpF, const std::vector
                                            const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     size_t n = inpF.size();
     size_t m = refF.size();
-    float *C = new float[n * m]();
+    auto *C = new float[n * m]();
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < m; j++) {
             float d = func(inpF[i], refF[j], AlgoSettings::getInstance().selected_joints);
@@ -62,7 +62,7 @@ float Frechet::frechet(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D
                                            const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
     size_t n = inpF.size();
     size_t m = refF.size();
-    float *C = new float[n * m]();
+    auto *C = new float[n * m]();
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < m; j++) {
             float d = func(inpF[i], refF[j], AlgoSettings::getInstance().selected_joints);
@@ -147,12 +147,11 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     const int m = refF.size();
     auto *G = getCostMatrix(inpF, refF, func);
 
-    LCDFM *frechet_matching = new LCDFM(G, n, m);
-    auto [path, cost] = frechet_matching->ComputeDiscreteLCFM();
+    LCDFM frechet_matching(G, n, m);
+    auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
     std::cout << cost << " - ";
     std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
-    delete frechet_matching;
     return result;
 }
 
@@ -162,8 +161,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
                                                                                    const Quaternion_ *,
                                                                                    const Quaternion_ *,
                                                                                    const std::array<float, JOINT_COUNT>
-                                                                                   &
-                                                                                   selectedJ)> &func) {
+                                                                                   &selectedJ)> &func) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -173,12 +171,54 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
         }
     }
 
-    LCDFM *frechet_matching = new LCDFM(G, n, m);
-    auto [path, cost] = frechet_matching->ComputeDiscreteLCFM();
+    LCDFM frechet_matching(G, n, m);
+    auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
+    std::tuple result = {cost, path, G};
+    std::cout << cost << " - ";
+    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
+    return result;
+}
+
+std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(const std::vector<Vec3D *> &inpF,
+                                                                               const std::vector<Vec3D *> &refF,
+                                                                               std::function<float(
+                                                                                   const Vec3D *,
+                                                                                   const Vec3D *,
+                                                                                   const std::array<bool, JOINT_COUNT> &
+                                                                                   selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = getCostMatrix(inpF, refF, func);
+
+    LCDFM frechet_matching(G, n, m);
+    auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
     std::cout << cost << " - ";
     std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
-    delete frechet_matching;
+    return result;
+}
+
+std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(const std::vector<Vec3D *> &inpF,
+                                                                               const std::vector<Vec3D *> &refF,
+                                                                               std::function<float(
+                                                                                   const Vec3D *,
+                                                                                   const Vec3D *,
+                                                                                   const std::array<float, JOINT_COUNT>
+                                                                                   &selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().joint_weights);
+        }
+    }
+
+    LCDFM frechet_matching(G, n, m);
+    auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
+    std::tuple result = {cost, path, G};
+    std::cout << cost << " - ";
+    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
     return result;
 }
 
@@ -199,12 +239,11 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(
         }
     }
 
-    LCDFM *frechet_matching = new LCDFM(G, n, m);
-    auto [path, cost] = frechet_matching->ComputeDiscreteLCFM();
+    LCDFM frechet_matching(G, n, m);
+    auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
     std::cout << cost << " - ";
     std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
-    delete frechet_matching;
     return result;
 }
 
@@ -224,6 +263,48 @@ float *Frechet::getCostMatrix(const std::vector<Quaternion_ *> &inpF, const std:
 
 float *Frechet::getCostMatrix(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF,
                               std::function<float(const Quaternion_ *, const Quaternion_ *,
+                                                  const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().joint_weights);
+        }
+    }
+    return G;
+}
+
+float *Frechet::getCostMatrix(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF,
+                              std::function<float(const Vec3D *, const Vec3D *,
+                                                  const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().selected_joints);
+        }
+    }
+    return G;
+}
+
+float *Frechet::getCostMatrix(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF,
+                              std::function<float(const Vec3D *, const Vec3D *,
+                                                  const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().joint_weights);
+        }
+    }
+    return G;
+}
+
+float *Frechet::getCostMatrix(const std::vector<EulerAngles *> &inpF, const std::vector<EulerAngles *> &refF,
+                              std::function<float(const EulerAngles *, const EulerAngles *,
                                                   const std::array<float, JOINT_COUNT> &selectedJ)> &func) {
     const int n = inpF.size();
     const int m = refF.size();

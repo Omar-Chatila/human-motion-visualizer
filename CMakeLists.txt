@@ -4,7 +4,7 @@ project(DistanceMeasuresHMT)
 set(CMAKE_CXX_STANDARD 23)
 
 # Add -O3 optimization flag
-#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
 
 # Set the path to your local Armadillo installation
 set(ARMADILLO_ROOT "include/armadillo-14.0.1")

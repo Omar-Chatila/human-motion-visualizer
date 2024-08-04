@@ -170,34 +170,70 @@ void SetupLayer::jointParameters() {
     ImGui::EndChild();
 }
 
-void SetupLayer::showAlgorithmSettings() {
-    const char *distanceOptions[] = {
-        "PHI_1", "PHI_2", "PHI_3", "PHI_4", "PHI_1_WEIGHTED", "PHI_2_WEIGHTED",
-        "PHI_3_WEIGHTED", "PHI_4_WEIGHTED"
-    };
-    static int distanceMetric = 3;
-    static int wdtw_distanceMetric = 3;
-    static int wddtw_distanceMetric = 3;
-    static int edr_distanceMetric = 3;
-    static int twed_distanceMetric = 3;
-    static int lcss_distanceMetric = 3;
-    static int frechet_distanceMetric = 3;
-    static int quaternion_mode = 0;
+#define QUATERNION_MODE 0
+#define VECTOR_MODE 1
+#define SELECTION_MODE 0
+#define WEIGHTED_MODE 1
+#define NON_STANDARDIZED 0
+#define STANDARDIZED 1
 
+void SetupLayer::showAlgorithmSettings() {
     AlgoSettings &settings = AlgoSettings::getInstance();
+    static int mode = QUATERNION_MODE;
+    static int selectMode = SELECTION_MODE;
+    ImGui::RadioButton("Quaternions", &mode, 0);
+    ImGui::SameLine();
+    ImGui::RadioButton("Vectors", &mode, 1);
+    settings.is_quaternion = mode == QUATERNION_MODE;
+    ImGui::Text("Joint Selection");
+    ImGui::RadioButton("Selective", &selectMode, 0);
+    ImGui::SameLine();
+    ImGui::RadioButton("Weighted", &selectMode, 1);
+    settings.is_joint_selection = selectMode == SELECTION_MODE;
+
+    const char *quaternionDistanceOptions[] = {
+        "PHI_1", "PHI_2", "PHI_3", "PHI_4"
+    };
+    const char *vectorDistanceOptions[] = {
+        "EUCLID", "MANHATTAN", "MINKOWSKI", "MAX NORM", "MIN DISTANCE", "CANBERRA", "COS SIMILARITY", "COSINE DISTANCE",
+        "COSINE DISTANCE2", "HAMMING"
+    };
+
+    const char **currentDistanceOptions;
+    int numOptions;
+    if (mode == QUATERNION_MODE) {
+        currentDistanceOptions = quaternionDistanceOptions;
+        numOptions = IM_ARRAYSIZE(quaternionDistanceOptions);
+    } else {
+        currentDistanceOptions = vectorDistanceOptions;
+        numOptions = IM_ARRAYSIZE(vectorDistanceOptions);
+    }
+
+    static int distanceMetric = mode == QUATERNION_MODE ? PHI_4 : 0;
+    static int wdtw_distanceMetric = mode == QUATERNION_MODE ? PHI_4 : 0;
+    static int wddtw_distanceMetric = mode == QUATERNION_MODE ? PHI_4 : 0;
+    static int edr_distanceMetric = mode == QUATERNION_MODE ? PHI_4 : 0;
+    static int twed_distanceMetric = mode == QUATERNION_MODE ? PHI_4 : 0;
+    static int lcss_distanceMetric = mode == QUATERNION_MODE ? PHI_4 : 0;
+    static int frechet_distanceMetric = mode == QUATERNION_MODE ? PHI_4 : 0;
+    static int non_standardized = NON_STANDARDIZED;
 
     if (ImGui::BeginChild("Algorithm Settings")) {
         ImGui::Text("Quaternion Mode");
-        ImGui::RadioButton("Original", &quaternion_mode, 0);
+        ImGui::RadioButton("Original", &non_standardized, 0);
         ImGui::SameLine();
-        ImGui::RadioButton("Normalized", &quaternion_mode, 1);
-        settings.standardized = quaternion_mode == 1;
+        ImGui::RadioButton("Normalized", &non_standardized, 1);
+        settings.standardized = non_standardized == STANDARDIZED;
 
         // DTW
         ImGui::Separator();
         ImGui::Text("DTW Settings");
-        ImGui::Combo("##dtw", &distanceMetric, distanceOptions, IM_ARRAYSIZE(distanceOptions));
-        settings.dtw_distance = static_cast<Distances>(distanceMetric);
+        ImGui::Combo("##dtw", &distanceMetric, currentDistanceOptions, numOptions);
+        if (mode == QUATERNION_MODE)
+            settings.dtw_distance = static_cast<Distances>(distanceMetric + selectMode * 4);
+        else
+            settings.dtw_distance = static_cast<Distances>(8 + distanceMetric + selectMode * 10);
+
         // WDTW
         ImGui::Separator();
         ImGui::Text("WDTW Settings");
@@ -214,47 +250,65 @@ void SetupLayer::showAlgorithmSettings() {
             ImGui::Text("w_max: upper bound for weight parameter");
             ImGui::EndTooltip();
         }
-        ImGui::Combo("##wdtw", &wdtw_distanceMetric, distanceOptions, IM_ARRAYSIZE(distanceOptions));
+        ImGui::Combo("##wdtw", &wdtw_distanceMetric, currentDistanceOptions, numOptions);
         ImGui::SliderFloat("g##wdtw", &settings.wdtw_g, 0.0f, 0.05f);
         ImGui::SliderFloat("w_max##wdtw", &settings.wdtw_w_max, 0.0f, 10.0f);
-        settings.wdtw_distance = static_cast<Distances>(wdtw_distanceMetric);
+        if (mode == QUATERNION_MODE)
+            settings.wdtw_distance = static_cast<Distances>(wdtw_distanceMetric + selectMode * 4);
+        else
+            settings.wdtw_distance = static_cast<Distances>(8 + wdtw_distanceMetric + selectMode * 10);
 
         // WDDTW
         ImGui::Separator();
         ImGui::Text("WDDTW Settings");
-        ImGui::Combo("##wddtw", &wddtw_distanceMetric, distanceOptions, IM_ARRAYSIZE(distanceOptions));
+        ImGui::Combo("##wddtw", &wddtw_distanceMetric, currentDistanceOptions, numOptions);
         ImGui::SliderFloat("g##wddtw", &settings.wddtw_g, 0.0f, 0.3f);
         ImGui::SliderFloat("w_max##wddtw", &settings.wddtw_w_max, 0.0f, 10.0f);
-        settings.wddtw_distance = static_cast<Distances>(wddtw_distanceMetric);
+        if (mode == QUATERNION_MODE)
+            settings.wddtw_distance = static_cast<Distances>(wddtw_distanceMetric + selectMode * 4);
+        else
+            settings.wddtw_distance = static_cast<Distances>(8 + wddtw_distanceMetric + selectMode * 10);
 
         // EDR
         ImGui::Separator();
         ImGui::Text("EDR Settings");
-        ImGui::Combo("##edr", &edr_distanceMetric, distanceOptions, IM_ARRAYSIZE(distanceOptions));
+        ImGui::Combo("##edr", &edr_distanceMetric, currentDistanceOptions, numOptions);
         ImGui::SliderFloat("eps##edr", &settings.edr_epsilon, 0.0f, 1.0f);
-        settings.edr_distance = static_cast<Distances>(edr_distanceMetric);
+        if (mode == QUATERNION_MODE)
+            settings.edr_distance = static_cast<Distances>(edr_distanceMetric + selectMode * 4);
+        else
+            settings.edr_distance = static_cast<Distances>(8 + edr_distanceMetric + selectMode * 10);
 
         // TWED
         ImGui::Separator();
         ImGui::Text("TWED Settings");
-        ImGui::Combo("##twed", &twed_distanceMetric, distanceOptions, IM_ARRAYSIZE(distanceOptions));
+        ImGui::Combo("##twed", &twed_distanceMetric, currentDistanceOptions, numOptions);
         ImGui::SliderFloat("eps##twed", &settings.twed_nu, 0.0f, 1.0f);
         ImGui::SliderFloat("lam##twed", &settings.twed_lambda, 0.0f, 10.0f);
-        settings.twed_distance = static_cast<Distances>(twed_distanceMetric);
+        if (mode == QUATERNION_MODE)
+            settings.twed_distance = static_cast<Distances>(twed_distanceMetric + selectMode * 4);
+        else
+            settings.twed_distance = static_cast<Distances>(8 + twed_distanceMetric + selectMode * 10);
 
         // LCSS
         ImGui::Separator();
         ImGui::Text("LCSS Settings");
-        ImGui::Combo("##lcss", &lcss_distanceMetric, distanceOptions, IM_ARRAYSIZE(distanceOptions));
+        ImGui::Combo("##lcss", &lcss_distanceMetric, currentDistanceOptions, numOptions);
         ImGui::SliderFloat("eps##lcss", &settings.lcss_epsilon, 0.0f, 1.0f);
         ImGui::SliderFloat("del##lcss", &settings.lcss_delta, 0.0f, 10.0f);
-        settings.lcss_distance = static_cast<Distances>(lcss_distanceMetric);
+        if (mode == QUATERNION_MODE)
+            settings.lcss_distance = static_cast<Distances>(lcss_distanceMetric + selectMode * 4);
+        else
+            settings.lcss_distance = static_cast<Distances>(8 + lcss_distanceMetric + selectMode * 10);
 
         // FRECHET
         ImGui::Separator();
         ImGui::Text("FRECHET Settings");
-        ImGui::Combo("##frechet", &frechet_distanceMetric, distanceOptions, IM_ARRAYSIZE(distanceOptions));
-        settings.frechet_distance = static_cast<Distances>(frechet_distanceMetric);
+        ImGui::Combo("##frechet", &frechet_distanceMetric, currentDistanceOptions, numOptions);
+        if (mode == QUATERNION_MODE)
+            settings.frechet_distance = static_cast<Distances>(frechet_distanceMetric + selectMode * 4);
+        else
+            settings.frechet_distance = static_cast<Distances>(8 + frechet_distanceMetric + selectMode * 10);
         ImGui::EndChild();
     }
 }

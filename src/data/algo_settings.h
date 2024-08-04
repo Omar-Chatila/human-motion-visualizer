@@ -1,7 +1,7 @@
 #ifndef DISTANCEMEASURESHMT_ALGO_SETTINGS_H
 #define DISTANCEMEASURESHMT_ALGO_SETTINGS_H
 
-#include "distance_measures.h"
+#include "distance_functions.h"
 #include <array>
 
 class AlgoSettings {
@@ -17,6 +17,7 @@ public:
 
     bool standardized;
     bool is_quaternion;
+    bool is_joint_selection;
 
     std::array<bool, JOINT_COUNT> selected_joints{};
     std::array<float, JOINT_COUNT> joint_weights{};
@@ -55,7 +56,7 @@ public:
 
 private:
     AlgoSettings()
-        : standardized(false), is_quaternion(true), dtw_distance(Distances::PHI_4),
+        : standardized(false), is_quaternion(true), is_joint_selection(true), dtw_distance(Distances::PHI_4),
           edr_epsilon(0.3f), edr_distance(Distances::PHI_4),
           wdtw_g(0.005f), wdtw_w_max(1.0f), wdtw_distance(Distances::PHI_4),
           wddtw_g(0.005f), wddtw_w_max(1.0f), wddtw_distance(Distances::PHI_4),

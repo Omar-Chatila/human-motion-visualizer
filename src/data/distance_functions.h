@@ -4,6 +4,33 @@
 #include "distance_measures.h"
 #include "error_distances.h"
 
+enum Distances {
+    PHI_1, PHI_2, PHI_3, PHI_4, PHI_1_WEIGHTED, PHI_2_WEIGHTED, PHI_3_WEIGHTED, PHI_4_WEIGHTED,
+    EUCLID, MANHATTAN, MINKOWSKI, MAX_NORM, MIN_DISTANCE, CANBERRA, COS_SIMILARITY, COS_DIST1, COS_DIST2, HAMMING,
+    EUCLID_W, MANHATTAN_W, MINKOWSKI_W, MAX_NORM_W, MIN_DISTANCE_W, CANBERRA_W, COSINE_SIMILARITY_W, COS_DISTANCE1_W,
+    COS_DISTANCE2_W, HAMMING_W
+};
+
+inline bool isEulerFunction(const Distances distance) {
+    return distance == PHI_1 || distance == PHI_1_WEIGHTED;
+}
+
+inline bool isQuaternionFunction(const Distances distance) {
+    return distance >= PHI_2 && distance <= PHI_4;
+}
+
+inline bool isQuaternionFunctionWeighted(const Distances distance) {
+    return distance >= PHI_2_WEIGHTED && distance <= PHI_4_WEIGHTED;
+}
+
+inline bool isVectorFunction(const Distances distance) {
+    return distance >= EUCLID && distance <= HAMMING;
+}
+
+inline bool isVectorFunctionWeighted(const Distances distance) {
+    return distance >= EUCLID_W && distance <= HAMMING_W;
+}
+
 static std::function<float(const Quaternion_ *, const Quaternion_ *,
                            const std::array<bool, JOINT_COUNT> &selectedJ)> selectFunctions[] = {
     q_phi_1,
