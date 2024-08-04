@@ -28,7 +28,7 @@ inline float manhattan(const Vec3D &a, const Vec3D &b) {
     return std::abs(a.x - b.x) + std::abs(a.y - b.y) + std::abs(a.z - b.z);
 }
 
-inline float minkowski(const Vec3D &a, const Vec3D &b, float p = 2) {
+inline float minkowski(const Vec3D &a, const Vec3D &b, const float p = 3) {
     return std::pow(
         std::pow(std::abs(a.x - b.x), p) + std::pow(std::abs(a.y - b.y), p) + std::pow(std::abs(a.z - b.z), p),
         1 / p);
@@ -199,11 +199,201 @@ q_phi_4_weighted(const Quaternion_ *first, const Quaternion_ *second,
     return distance;
 }
 
-// Accumulate euclid distance over all Joints
-inline float vec_dist(const Vec3D *first, const Vec3D *second) {
+// Euclid distance on Vectors
+inline float v_euclid(const Vec3D *first, const Vec3D *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
-        distance += euclid(first[i], second[i]);
+        if (selectedJoints[i])
+            distance += euclid(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_euclid_weighted(const Vec3D *first, const Vec3D *second,
+                               const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * euclid(first[i], second[i]);
+    }
+    return distance;
+}
+
+// Manhattan distance on Vectors
+inline float v_manhattan(const Vec3D *first, const Vec3D *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += manhattan(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_manhattan_weighted(const Vec3D *first, const Vec3D *second,
+                                  const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * manhattan(first[i], second[i]);
+    }
+    return distance;
+}
+
+// Minkowski
+
+inline float v_minkowski(const Vec3D *first, const Vec3D *second,
+                         const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += minkowski(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_minkowski_weighted(const Vec3D *first, const Vec3D *second,
+                                  const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * minkowski(first[i], second[i]);
+    }
+    return distance;
+}
+
+// Maximum norm
+inline float v_max_norm(const Vec3D *first, const Vec3D *second,
+                        const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += maximum_norm(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_max_norm_weighted(const Vec3D *first, const Vec3D *second,
+                                 const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * maximum_norm(first[i], second[i]);
+    }
+    return distance;
+}
+
+// Minimum distance
+inline float v_minimum_distance(const Vec3D *first, const Vec3D *second,
+                                const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += minimum_distance(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_minimum_distance_weighted(const Vec3D *first, const Vec3D *second,
+                                         const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * minimum_distance(first[i], second[i]);
+    }
+    return distance;
+}
+
+// Canberra distance
+inline float v_canberra_distance(const Vec3D *first, const Vec3D *second,
+                                 const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += canberra_distance(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_canberra_distance_weighted(const Vec3D *first, const Vec3D *second,
+                                          const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * canberra_distance(first[i], second[i]);
+    }
+    return distance;
+}
+
+// Cosine similarity
+inline float v_cosine_similarity(const Vec3D *first, const Vec3D *second,
+                                 const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += cosine_similarity(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_cosine_similarity_weighted(const Vec3D *first, const Vec3D *second,
+                                          const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * cosine_similarity(first[i], second[i]);
+    }
+    return distance;
+}
+
+// Cosine distance
+inline float v_cosine_distance1(const Vec3D *first, const Vec3D *second,
+                                const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += cosine_distance1(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_cosine_distance1_weighted(const Vec3D *first, const Vec3D *second,
+                                         const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * cosine_distance1(first[i], second[i]);
+    }
+    return distance;
+}
+
+// Cosine distance 2
+inline float v_cosine_distance2(const Vec3D *first, const Vec3D *second,
+                                const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += cosine_distance2(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_cosine_distance2_weighted(const Vec3D *first, const Vec3D *second,
+                                         const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * cosine_distance2(first[i], second[i]);
+    }
+    return distance;
+}
+
+// hamming distance
+inline float v_hamming_distance(const Vec3D *first, const Vec3D *second,
+                                const std::array<bool, JOINT_COUNT> &selectedJoints) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        if (selectedJoints[i])
+            distance += hamming_distance(first[i], second[i]);
+    }
+    return distance;
+}
+
+inline float v_hamming_distance_weighted(const Vec3D *first, const Vec3D *second,
+                                         const std::array<float, JOINT_COUNT> &jointWeights) {
+    float distance = 0.0f;
+    for (int i = 0; i < JOINT_COUNT; ++i) {
+        distance += jointWeights[i] * hamming_distance(first[i], second[i]);
     }
     return distance;
 }

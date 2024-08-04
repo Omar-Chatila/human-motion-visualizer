@@ -12,6 +12,7 @@
 
 #include "Skeleton.h"
 #include <float.h>
+#include <filesystem>
 
 #include "BIM_file.h"
 
@@ -41,8 +42,11 @@ Skeleton::~Skeleton() {
 
 void Skeleton::init() {
     bim::BIM_file file;
-    if (!file.read("/home/omar/CLionProjects/distancemeasures_hmt/src/forward_kinematics/mario.bim")) {
-        std::cerr << "could not read file" << std::endl;
+    std::filesystem::path currentPath = std::filesystem::current_path();
+    std::filesystem::path filePath = currentPath / "../src/forward_kinematics/mario.bim";
+
+    if (!file.read(filePath.string().c_str())) {
+        std::cerr << "Failed to load animation file." << std::endl;
         return;
     }
 

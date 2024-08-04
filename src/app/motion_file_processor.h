@@ -23,10 +23,12 @@ struct TrajectoryInfo {
     std::vector<float> costs;
     TrajectoryAnalysisManager *manager;
 
-    TrajectoryInfo() : manager(nullptr) {};
+    TrajectoryInfo() : manager(nullptr) {
+    };
 
     TrajectoryInfo(std::string refFile, const std::vector<float> &costs, TrajectoryAnalysisManager *manager)
-            : reference(std::move(refFile)), costs(costs), manager(manager) {}
+        : reference(std::move(refFile)), costs(costs), manager(manager) {
+    }
 };
 
 class MotionFileProcessor {
@@ -35,8 +37,8 @@ private:
     Activity activity;
     std::vector<std::string> input_files;
     std::vector<std::string> ref_files;
-    std::map<std::string, std::set<Trajectories *>> input_trajectories;
-    std::map<std::string, std::set<Trajectories *>> reference_trajectories;
+    std::map<std::string, std::set<Trajectories *> > input_trajectories;
+    std::map<std::string, std::set<Trajectories *> > reference_trajectories;
     std::map<std::pair<std::string, std::string>, TrajectoryAnalysisManager *> trajectoryManagers;
 
     void initFileLocations();

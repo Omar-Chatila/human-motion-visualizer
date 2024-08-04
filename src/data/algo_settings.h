@@ -16,6 +16,7 @@ public:
     void operator=(const AlgoSettings &) = delete;
 
     bool standardized;
+    bool is_quaternion;
 
     std::array<bool, JOINT_COUNT> selected_joints{};
     std::array<float, JOINT_COUNT> joint_weights{};
@@ -54,7 +55,8 @@ public:
 
 private:
     AlgoSettings()
-        : standardized(false), dtw_distance(Distances::PHI_4), edr_epsilon(0.3f), edr_distance(Distances::PHI_4),
+        : standardized(false), is_quaternion(true), dtw_distance(Distances::PHI_4),
+          edr_epsilon(0.3f), edr_distance(Distances::PHI_4),
           wdtw_g(0.005f), wdtw_w_max(1.0f), wdtw_distance(Distances::PHI_4),
           wddtw_g(0.005f), wddtw_w_max(1.0f), wddtw_distance(Distances::PHI_4),
           twed_nu(0.3f), twed_lambda(1.0f), twed_distance(Distances::PHI_4),

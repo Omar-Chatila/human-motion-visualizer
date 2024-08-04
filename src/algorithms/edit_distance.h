@@ -12,10 +12,9 @@ using std::pair, std::vector;
 class EditDistance {
 private:
     static bool
-    match(Vec3D &vec1, Vec3D &vec2, float epsilon, std::function<float(const Vec3D &, const Vec3D &)> &func);
-
-    static bool
-    match(Vec3D *vec1, Vec3D *vec2, float epsilon, std::function<float(const Vec3D *, const Vec3D *)> &func);
+    match(Vec3D *vec1, Vec3D *vec2, float epsilon, std::function<float(const Vec3D *, const Vec3D *,
+                                                                       const std::array<bool, JOINT_COUNT> &selectedJ)>
+          &func);
 
     static bool
     match(Quaternion_ *vec1, Quaternion_ *vec2, float epsilon, std::function<float(
@@ -30,12 +29,9 @@ private:
     static bool match(EulerAngles *vec1, EulerAngles *vec2, float epsilon, bool weighted);
 
 public:
-    // Edit distance on real sequences
-    static int edr(Vec3D *v1, Vec3D *v2, int size_v1, int size_v2, float epsilon,
-                   std::function<float(const Vec3D &, const Vec3D &)> func);
-
     static int edr(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, float epsilon,
-                   std::function<float(const Vec3D *, const Vec3D *)> func);
+                   std::function<float(const Vec3D *, const Vec3D *,
+                                       const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
 
     static int edr(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float epsilon,
                    std::function<float(const Quaternion_ *, const Quaternion_ *,
@@ -50,6 +46,16 @@ public:
 
     // lambda := Penalty for deletion operation
     // nu     := Elasticity parameter - nu >=0 needed for distance measure
+    static float
+    twed(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, float nu, float lambda,
+         std::function<float(const Vec3D *, const Vec3D *,
+                             const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
+
+    static float
+    twed(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, float nu, float lambda,
+         std::function<float(const Vec3D *, const Vec3D *,
+                             const std::array<float, JOINT_COUNT> &selectedJ)> &func);
+
     static float
     twed(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF, float nu, float lambda,
          std::function<float(const Quaternion_ *, const Quaternion_ *,

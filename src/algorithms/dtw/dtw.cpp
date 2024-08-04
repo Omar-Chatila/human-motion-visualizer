@@ -78,7 +78,7 @@ float *Dtw::dtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Qu
 std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment(float *cost_matrix, int n, int m) {
     int index = INDEX(n, m);
     std::vector<int> alignment;
-    const float cost = cost_matrix[index];
+    float cost = cost_matrix[index];
 
     while (index > 0) {
         alignment.push_back(index);

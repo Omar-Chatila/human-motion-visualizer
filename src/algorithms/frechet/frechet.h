@@ -14,7 +14,12 @@ public:
     frechet(Vec3D *v1, Vec3D *v2, int size_v1, int size_v2, std::function<float(const Vec3D &, const Vec3D &)> func);
 
     static float frechet(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF,
-                         std::function<float(const Vec3D *, const Vec3D *)> func);
+                         std::function<float(const Vec3D *, const Vec3D *,
+                                             const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
+
+    static float frechet(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF,
+                         std::function<float(const Vec3D *, const Vec3D *,
+                                             const std::array<float, JOINT_COUNT> &selectedJ)> &func);
 
     static float frechet(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_ *> &refF,
                          std::function<float(const Quaternion_ *, const Quaternion_ *,

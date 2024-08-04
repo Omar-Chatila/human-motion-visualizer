@@ -42,9 +42,6 @@ static constexpr Distances AllFunctions[] = {
     PHI_4_WEIGHTED
 };
 
-
-inline function<float(const Vec3D *, const Vec3D *)> vector_euclid = vec_dist;
-
 // Example subsets
 namespace Joint {
     enum SubsetType {

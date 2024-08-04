@@ -44,31 +44,42 @@ void MotionFileProcessor::initFileLocations() {
 }
 
 void MotionFileProcessor::processAllFiles() {
+    std::vector<std::thread> threads;
+
     size_t totalFiles = input_files.size() + ref_files.size();
     size_t processedFiles = 0;
 
+    auto processFileLambda = [this](size_t &processedFiles, size_t totalFiles, const std::string &file, bool isInput) {
+        std::cout << "Processing " << (isInput ? "input" : "reference") << " file "
+                << ++processedFiles << " of " << totalFiles << ": " << file << std::endl;
+
+        auto *parser = new Input_parser(file.c_str());
+        std::vector<Frame> frames = parser->get_frames();
+        auto *trajectories = new Trajectories(frames);
+        delete parser;
+
+        if (isInput) {
+            input_trajectories[file].insert(trajectories);
+        } else {
+            reference_trajectories[file].insert(trajectories);
+        }
+    };
+
     // Process input files
     for (const auto &inputFile: input_files) {
-        std::cout << "Processing input file " << ++processedFiles << " of " << totalFiles << ": " << inputFile
-                << std::endl;
-        auto *inputParser = new Input_parser(inputFile.c_str());
-        std::vector<Frame> inputFrames = inputParser->get_frames();
-        auto *current_inp_trajectories = new Trajectories(inputFrames);
-        delete inputParser;
-        input_trajectories[inputFile].insert(current_inp_trajectories);
+        threads.emplace_back(processFileLambda, std::ref(processedFiles), totalFiles, inputFile, true);
     }
 
     // Process reference files
     for (const auto &refFile: ref_files) {
-        std::cout << "Processing reference file " << ++processedFiles << " of " << totalFiles << ": " << refFile
-                << std::endl;
-        auto *refParser = new Input_parser(refFile.c_str());
-        std::vector<Frame> refFrames = refParser->get_frames();
-        auto *current_ref_trajectories = new Trajectories(refFrames);
-        delete refParser;
-        reference_trajectories[refFile].insert(current_ref_trajectories);
+        threads.emplace_back(processFileLambda, std::ref(processedFiles), totalFiles, refFile, false);
+    }
+
+    for (auto &thread: threads) {
+        thread.join();
     }
 }
+
 
 void MotionFileProcessor::createTrajectoryAnalysisManagers() {
     for (const auto &inputFile: input_files) {
@@ -83,10 +94,12 @@ void MotionFileProcessor::createTrajectoryAnalysisManagers() {
 }
 
 void MotionFileProcessor::processInputFile(const std::string &input) {
-    std::string inputFile;
+    std::string inputFile = adjustString(input);
     trajectoryInfos.clear();
-    inputFile = adjustString(input);
-    for (const auto &refFile: ref_files) {
+
+    std::mutex mutex;
+
+    auto processRefFileLambda = [&](const std::string &refFile) {
         TrajectoryInfo info;
         info.reference = refFile;
         auto key = std::make_pair(inputFile, refFile);
@@ -95,11 +108,25 @@ void MotionFileProcessor::processInputFile(const std::string &input) {
         TrajectoryAnalysisManager *manager = it->second;
         info.manager = manager;
         manager->performAnalysis();
+
+        std::vector<float> costs;
         for (int i = 0; i < ALGO_COUNT; i++) {
             float cost = manager->getAlgorithmResult(static_cast<Algorithm>(i));
-            info.costs.push_back(cost);
+            costs.push_back(cost);
         }
+
+        std::lock_guard<std::mutex> lock(mutex);
+        info.costs = costs;
         trajectoryInfos.push_back(info);
+    };
+
+    std::vector<std::thread> threads;
+    for (const auto &refFile: ref_files) {
+        threads.emplace_back(processRefFileLambda, refFile);
+    }
+
+    for (auto &thread: threads) {
+        thread.join();
     }
 }
 

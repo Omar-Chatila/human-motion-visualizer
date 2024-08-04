@@ -4,48 +4,32 @@
 #include "distance_measures.h"
 #include "error_distances.h"
 
-// For Minkonwski
-const float p = 3;
-
-inline std::function<float(const Quaternion_ *, const Quaternion_ *,
-                           const std::array<bool, JOINT_COUNT> &selectedJ)> qPhi1 = q_phi_1;
-
-inline std::function<float(const Quaternion_ *, const Quaternion_ *,
-                           const std::array<float, JOINT_COUNT> &selectedJ)> qPhi1Weighted = q_phi_1_w;
-
-inline std::function<float(const Quaternion_ *, const Quaternion_ *,
-                           const std::array<bool, JOINT_COUNT> &selectedJ)> qPhi2 = q_phi_2;
-
-inline std::function<float(const Quaternion_ *, const Quaternion_ *,
-                           const std::array<float, JOINT_COUNT> &selectedJ)> qPhi2Weighted = q_phi_2_weight;
-
-inline std::function<float(const Quaternion_ *, const Quaternion_ *,
-                           const std::array<bool, JOINT_COUNT> &selectedJ)> qPhi3 = q_phi_3;
-
-inline std::function<float(const Quaternion_ *, const Quaternion_ *,
-                           const std::array<float, JOINT_COUNT> &selectedJ)> qPhi3Weighted = q_phi_3_weight;
-
-inline std::function<float(const Quaternion_ *, const Quaternion_ *,
-                           const std::array<bool, JOINT_COUNT> &selectedJ)> qPhi4 = q_phi_4;
-
-inline std::function<float(const Quaternion_ *, const Quaternion_ *,
-                           const std::array<float, JOINT_COUNT> &selectedJ)> qPhi4Weighted = q_phi_4_weighted;
-
-
 static std::function<float(const Quaternion_ *, const Quaternion_ *,
                            const std::array<bool, JOINT_COUNT> &selectedJ)> selectFunctions[] = {
-    qPhi1,
-    qPhi2,
-    qPhi3,
-    qPhi4
+    q_phi_1,
+    q_phi_2,
+    q_phi_3,
+    q_phi_4
 };
 static std::function<float(const Quaternion_ *, const Quaternion_ *,
                            const std::array<float, JOINT_COUNT> &selectedJ)> weightFunctions[] = {
-    qPhi1Weighted,
-    qPhi2Weighted,
-    qPhi3Weighted,
-    qPhi4Weighted
+    q_phi_1_w,
+    q_phi_2_weight,
+    q_phi_3_weight,
+    q_phi_4_weighted
 };
 
-inline std::function<float(const Vec3D *, const Vec3D *)> vector_dist = vec_dist;
+static std::function<float(const Vec3D *, const Vec3D *,
+                           const std::array<bool, JOINT_COUNT> &selectedJ)> selectVecFunctions[] = {
+    v_euclid, v_manhattan, v_minkowski, v_max_norm, v_minimum_distance,
+    v_canberra_distance, v_cosine_similarity, v_cosine_distance1, v_cosine_distance2, v_hamming_distance
+};
+
+static std::function<float(const Vec3D *, const Vec3D *,
+                           const std::array<float, JOINT_COUNT> &selectedJ)> weightVecFunctions[] = {
+    v_euclid_weighted, v_manhattan_weighted, v_minkowski_weighted, v_max_norm_weighted, v_minimum_distance_weighted,
+    v_canberra_distance_weighted, v_cosine_similarity_weighted, v_cosine_distance1_weighted,
+    v_cosine_distance2_weighted, v_hamming_distance_weighted
+};
+
 #endif //DISTANCEMEASURESHMT_DISTANCE_FUNCTIONS_H
