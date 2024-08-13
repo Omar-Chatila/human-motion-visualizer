@@ -9,24 +9,26 @@
 #include <algorithm>
 #include <iostream>
 
-#include "../../misc/util.h"
-#include "../../data/distance_functions.h."
-#include "../../parsing/input_parser.h"
-#include "../../algorithms/dtw/dtw.h"
-#include "../../algorithms/lcss.h"
-#include "../../algorithms/frechet.h"
-#include "../../algorithms/edit_distance.h"
-#include "../../parsing/trajectories.h"
+#include "util.h"
+#include "motion_file_processor.h"
+#include "distance_measures.h"
+#include "distance_functions.h"
+#include "input_parser.h"
+#include "dtw.h"
+#include "lcss.h"
+#include "frechet.h"
+#include "edit_distance.h"
+#include "trajectories.h"
 
 constexpr const char *rootDirectory = "../../../resources/motion_data/";
-std::vector<std::string> input_files;
-std::vector<std::string> ref_files;
-std::vector<std::string> squat_files;
+inline std::vector<std::string> input_files;
+inline std::vector<std::string> ref_files;
+inline std::vector<std::string> squat_files;
 
-std::vector<Quaternion *> in_quat_frames;
-std::vector<Quaternion *> ref_quat_frames;
+inline std::vector<Quaternion_ *> in_quat_frames;
+inline std::vector<Quaternion_ *> ref_quat_frames;
 
-void initFileLocations(enum Activity activity) {
+inline void initFileLocations(Activity activity) {
     std::cout << "Initializing file locations" << std::endl;
     std::string activity_folder;
     if (activity == SQUATS) {
@@ -52,7 +54,7 @@ void initFileLocations(enum Activity activity) {
     squat_files.insert(squat_files.end(), ref_files.begin(), ref_files.end());
 }
 
-void initTrajectories() {
+inline void initTrajectories() {
     std::cout << "Initializing Trajectories" << std::endl;
     // Init input trajectories
     int count = 0;
@@ -61,7 +63,7 @@ void initTrajectories() {
         auto *parser = new Input_parser(file.c_str());
         std::vector<Frame> frames = parser->get_frames();
         auto *t = new Trajectories(frames);
-        std::vector<Quaternion *> quats = t->get_quatTrajectories();
+        std::vector<Quaternion_ *> quats = t->get_quatTrajectories();
         in_quat_frames.insert(std::end(in_quat_frames), std::begin(quats), std::end(quats));
     }
     // Init ref trajectories
@@ -69,7 +71,7 @@ void initTrajectories() {
         auto *parser = new Input_parser(file.c_str());
         std::vector<Frame> frames = parser->get_frames();
         auto *t = new Trajectories(frames);
-        std::vector<Quaternion *> quats = t->get_quatTrajectories();
+        std::vector<Quaternion_ *> quats = t->get_quatTrajectories();
         ref_quat_frames.insert(std::end(ref_quat_frames), std::begin(quats), std::end(quats));
     }
 }

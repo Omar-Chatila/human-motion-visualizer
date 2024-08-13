@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include "util.h"
+#include <assert.h>
 
 inline float abs(const Vec3D &a) {
     return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z);
@@ -158,9 +159,11 @@ inline float
 q_phi_3(const Quaternion_ *first, const Quaternion_ *second, const std::array<bool, JOINT_COUNT> &selectedJoints) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
+        const float product = std::min(1.0f, std::abs(first[i] * second[i]));
         if (selectedJoints[i])
-            distance += std::min(std::acosf(first[i] * second[i]), PI - std::acosf(first[i] * second[i]));
+            distance += std::acosf(product);
     }
+    assert(!std::isnan(distance));
     return distance;
 }
 
@@ -169,7 +172,8 @@ q_phi_3_weight(const Quaternion_ *first, const Quaternion_ *second,
                const std::array<float, JOINT_COUNT> &jointWeights) {
     float distance = 0.0f;
     for (int i = 0; i < JOINT_COUNT; ++i) {
-        distance += jointWeights[i] * std::acosf(first[i] * second[i]);
+        const float product = std::min(1.0f, std::abs(first[i] * second[i]));
+        distance += jointWeights[i] * std::acosf(std::abs(product));
     }
     return distance;
 }

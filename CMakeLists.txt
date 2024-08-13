@@ -13,6 +13,9 @@ set(CMAKE_PREFIX_PATH ${ARMADILLO_ROOT})
 # Find and include Armadillo
 find_package(Armadillo REQUIRED)
 
+# Find and include Google Benchmark
+find_package(benchmark REQUIRED)
+
 # Add the filesystem library for GCC and Clang
 if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -lstdc++fs")
@@ -64,6 +67,8 @@ set(PROJ_SOURCES
         include/bim/BIM_file.cpp
         include/bim/remove_blendshapes.cpp
         src/tests/test_lcdfm.h
+        src/benchmarks/time/mybenchmark.cpp
+        src/tests/fft_example.h
 )
 
 # Create the executable target
@@ -78,12 +83,14 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         include/Eigen/
         include/pmp/
         include/bim/
+        benchmark/include/benchmark/
         lib/
         src/benchmarks
         src/
         src/app/
         src/tests/
         src/data/
+        src/benchmarks/time/
         src/algorithms/
         src/algorithms/dtw/
         src/algorithms/frechet/
@@ -96,7 +103,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         ${ARMADILLO_INCLUDE_DIRS}
 )
 
-target_link_libraries(${PROJECT_NAME} PUBLIC ${ARMADILLO_LIBRARIES} glfw OpenGL::GL GLEW::GLEW imgui ${CMAKE_DL_LIBS})
+# Link against libraries
+target_link_libraries(${PROJECT_NAME} PRIVATE ${ARMADILLO_LIBRARIES} glfw OpenGL::GL GLEW::GLEW imgui ${CMAKE_DL_LIBS} benchmark::benchmark)
 
 add_library(imgui STATIC
         # Main Imgui files
@@ -124,6 +132,14 @@ target_link_libraries(imgui
 ##############################################################################
 # pmp
 ##############################################################################
+
+# Find FFTW
+find_package(FFTW3 REQUIRED)
+
+# Include directories
+include_directories(${FFTW3_INCLUDE_DIRS})
+
+target_link_libraries(${PROJECT_NAME} PRIVATE ${FFTW3_LIBRARIES})
 
 set(PMP_SOURCE_DIR "include/pmp")
 include_directories(include)

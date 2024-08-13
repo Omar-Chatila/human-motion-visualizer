@@ -50,11 +50,11 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Execution)(benchmark::State &state) {
     int r_index = state.range(1);
     size_t i_size = in_quat_frames.size();
     size_t r_size = ref_quat_frames.size();
-    std::vector<Quaternion *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
-    std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
+    std::vector<Quaternion_ *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
+    std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (auto _: state) {
-        float *res = Dtw::dtw(v1, v2, qPhi4);
+        float *res = Dtw::dtw(v1, v2, selectFunctions[PHI_4]);
         benchmark::DoNotOptimize(res);
         free(res);
     }
@@ -62,8 +62,10 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Execution)(benchmark::State &state) {
 
 BENCHMARK_REGISTER_F(MotionFileFixture, DTW_Execution)
         ->Name("Dynamic Time Warping")
-        ->ArgsProduct({benchmark::CreateDenseRange(START1, END1, STEP1),
-                       benchmark::CreateDenseRange(START2, END2, STEP2)})
+        ->ArgsProduct({
+            benchmark::CreateDenseRange(START1, END1, STEP1),
+            benchmark::CreateDenseRange(START2, END2, STEP2)
+        })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -74,11 +76,11 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_SSC1_Execution)(benchmark::State &stat
     int r_index = state.range(1);
     size_t i_size = in_quat_frames.size();
     size_t r_size = ref_quat_frames.size();
-    std::vector<Quaternion *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
-    std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
+    std::vector<Quaternion_ *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
+    std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (auto _: state) {
-        float *res = Dtw::ss1_dtw(v1, v2, qPhi4);
+        float *res = Dtw::ss1_dtw(v1, v2, selectFunctions[PHI_4]);
         benchmark::DoNotOptimize(res);
         free(res);
     }
@@ -86,8 +88,10 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_SSC1_Execution)(benchmark::State &stat
 
 BENCHMARK_REGISTER_F(MotionFileFixture, DTW_SSC1_Execution)
         ->Name("DTW - Step-size-condition 1")
-        ->ArgsProduct({benchmark::CreateDenseRange(START1, END1, STEP1),
-                       benchmark::CreateDenseRange(START2, END2, STEP2)})
+        ->ArgsProduct({
+            benchmark::CreateDenseRange(START1, END1, STEP1),
+            benchmark::CreateDenseRange(START2, END2, STEP2)
+        })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -98,11 +102,11 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_SSC2_Execution)(benchmark::State &stat
     int r_index = state.range(1);
     size_t i_size = in_quat_frames.size();
     size_t r_size = ref_quat_frames.size();
-    std::vector<Quaternion *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
-    std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
+    std::vector<Quaternion_ *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
+    std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (auto _: state) {
-        float *res = Dtw::ssc2_dtw(v1, v2, qPhi4);
+        float *res = Dtw::ssc2_dtw(v1, v2, selectFunctions[PHI_4]);
         benchmark::DoNotOptimize(res);
         free(res);
     }
@@ -110,8 +114,10 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_SSC2_Execution)(benchmark::State &stat
 
 BENCHMARK_REGISTER_F(MotionFileFixture, DTW_SSC2_Execution)
         ->Name("DTW - Step-size-condition 2")
-        ->ArgsProduct({benchmark::CreateDenseRange(START1, END1, STEP1),
-                       benchmark::CreateDenseRange(START2, END2, STEP2)})
+        ->ArgsProduct({
+            benchmark::CreateDenseRange(START1, END1, STEP1),
+            benchmark::CreateDenseRange(START2, END2, STEP2)
+        })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -122,11 +128,11 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Local_Weights_Execution)(benchmark::St
     int r_index = state.range(1);
     size_t i_size = in_quat_frames.size();
     size_t r_size = ref_quat_frames.size();
-    std::vector<Quaternion *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
-    std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
+    std::vector<Quaternion_ *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
+    std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (auto _: state) {
-        float *res = Dtw::local_weights_dtw(v1, v2, qPhi4, {2.0, 1.0, 1.0});
+        float *res = Dtw::local_weights_dtw(v1, v2, selectFunctions[PHI_4], {2.0, 1.0, 1.0});
         benchmark::DoNotOptimize(res);
         free(res);
     }
@@ -134,8 +140,10 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Local_Weights_Execution)(benchmark::St
 
 BENCHMARK_REGISTER_F(MotionFileFixture, DTW_Local_Weights_Execution)
         ->Name("DTW_Local-Weights (2, 1, 1)")
-        ->ArgsProduct({benchmark::CreateDenseRange(START1, END1, STEP1),
-                       benchmark::CreateDenseRange(START2, END2, STEP2)})
+        ->ArgsProduct({
+            benchmark::CreateDenseRange(START1, END1, STEP1),
+            benchmark::CreateDenseRange(START2, END2, STEP2)
+        })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -146,19 +154,21 @@ BENCHMARK_DEFINE_F(MotionFileFixture, LCSS_Execution)(benchmark::State &state) {
     int r_index = state.range(1);
     size_t i_size = in_quat_frames.size();
     size_t r_size = ref_quat_frames.size();
-    std::vector<Quaternion *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
-    std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
+    std::vector<Quaternion_ *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
+    std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = LCSS::lcss(v1, v2, 0.3f, 5.0f, qPhi4);
+        float res = LCSS::lcss(v1, v2, 0.3f, 5.0f, selectFunctions[PHI_4]);
         benchmark::DoNotOptimize(res);
     }
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, LCSS_Execution)
         ->Name("LCSS")
-        ->ArgsProduct({benchmark::CreateDenseRange(START1, END1, STEP1),
-                       benchmark::CreateDenseRange(START2, END2, STEP2)})
+        ->ArgsProduct({
+            benchmark::CreateDenseRange(START1, END1, STEP1),
+            benchmark::CreateDenseRange(START2, END2, STEP2)
+        })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -169,19 +179,21 @@ BENCHMARK_DEFINE_F(MotionFileFixture, FRECHET_Execution)(benchmark::State &state
     int r_index = state.range(1);
     size_t i_size = in_quat_frames.size();
     size_t r_size = ref_quat_frames.size();
-    std::vector<Quaternion *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
-    std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
+    std::vector<Quaternion_ *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
+    std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = Frechet::frechet(v1, v2, qPhi4);
+        float res = Frechet::frechet(v1, v2, selectFunctions[PHI_4]);
         benchmark::DoNotOptimize(res);
     }
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, FRECHET_Execution)
         ->Name("Frechet")
-        ->ArgsProduct({benchmark::CreateDenseRange(START1, END1, STEP1),
-                       benchmark::CreateDenseRange(START2, END2, STEP2)})
+        ->ArgsProduct({
+            benchmark::CreateDenseRange(START1, END1, STEP1),
+            benchmark::CreateDenseRange(START2, END2, STEP2)
+        })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -192,19 +204,21 @@ BENCHMARK_DEFINE_F(MotionFileFixture, EDR_Execution)(benchmark::State &state) {
     int r_index = state.range(1);
     size_t i_size = in_quat_frames.size();
     size_t r_size = ref_quat_frames.size();
-    std::vector<Quaternion *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
-    std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
+    std::vector<Quaternion_ *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
+    std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = EditDistance::edr(v1, v2, 0.3f, qPhi4);
+        float res = EditDistance::edr(v1, v2, 0.3f, selectFunctions[PHI_4]);
         benchmark::DoNotOptimize(res);
     }
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, EDR_Execution)
         ->Name("EDR")
-        ->ArgsProduct({benchmark::CreateDenseRange(START1, END1, STEP1),
-                       benchmark::CreateDenseRange(START2, END2, STEP2)})
+        ->ArgsProduct({
+            benchmark::CreateDenseRange(START1, END1, STEP1),
+            benchmark::CreateDenseRange(START2, END2, STEP2)
+        })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -215,38 +229,24 @@ BENCHMARK_DEFINE_F(MotionFileFixture, TWED_Execution)(benchmark::State &state) {
     int r_index = state.range(1);
     size_t i_size = in_quat_frames.size();
     size_t r_size = ref_quat_frames.size();
-    std::vector<Quaternion *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
-    std::vector<Quaternion *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
+    std::vector<Quaternion_ *> v1(in_quat_frames.begin(), in_quat_frames.end() - i_size + i_index);
+    std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = EditDistance::twed(v1, v2, 0.3f, 1.0f, qPhi4);
+        float res = EditDistance::twed(v1, v2, 0.3f, 1.0f, selectFunctions[PHI_4]);
         benchmark::DoNotOptimize(res);
     }
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, TWED_Execution)
         ->Name("TWED")
-        ->ArgsProduct({benchmark::CreateDenseRange(START1, END1, STEP1),
-                       benchmark::CreateDenseRange(START2, END2, STEP2)})
+        ->ArgsProduct({
+            benchmark::CreateDenseRange(START1, END1, STEP1),
+            benchmark::CreateDenseRange(START2, END2, STEP2)
+        })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
 
 
-BENCHMARK_MAIN();
-
-/*
-int main(int argc, char *argv[]) {
-    auto entries = algoResult("results.txt");
-    auto averagedResults = organizeAndAverageResults(entries);
-
-    for (const auto &[algorithm, results]: averagedResults) {
-        std::cout << "Algorithm: " << algorithm << std::endl;
-        for (const auto &entry: results) {
-            std::cout << entry << std::endl;
-        }
-    }
-
-    return 0;
-}
-*/
+//BENCHMARK_MAIN();

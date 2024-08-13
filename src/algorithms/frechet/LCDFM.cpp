@@ -72,9 +72,9 @@ void LCDFM::AddToTree(const int i, const int j, Node *toAdd) const {
     auto [cost1_3, cost3_1] = Node::getPathCost(c1, c3, lca_c1c3);
     auto [cost2_3, cost3_2] = Node::getPathCost(c2, c3, lca_c2c3);
 
-    float max_c1 = std::max(cost1_2, cost1_3);
-    float max_c2 = std::max(cost2_1, cost2_3);
-    float max_c3 = std::max(cost3_1, cost3_2);
+    const float max_c1 = std::max(cost1_2, cost1_3);
+    const float max_c2 = std::max(cost2_1, cost2_3);
+    const float max_c3 = std::max(cost3_1, cost3_2);
 
     if (max_c1 <= max_c2 && max_c1 <= max_c3) {
         toAdd->parent = c1;

@@ -5,6 +5,7 @@
 #include "AnalysisScript.h"
 #include "test_lcdfm.h"
 #include <chrono>
+#include "fft_example.h"
 
 Data *Data::instance = nullptr;
 Activity c_activity = SQUATS;
@@ -14,6 +15,9 @@ const char *default_file =
 int main(int argc, char *argv[]) {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
+
+    //fft_example();
+    //return 0;
 
     //testLcdfm();
     //return 0;
