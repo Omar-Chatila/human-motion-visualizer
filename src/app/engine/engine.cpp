@@ -73,6 +73,30 @@ void Renderer::init_fbo() {
 
 
 int Renderer::display() {
+
+    unsigned int backgroundTexture;
+    glGenTextures(1, &backgroundTexture);
+    glBindTexture(GL_TEXTURE_2D, backgroundTexture);
+// Load the image using your preferred method (e.g., stb_image)
+// Assume the image is loaded into imageData with dimensions width and height
+    int width, height, nrChannels;
+    unsigned char *imageData = stbi_load("../resources/images/floor.jpg", &width, &height, &nrChannels, 0);
+
+    if (imageData) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, imageData);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    } else {
+        std::cerr << "Failed to load background image" << std::endl;
+    }
+
+    stbi_image_free(imageData);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+
     // Compile and link shaders
     Shader_ sphereShader(vertexShaderPath, fragmentShaderPath);
     Shader_ floorShader(floor_vertex_shader_path, floor_fragment_shader_path); // New shader for the floor
@@ -82,15 +106,15 @@ int Renderer::display() {
 
     // Create floor vertex data
     float floorVertices[] = {
-        // positions          // normals      // texture coords
-        -10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-        10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-        10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-        -10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
+            // positions          // normals      // texture coords
+            -10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+            10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+            10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+            -10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
     };
     unsigned int floorIndices[] = {
-        0, 1, 2,
-        0, 2, 3
+            0, 1, 2,
+            0, 2, 3
     };
 
     unsigned int floorVAO, floorVBO, floorEBO;
@@ -250,6 +274,13 @@ int Renderer::display() {
         auto clear_color2 = data->inputView->clear_color;
         glClearColor(clear_color2.x * clear_color2.w, clear_color2.y * clear_color2.w, clear_color2.z * clear_color2.w,
                      clear_color2.w);
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, backgroundTexture);
+
+        glBindVertexArray(floorVAO);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+        glBindVertexArray(0);
 
         // Render floor right
         floorShader.use();

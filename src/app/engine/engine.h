@@ -14,7 +14,7 @@
 #include "data/data.h"
 #include "enums.h"
 #include "motion_file_processor.h"
-#include "shader.h"
+#include "shader_.h"
 #include "sphere.h"
 #include "line.h"
 #include "imgui_layers.h"
@@ -30,8 +30,8 @@ class Renderer {
 private:
     const char *vertexShaderPath = "../src/shader/vertex_shader.glsl";
     const char *fragmentShaderPath = "../src/shader/fragment_shader.glsl";
-    const char *tex_vertexShaderPath = "../src/shader/vertex_shader.glsl";
-    const char *tex_fragmentShaderPath = "../src/shader/textured_fragment_shader.glsl";
+    const char *background_vertex_shader_path = "../src/shader/background_vertex_shader.glsl";
+    const char *background_fragment_shader_path = "../src/shader/background_fragment_shader.glsl";
     const char *floor_vertex_shader_path = "../src/shader/floorVertexShader.glsl";
     const char *floor_fragment_shader_path = "../src/shader/floorFragmentShader.glsl";
 

@@ -251,7 +251,7 @@ void SetupLayer::showAlgorithmSettings() {
             ImGui::EndTooltip();
         }
         ImGui::Combo("##wdtw", &wdtw_distanceMetric, currentDistanceOptions, numOptions);
-        ImGui::SliderFloat("g##wdtw", &settings.wdtw_g, 0.0f, 0.05f);
+        ImGui::SliderFloat("g##wdtw", &settings.wdtw_g, 0.0f, 0.5f);
         ImGui::SliderFloat("w_max##wdtw", &settings.wdtw_w_max, 0.0f, 10.0f);
         if (mode == QUATERNION_MODE)
             settings.wdtw_distance = static_cast<Distances>(wdtw_distanceMetric + selectMode * 4);
