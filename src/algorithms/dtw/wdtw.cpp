@@ -162,8 +162,18 @@ float *Dtw::wdtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<Q
 void derivative_transform(const std::vector<EulerAngles *> &trajectory) {
     for (size_t i = 1; i < trajectory.size() - 1; ++i) {
         for (size_t j = 0; j < JOINT_COUNT; ++j) {
-            trajectory[i][j] = ((trajectory[i][j] - trajectory[i - 1][j]) +
-                                ((trajectory[i + 1][j] - trajectory[i - 1][j]) / 2.0f)) / 2.0f;
+            float dx = ((trajectory[i][j].roll - trajectory[i - 1][j].roll) +
+                        ((trajectory[i + 1][j].roll - trajectory[i - 1][j].roll) / 2.0f)) / 2.0f;
+
+            float dy = ((trajectory[i][j].pitch - trajectory[i - 1][j].pitch) +
+                        ((trajectory[i + 1][j].pitch - trajectory[i - 1][j].pitch) / 2.0f)) / 2.0f;
+
+            float dz = ((trajectory[i][j].yaw - trajectory[i - 1][j].yaw) +
+                        ((trajectory[i + 1][j].yaw - trajectory[i - 1][j].yaw) / 2.0f)) / 2.0f;
+
+            trajectory[i][j].roll = dx;
+            trajectory[i][j].pitch = dy;
+            trajectory[i][j].yaw = dz;
         }
     }
     // Copy first and last frames as is
@@ -178,24 +188,47 @@ void derivative_transform(const std::vector<EulerAngles *> &trajectory) {
 void derivative_transform(const std::vector<Vec3D *> &trajectory) {
     for (size_t i = 1; i < trajectory.size() - 1; ++i) {
         for (size_t j = 0; j < JOINT_COUNT; ++j) {
-            trajectory[i][j] = ((trajectory[i][j] - trajectory[i - 1][j]) +
-                                ((trajectory[i + 1][j] - trajectory[i - 1][j]) / 2.0f)) / 2.0f;
+            float dx = ((trajectory[i][j].x - trajectory[i - 1][j].x) +
+                        ((trajectory[i + 1][j].x - trajectory[i - 1][j].x) / 2.0f)) / 2.0f;
+
+            float dy = ((trajectory[i][j].y - trajectory[i - 1][j].y) +
+                        ((trajectory[i + 1][j].y - trajectory[i - 1][j].y) / 2.0f)) / 2.0f;
+
+            float dz = ((trajectory[i][j].z - trajectory[i - 1][j].z) +
+                        ((trajectory[i + 1][j].z - trajectory[i - 1][j].z) / 2.0f)) / 2.0f;
+
+            trajectory[i][j].x = dx;
+            trajectory[i][j].y = dy;
+            trajectory[i][j].z = dz;
         }
     }
-    // Copy first and last frames as is
-    for (int i = 0; i < JOINT_COUNT; i++) {
+
+    for (size_t i = 0; i < JOINT_COUNT; i++) {
         trajectory[0][i] = trajectory[1][i];
-    }
-    for (int i = 0; i < JOINT_COUNT; i++) {
         trajectory[trajectory.size() - 1][i] = trajectory[trajectory.size() - 2][i];
     }
 }
 
+
 void derivative_transform(const std::vector<Quaternion_ *> &trajectory) {
     for (size_t i = 1; i < trajectory.size() - 1; ++i) {
         for (size_t j = 0; j < JOINT_COUNT; ++j) {
-            trajectory[i][j] = ((trajectory[i][j] - trajectory[i - 1][j]) +
-                                ((trajectory[i + 1][j] - trajectory[i - 1][j]) / 2.0f)) / 2.0f;
+            float dw = ((trajectory[i][j].w - trajectory[i - 1][j].w) +
+                        ((trajectory[i + 1][j].w - trajectory[i - 1][j].w) / 2.0f)) / 2.0f;
+
+            float dx = ((trajectory[i][j].x - trajectory[i - 1][j].x) +
+                        ((trajectory[i + 1][j].x - trajectory[i - 1][j].x) / 2.0f)) / 2.0f;
+
+            float dy = ((trajectory[i][j].y - trajectory[i - 1][j].y) +
+                        ((trajectory[i + 1][j].y - trajectory[i - 1][j].y) / 2.0f)) / 2.0f;
+
+            float dz = ((trajectory[i][j].z - trajectory[i - 1][j].z) +
+                        ((trajectory[i + 1][j].z - trajectory[i - 1][j].z) / 2.0f)) / 2.0f;
+
+            trajectory[i][j].w = dw;
+            trajectory[i][j].x = dx;
+            trajectory[i][j].y = dy;
+            trajectory[i][j].z = dz;
         }
     }
     // Copy first and last frames as is

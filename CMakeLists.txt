@@ -51,7 +51,7 @@ set(PROJ_SOURCES
         src/imgui/my_layers/setup_layer.cpp
         src/imgui/my_layers/benchmark_layer.cpp
         src/misc/enums.cpp
-        src/opengl/shader.cpp
+        src/opengl/shader_.cpp
         src/opengl/sphere.cpp
         src/parsing/input_parser.cpp
         src/forward_kinematics/Joint.cpp
@@ -61,12 +61,8 @@ set(PROJ_SOURCES
         src/algorithms/frechet/LCDFM.cpp
         src/algorithms/frechet/LCDFM.h
         include/stb_image_write.cpp
-        include/pmp/Shader.cpp
-        include/pmp/TrackballViewer.cpp
-        include/pmp/Window.cpp
         include/bim/BIM_file.cpp
         include/bim/remove_blendshapes.cpp
-        src/tests/test_lcdfm.h
         src/benchmarks/time/mybenchmark.cpp
         src/tests/fft_example.h
 )
@@ -78,6 +74,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 # Specify include directories
 target_include_directories(${PROJECT_NAME} PUBLIC
         include/
+        include/GLFW/glfw3native.h
         include/GLFW/
         include/imgui/
         include/Eigen/

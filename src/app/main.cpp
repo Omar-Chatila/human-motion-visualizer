@@ -3,7 +3,6 @@
 #include "data.h"
 #include "../tests/tests.h"
 #include "AnalysisScript.h"
-#include "test_lcdfm.h"
 #include <chrono>
 #include "fft_example.h"
 

@@ -106,9 +106,6 @@ void Layer::precomputeDeviation(MatrixContext &context) {
             }
         }
     END:
-
-
-
     }
 
     for (int i = 0; i < n; i++) {

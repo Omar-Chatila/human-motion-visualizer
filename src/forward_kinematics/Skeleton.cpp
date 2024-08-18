@@ -19,20 +19,13 @@
 //== IMPLEMENTATION ===========================================================
 
 Skeleton::Skeleton()
-    : selected_joint_(-1), vertex_array_(0), vertex_buffer_(0), color_buffer_(0) {
+    : selected_joint_(-1) {
     // init shaders
 }
 
 //-----------------------------------------------------------------------------
 
 Skeleton::~Skeleton() {
-    if (vertex_buffer_)
-        glDeleteBuffers(1, &vertex_buffer_);
-    if (color_buffer_)
-        glDeleteBuffers(1, &color_buffer_);
-    if (vertex_array_)
-        glDeleteVertexArrays(1, &vertex_array_);
-
     // delete joints
     for (auto j: joints_)
         delete j;

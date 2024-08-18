@@ -11,7 +11,6 @@
 //=============================================================================
 
 #include <pmp/MatVec.h>
-#include <pmp/Shader.h>
 using namespace pmp;
 
 #include "Joint.h"
@@ -99,12 +98,6 @@ protected: // protected data: can be accessed by derived classes (i.e. Character
     float size_;
     /// center of the model
     vec3 center_;
-
-private: // private data (OpenGL stuff)
-    Shader shader_;
-    GLuint vertex_array_;
-    GLuint vertex_buffer_;
-    GLuint color_buffer_;
 };
 
 //=============================================================================

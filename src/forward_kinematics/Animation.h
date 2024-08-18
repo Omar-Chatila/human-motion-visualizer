@@ -10,9 +10,8 @@
 #pragma once
 //=============================================================================
 
-#include <pmp/MatVec.h>
-using namespace pmp;
 #include <vector>
+#include "MatVec.h"
 
 // forward declaration
 class Skeleton;
@@ -50,9 +49,9 @@ private:
     struct Posture
     {
         /// vector of local joint transformation
-        std::vector<mat4> local_transform;
+        std::vector<pmp::mat4> local_transform;
         /// 3D position of root joint
-        vec3 root_translation;
+        pmp::vec3 root_translation;
     };
 
     /// update skeleton with posture of current frame
