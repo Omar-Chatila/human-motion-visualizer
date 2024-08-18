@@ -71,22 +71,21 @@ void Renderer::init_fbo() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-
 int Renderer::display() {
 
-    unsigned int backgroundTexture;
-    glGenTextures(1, &backgroundTexture);
-    glBindTexture(GL_TEXTURE_2D, backgroundTexture);
+    unsigned int floorTexture;
+    glGenTextures(1, &floorTexture);
+    glBindTexture(GL_TEXTURE_2D, floorTexture);
 // Load the image using your preferred method (e.g., stb_image)
 // Assume the image is loaded into imageData with dimensions width and height
     int width, height, nrChannels;
-    unsigned char *imageData = stbi_load("../resources/images/floor.jpg", &width, &height, &nrChannels, 0);
+    unsigned char *imageData = stbi_load("../resources/images/pxfuel.jpg", &width, &height, &nrChannels, 0);
 
     if (imageData) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, imageData);
         glGenerateMipmap(GL_TEXTURE_2D);
     } else {
-        std::cerr << "Failed to load background image" << std::endl;
+        std::cerr << "Failed to load floor image" << std::endl;
     }
 
     stbi_image_free(imageData);
@@ -100,17 +99,74 @@ int Renderer::display() {
     // Compile and link shaders
     Shader_ sphereShader(vertexShaderPath, fragmentShaderPath);
     Shader_ floorShader(floor_vertex_shader_path, floor_fragment_shader_path); // New shader for the floor
+    Shader_ backgroundShader(background_vertex_shader_path, background_fragment_shader_path);
 
     // Create a sphere
     Sphere sphere(0.04f, 256, 128);
 
+    // Background vertices (quad covering the entire screen)
+// Add a depth value of 1.0f to push the background to the furthest depth.
+    float backgroundVertices[] = {
+            // positions         // texture coords
+            -1.0f,  1.0f,  1.0f, 0.0f, 1.0f,
+            -1.0f, -1.0f,  1.0f, 0.0f, 0.0f,
+            1.0f, -1.0f,  1.0f, 1.0f, 0.0f,
+
+            -1.0f,  1.0f,  1.0f, 0.0f, 1.0f,
+            1.0f, -1.0f,  1.0f, 1.0f, 0.0f,
+            1.0f,  1.0f,  1.0f, 1.0f, 1.0f
+    };
+
+
+    // Load the background texture
+    unsigned int backgroundTexture;
+    glGenTextures(1, &backgroundTexture);
+    glBindTexture(GL_TEXTURE_2D, backgroundTexture);
+
+// Load the image using your preferred method (e.g., stb_image)
+    int bgWidth, bgHeight, bgNrChannels;
+    unsigned char *bgImageData = stbi_load("../resources/images/ref_backgroung.jpg", &bgWidth, &bgHeight, &bgNrChannels, 0);
+
+    if (bgImageData) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bgWidth, bgHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, bgImageData);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    } else {
+        std::cerr << "Failed to load background image" << std::endl;
+    }
+
+    stbi_image_free(bgImageData);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+// Set up background vertex array
+    unsigned int backgroundVAO, backgroundVBO;
+    glGenVertexArrays(1, &backgroundVAO);
+    glGenBuffers(1, &backgroundVBO);
+
+    glBindVertexArray(backgroundVAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, backgroundVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(backgroundVertices), backgroundVertices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
+    glBindVertexArray(0);
+
+
     // Create floor vertex data
     float floorVertices[] = {
             // positions          // normals      // texture coords
-            -10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-            10.0f, -0.2f, -10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-            10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-            -10.0f, -0.2f, 10.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
+            -3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+            3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+            3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+            -3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
     };
     unsigned int floorIndices[] = {
             0, 1, 2,
@@ -255,34 +311,35 @@ int Renderer::display() {
         //draw_objects(projection, view, sphere, sphereShader);
         glUseProgram(0);
 
-        // Render to FBO1
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo1);
-        glViewport(0, 0, data->refView->windowWidth,
-                   data->refView->windowHeight);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        draw_scene(ref_spherePositions, sphere, sphereShader, true);
-        auto clear_color1 = data->refView->clear_color;
-        glClearColor(clear_color1.x * clear_color1.w, clear_color1.y * clear_color1.w, clear_color1.z * clear_color1.w,
-                     clear_color1.w);
-
         // Render to FBO2
         glBindFramebuffer(GL_FRAMEBUFFER, fbo2);
         glViewport(0, 0, data->inputView->windowWidth,
                    data->inputView->windowHeight);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        draw_scene(input_spherePositions, sphere, sphereShader, 0);
+        //draw_scene(input_spherePositions, sphere, sphereShader, 0);
         auto clear_color2 = data->inputView->clear_color;
         glClearColor(clear_color2.x * clear_color2.w, clear_color2.y * clear_color2.w, clear_color2.z * clear_color2.w,
                      clear_color2.w);
-
-        glActiveTexture(GL_TEXTURE0);
+        // Render background (first)
+        glDisable(GL_DEPTH_TEST);
+        backgroundShader.use();
+        glBindVertexArray(backgroundVAO);
         glBindTexture(GL_TEXTURE_2D, backgroundTexture);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glEnable(GL_DEPTH_TEST);
 
-        glBindVertexArray(floorVAO);
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-        glBindVertexArray(0);
+// Render spheres
+        sphereShader.use();
+        sphereShader.setUniformMat4("view", view2);
+        sphereShader.setUniformMat4("projection", projection2);
+        sphereShader.setUniformVec3("lightPos", glm::vec3(1.2f, 1.0f, 2.0f));
+        sphereShader.setUniformVec3("viewPos", glm::vec3(3.0f, 3.0f, 3.0f));
+        sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
 
-        // Render floor right
+// Assuming sphere VAO is already bound in your draw_objects function
+        draw_scene(input_spherePositions, sphere, sphereShader, false);
+
+// Render floor
         floorShader.use();
         floorShader.setUniformMat4("view", view2);
         floorShader.setUniformMat4("projection", projection2);
@@ -292,12 +349,41 @@ int Renderer::display() {
         floorShader.setUniformMat4("model", glm::mat4(1.0f)); // Identity matrix since the floor is not transformed
 
         glBindVertexArray(floorVAO);
+        glBindTexture(GL_TEXTURE_2D, floorTexture);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
         glBindVertexArray(0);
 
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo1);
 
-        // Render floor left
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+
+        // Render to FBO2
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo1);
+        glViewport(0, 0, data->refView->windowWidth,
+                   data->refView->windowHeight);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        //draw_scene(input_spherePositions, sphere, sphereShader, 0);
+
+        // Render background (first)
+        glDisable(GL_DEPTH_TEST);
+        backgroundShader.use();
+        glBindVertexArray(backgroundVAO);
+        glBindTexture(GL_TEXTURE_2D, backgroundTexture);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glEnable(GL_DEPTH_TEST);
+
+// Render spheres
+        sphereShader.use();
+        sphereShader.setUniformMat4("view", view2);
+        sphereShader.setUniformMat4("projection", projection2);
+        sphereShader.setUniformVec3("lightPos", glm::vec3(1.2f, 1.0f, 2.0f));
+        sphereShader.setUniformVec3("viewPos", glm::vec3(3.0f, 3.0f, 3.0f));
+        sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+
+// Assuming sphere VAO is already bound in your draw_objects function
+        draw_scene(ref_spherePositions, sphere, sphereShader, true);
+
+// Render floor
         floorShader.use();
         floorShader.setUniformMat4("view", view);
         floorShader.setUniformMat4("projection", projection);
@@ -307,9 +393,9 @@ int Renderer::display() {
         floorShader.setUniformMat4("model", glm::mat4(1.0f)); // Identity matrix since the floor is not transformed
 
         glBindVertexArray(floorVAO);
+        glBindTexture(GL_TEXTURE_2D, floorTexture);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
         glBindVertexArray(0);
-
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
