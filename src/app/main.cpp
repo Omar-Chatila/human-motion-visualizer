@@ -8,10 +8,10 @@
 
 Data *Data::instance = nullptr;
 Activity c_activity = SQUATS;
-const char *default_file =
+const char *DEFAULT_FILE =
         c_activity == SQUATS ? "fb_21_pre_splitted_5.txt" : "mr_15_annotated_Tai_Chi_Push_003_annotated.txt";
 
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[]) {10,
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 
@@ -38,12 +38,12 @@ int main(int argc, char *argv[]) {
     std::cout << "All files processed." << std::endl;
 
     // Load first file
-    std::cout << "Load default file: " << default_file << std::endl;
-    motionFileProcessor->processInputFile(std::string(default_file));
+    std::cout << "Load default file: " << DEFAULT_FILE << std::endl;
+    motionFileProcessor->processInputFile(std::string(DEFAULT_FILE));
     std::cout << "find closest matches" << std::endl;
 
     // Find best match based on DTW
-    auto kNNResults = motionFileProcessor->getKClosestMatches(15, std::string(default_file), DTW);
+    auto kNNResults = motionFileProcessor->getKClosestMatches(15, std::string(DEFAULT_FILE), DTW);
     TrajectoryAnalysisManager *manager = kNNResults.front();
     manager->setSegmentsAndMatchings();
     Data *data = Data::getInstance(motionFileProcessor, manager);
@@ -56,12 +56,11 @@ int main(int argc, char *argv[]) {
     // Start engine
     std::cout << "Start GUI" << std::endl;
     PLAY = true;
-    auto *rend = new Renderer(data);
-    rend->display();
+    Renderer rend(data);
+    rend.display();
 
     // Let the OS free most the memory...
     Data::free();
-    delete rend;
 
     return 0;
 }

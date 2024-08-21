@@ -37,6 +37,7 @@ std::pair<std::vector<int>, float> LCDFM::ComputeDiscreteLCFM() {
             AddToTree(i, j, to_add);
         }
     }
+    // Extract path and cost
     auto *lastElement = Nodes[n * m - 1];
     std::vector<int> path;
     float cost = 0.0f;
