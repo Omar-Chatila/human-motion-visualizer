@@ -22,24 +22,23 @@ inline map<string, Trajectories *> input_trajectories;
 inline map<string, Trajectories *> reference_trajectories;
 
 inline map<Algorithm, string> algorithmMap = {
-    {DTW, "DTW"},
-    {WDTW, "WDTW"},
-    {WDDTW, "WDDTW"},
-    {SSC1_DTW, "SSC1 DTW"},
-    {SSC2_DTW, "SSC2 DTW"},
-    {LW_DTW, "LW DTW"},
-    {EDR, "EDR"},
-    {TWED, "TW ED"},
-    {FRECHET, "Frechet Vec"},
-    {FRECHET_QUAT, "Frechet Quat"},
-    {LC_FRECHET, "LC Frechet"},
-    {LCSS, "LCSS"}
+        {DTW,        "DTW"},
+        {WDTW,       "WDTW"},
+        {WDDTW,      "WDDTW"},
+        {SSC1_DTW,   "SSC1 DTW"},
+        {SSC2_DTW,   "SSC2 DTW"},
+        {LW_DTW,     "LW DTW"},
+        {EDR,        "EDR"},
+        {TWED,       "TW ED"},
+        {FRECHET,    "Frechet"},
+        {LC_FRECHET, "LC Frechet"},
+        {LCSS,       "LCSS"}
 };
 
 
 static constexpr Distances AllFunctions[] = {
-    PHI_1, PHI_2, PHI_3, PHI_4, PHI_1_WEIGHTED, PHI_2_WEIGHTED, PHI_3_WEIGHTED,
-    PHI_4_WEIGHTED
+        PHI_1, PHI_2, PHI_3, PHI_4, PHI_1_WEIGHTED, PHI_2_WEIGHTED, PHI_3_WEIGHTED,
+        PHI_4_WEIGHTED
 };
 
 // Example subsets
@@ -50,31 +49,31 @@ namespace Joint {
 
     inline vector<Type> lower_body_subset = {l_hip, l_knee, l_ankle, r_hip, r_knee, r_ankle};
     inline vector<Type> upper_body_subset = {
-        HumanoidRoot, vl5, vt10, vc7, skullbase, l_sternoclavicular, l_shoulder,
-        l_elbow, l_wrist, r_sternoclavicular, r_shoulder, r_elbow, r_wrist
+            HumanoidRoot, vl5, vt10, vc7, skullbase, l_sternoclavicular, l_shoulder,
+            l_elbow, l_wrist, r_sternoclavicular, r_shoulder, r_elbow, r_wrist
     };
     inline vector<Type> full_body_subset = {
-        HumanoidRoot, vl5, vt10, vc7, skullbase, l_sternoclavicular, l_shoulder,
-        l_elbow, l_wrist, r_sternoclavicular, r_shoulder, r_elbow, r_wrist, l_hip,
-        l_knee, l_ankle, r_hip, r_knee, r_ankle
+            HumanoidRoot, vl5, vt10, vc7, skullbase, l_sternoclavicular, l_shoulder,
+            l_elbow, l_wrist, r_sternoclavicular, r_shoulder, r_elbow, r_wrist, l_hip,
+            l_knee, l_ankle, r_hip, r_knee, r_ankle
     };
     inline vector<Type> minimal_essential_subset = {HumanoidRoot, l_hip, r_hip, l_knee, r_knee, l_ankle, r_ankle};
     inline vector<Type> essential_subset = {
-        HumanoidRoot, vl5, vt10, vc7, skullbase, l_hip, r_hip, l_knee, r_knee,
-        l_ankle, r_ankle
+            HumanoidRoot, vl5, vt10, vc7, skullbase, l_hip, r_hip, l_knee, r_knee,
+            l_ankle, r_ankle
     };
     static const vector<Type> AllSets[] = {
-        lower_body_subset, upper_body_subset, full_body_subset,
-        minimal_essential_subset, essential_subset
+            lower_body_subset, upper_body_subset, full_body_subset,
+            minimal_essential_subset, essential_subset
     };
 }
 
 inline std::map<int, std::string> subsetMap = {
-    {0, "lower_body_subset"},
-    {1, "upper_body_subset"},
-    {2, "full_body_subset"},
-    {3, "minimal_essential_subset"},
-    {4, "essential_subset"}
+        {0, "lower_body_subset"},
+        {1, "upper_body_subset"},
+        {2, "full_body_subset"},
+        {3, "minimal_essential_subset"},
+        {4, "essential_subset"}
 };
 
 inline vector<array<bool, JOINT_COUNT> > getJointSelectionCombinations() {
@@ -122,7 +121,7 @@ inline void createTrajectories() {
     // Process input files
     for (const auto &inputFile: input_files) {
         cout << "Processing input file " << ++processedFiles << " of " << totalFiles << ": " << inputFile
-                << endl;
+             << endl;
         auto *inputParser = new Input_parser(inputFile.c_str());
         vector<Frame> inputFrames = inputParser->get_frames();
         auto *current_inp_trajectories = new Trajectories(inputFrames);
@@ -133,21 +132,12 @@ inline void createTrajectories() {
     // Process reference files
     for (const auto &refFile: ref_files) {
         cout << "Processing reference file " << ++processedFiles << " of " << totalFiles << ": " << refFile
-                << endl;
+             << endl;
         auto *refParser = new Input_parser(refFile.c_str());
         vector<Frame> refFrames = refParser->get_frames();
         auto *current_ref_trajectories = new Trajectories(refFrames);
         delete refParser;
         reference_trajectories[refFile] = current_ref_trajectories;
-    }
-}
-
-inline void PrepareData(const std::array<int, 10> &values, int *data_reg) {
-    for (int i = 0; i < 10; i++) {
-        data_reg[i] = std::max(values[i], 0);
-    }
-    for (int i = 2; i < 10; i++) {
-        data_reg[i] -= values[i - 2];
     }
 }
 
@@ -188,9 +178,9 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
     auto normLW = Vec3D(sqrt(1.0f + (n / m)), 1, 1);
 
     vector<Vec3D> LocalWeights = {
-        {2.0f, 1.0f, 1.0f},
-        {sqrt(2.0f), 1.0f, 1.0f},
-        {1.5f, 1.0f, 1.0f}
+            {2.0f,       1.0f, 1.0f},
+            {sqrt(2.0f), 1.0f, 1.0f},
+            {1.5f,       1.0f, 1.0f}
     };
 
     switch (algorithm) {
@@ -326,23 +316,21 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                 float nu = 0.1f * stepNu;
                 for (int stepL = 1; stepL <= 10; stepL++) {
                     auto lambda = static_cast<float>(stepL);
-                    if (dist == PHI_1 || dist == PHI_1_WEIGHTED)
-                        cost = EditDistance::twed(e_inp_traj, e_ref_traj, nu, lambda, dist == PHI_1_WEIGHTED);
-                    else if (dist <= PHI_4)
-                        cost = EditDistance::twed(inp_traj, ref_traj, nu, lambda, selectFunctions[dist]);
+                    if (dist == PHI_1 || dist == PHI_1_WEIGHTED) {}
+                        // cost = EditDistance::twed(e_inp_traj, e_ref_traj, nu, lambda, dist == PHI_1_WEIGHTED);
+                    else if (dist <= PHI_4) {}
+                        // cost = EditDistance::twed(inp_traj, ref_traj, nu, lambda, selectFunctions[dist]);
                     else
-                        cost = EditDistance::twed(inp_traj, ref_traj, nu, lambda, weightFunctions[dist - 4]);
-                    logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ','
-                            << dist << ','
-                            << cost << ','
-                            << segmentScore << ",N/A,N/A,N/A,N/A,N/A,N/A," << nu << "," << lambda << ",N/A,N/A," <<
-                            subsetName << "," << st << '\n';
+                        //cost = EditDistance::twed(inp_traj, ref_traj, nu, lambda, weightFunctions[dist - 4]);
+                        logFile << cropString(input) << ',' << cropString(ref) << ',' << algorithmMap[algorithm] << ','
+                                << dist << ','
+                                << cost << ','
+                                << segmentScore << ",N/A,N/A,N/A,N/A,N/A,N/A," << nu << "," << lambda << ",N/A,N/A," <<
+                                subsetName << "," << st << '\n';
                 }
             }
             break;
         case FRECHET:
-            break;
-        case FRECHET_QUAT:
             if (dist == PHI_1 || dist == PHI_1_WEIGHTED)
                 cost = Frechet::frechet(e_inp_traj, e_ref_traj, dist == PHI_1_WEIGHTED);
             else if (dist <= PHI_4)
@@ -402,7 +390,7 @@ inline void processInput(const string &inputFile, int tn) {
         }
         i++;
         std::cout << "Thread " << tn << ": " << static_cast<float>(i) / static_cast<float>(ref_files.size()) *
-                100.0f << "%" << std::endl;
+                                                100.0f << "%" << std::endl;
     }
 }
 
@@ -419,7 +407,7 @@ inline void mergeCSVFiles(int numThreads, const int fold) {
         }
         inputFile.close();
         std::remove(
-            ("algorithm_results_" + std::to_string(i) + ".csv").c_str()); // Optionally remove the temporary file
+                ("algorithm_results_" + std::to_string(i) + ".csv").c_str()); // Optionally remove the temporary file
     }
     outputFile.close();
 }
@@ -448,7 +436,7 @@ inline void runAnalysis(const int fold) {
     std::chrono::duration<double> elapsed = end - start;
     int seconds = static_cast<int>(elapsed.count());
     std::cout << "Overall execution time: " << seconds / 3600 << ":" << seconds / 60 << ":" << seconds % 60
-            << std::endl;
+              << std::endl;
 
     mergeCSVFiles(LIMIT, fold);
 }

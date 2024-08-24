@@ -6,7 +6,6 @@
 struct MatrixContext {
     std::vector<int> align_path;
     int n, m;
-    float *mat;
     bool isCostDeviation;
 };
 

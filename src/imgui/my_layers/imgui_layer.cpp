@@ -77,7 +77,7 @@ void ImGuiLayer::drawDTWDiagram() {
     ImGui::DragFloatRange2("Min / Max", &scale_min, &scale_max, v_speed);
     static int COL;
     static int ROW;
-    if (DTW_VARIANT == LC_DFM) {
+    if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
         ROW = n;
         COL = m;
     } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
@@ -177,7 +177,7 @@ void ImGuiLayer::showCameraOptions() {
         ImGui::DragFloat3("Orientation##ref", glm::value_ptr(data->refView->camera_orientation), 0.1f, -1.0f,
                           1.0f);
         // Clear Color
-        ImGui::ColorEdit3("Clear Color##ref", (float *) &data->refView->clear_color);
+        //ImGui::ColorEdit3("Clear Color##ref", (float *) &data->refView->clear_color);
         //Input view
         ImGui::SeparatorText("Input View (right) Camera##input");
         ImGui::SliderFloat("Aspect Ratio##input", &data->inputView->aspectRatio, 1.0f, 3.0f);
@@ -186,7 +186,7 @@ void ImGuiLayer::showCameraOptions() {
         ImGui::DragFloat3("Position##input", glm::value_ptr(data->inputView->camera_pos), 0.1f, -5.0f, 5.0f);
         ImGui::DragFloat3("Orientation##input", glm::value_ptr(data->inputView->camera_orientation), 0.1f, -1.0f,
                           1.0f);
-        ImGui::ColorEdit3("Clear Color##input", (float *) &data->inputView->clear_color);
+        //ImGui::ColorEdit3("Clear Color##input", (float *) &data->inputView->clear_color);
     };
 }
 
@@ -227,8 +227,8 @@ void ImGuiLayer::show_selectionTable() {
         while (clipper.Step())
             for (int row_n = clipper.DisplayStart; row_n < clipper.DisplayEnd; row_n++) {
                 auto pers = ACTIVITY == SQUATS
-                                ? data->squatsMotionInfo->at(row_n + 15)
-                                : data->taichiMotionInfo->at(row_n);
+                            ? data->squatsMotionInfo->at(row_n + 15)
+                            : data->taichiMotionInfo->at(row_n);
                 // Display a data item
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
@@ -266,10 +266,11 @@ void ImGuiLayer::show_DTW_Options() {
         ImGui::Checkbox("Aligned", &data->mainLayerContext->aligned);
         static int selectedDtw = 0;
         static const char *alignOptions[] = {
-            "Classic DTW", "Weighted DTW", "Weighted Derivative DTW", "SSC1 DTW",
-            "SSC2 DTW",
-            "Local Weights DTW",
-            "Locally Correct Frechet"
+                "Classic DTW", "Weighted DTW", "Weighted Derivative DTW", "SSC1 DTW",
+                "SSC2 DTW",
+                "Local Weights DTW",
+                "Locally Correct Frechet",
+                "Time Warp Edit Distance"
         };
 
         ImGui::SameLine();
@@ -280,80 +281,91 @@ void ImGuiLayer::show_DTW_Options() {
                 case 0: // Classic
                 {
                     auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        DTW);
+                                                                                    DTW);
                     this->data->bestMatch = kNNResults.front();
                     data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = CLASSIC;
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
-                break;
+                    break;
                 case 3: // SSC1_DTW
                 {
                     auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        SSC1_DTW);
+                                                                                    SSC1_DTW);
                     this->data->bestMatch = kNNResults.front();
                     data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = SSC1DTW;
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
-                break;
+                    break;
                 case 4: // SSC2_DTW
                 {
                     auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        SSC2_DTW);
+                                                                                    SSC2_DTW);
                     this->data->bestMatch = kNNResults.front();
                     data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = SSC2DTW;
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
-                break;
+                    break;
                 case 5: // LW_DTW
                 {
                     auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        LW_DTW);
+                                                                                    LW_DTW);
                     this->data->bestMatch = kNNResults.front();
                     data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = LWDTW;
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
-                break;
+                    break;
                 case 1: // Weighted
                 {
                     auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        WDTW);
+                                                                                    WDTW);
                     this->data->mainLayerContext->dtwVariant = WEIGHTED;
                     data->bestMatch = kNNResults.front();
                     data->bestMatch->setSegmentsAndMatchings();
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
-                break;
+                    break;
                 case 2: // Weighted Derivative
                 {
                     auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        WDDTW);
+                                                                                    WDDTW);
                     this->data->mainLayerContext->dtwVariant = WEIGHTED_DERIVATIVE;
                     data->bestMatch = kNNResults.front();
                     data->bestMatch->setSegmentsAndMatchings();
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
-                break;
+                    break;
                 case 6: // LCDFM
                 {
                     auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        LC_FRECHET);
+                                                                                    LC_FRECHET);
                     this->data->mainLayerContext->dtwVariant = LC_DFM;
                     data->bestMatch = kNNResults.front();
                     data->bestMatch->setSegmentsAndMatchings();
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
-                break;
+                    break;
+                case 7: // TWED
+                {
+                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                                                                                    TWED);
+                    this->data->mainLayerContext->dtwVariant = TWEDV;
+                    data->bestMatch = kNNResults.front();
+                    data->bestMatch->setSegmentsAndMatchings();
+                    data->mainLayerContext->mousePos = {0.0f, 0.0f};
+                    precomputePathDeviation();
+                }
+                    break;
             }
         }
         ImGui::PopItemWidth();
@@ -364,8 +376,8 @@ void ImGuiLayer::show_DTW_Options() {
             style->Colors[ImGuiCol_Text] = ImVec4(1.0f, 1.0f, 1.0f, 1.00f);
             ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 255, 0, 255));
             ImGui::Text(("Cost: " + std::to_string(
-                             data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentCost)).
-                c_str());
+                    data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentCost)).
+                    c_str());
             ImGui::PopStyleColor();
         }
         ImGui::Checkbox("Show Heatmap", &showDiagram);
@@ -399,7 +411,8 @@ void ImGuiLayer::onRender() {
     ImGuiID dockspace_id = ImGui::GetID("MyDockSpace");
     ImGui::DockSpace(dockspace_id, ImVec2(0.0f, 0.0f), ImGuiDockNodeFlags_None);
 
-    ImGui::End(); {
+    ImGui::End();
+    {
         static bool show_demo_window = true;
         static ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
@@ -410,7 +423,7 @@ void ImGuiLayer::onRender() {
 
         showCameraOptions();
         ImGui::Checkbox("VSync", &data->mainLayerContext
-                        ->vsync);
+                ->vsync);
         ImGui::SameLine();
         ImGui::Text("%.1f FPS", ImGui::GetIO().Framerate);
         if (ImGui::CollapsingHeader("Motion Data Selection", ImGuiTreeNodeFlags_DefaultOpen)) {

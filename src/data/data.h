@@ -19,7 +19,8 @@ enum DTW_Variant {
     SSC1DTW,
     SSC2DTW,
     LWDTW,
-    LC_DFM
+    LC_DFM,
+    TWEDV
 };
 
 struct MainLayerContext {
@@ -97,9 +98,9 @@ public:
     }
 
     std::map<DTW_Variant, Algorithm> dtwMap = {
-        {CLASSIC, DTW},
-        {WEIGHTED, WDTW},
-        {WEIGHTED_DERIVATIVE, WDDTW}
+            {CLASSIC,             DTW},
+            {WEIGHTED,            WDTW},
+            {WEIGHTED_DERIVATIVE, WDDTW}
     };
 
 

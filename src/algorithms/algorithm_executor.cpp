@@ -80,21 +80,42 @@ float AlgorithmExecutor::perform_EDR_Quat(const std::vector<Vec3D *> &v_in, cons
 }
 
 //Perform TWED on all Joint angles
-float AlgorithmExecutor::perform_TWED_Quat(const std::vector<Vec3D *> &v_in, const std::vector<Vec3D *> &v_ref,
-                                           const std::vector<Quaternion_ *> &q_in,
-                                           const std::vector<Quaternion_ *> &q_ref,
-                                           const std::vector<EulerAngles *> &e_in,
-                                           const std::vector<EulerAngles *> &e_ref, Distances type, float nu,
-                                           float lambda) {
-    if (isEulerFunction(type))
-        return EditDistance::twed(e_in, e_ref, nu, lambda, type == PHI_1_WEIGHTED);
-    if (isQuaternionFunction(type))
-        return EditDistance::twed(q_in, q_ref, nu, lambda, selectFunctions[type]);
-    if (isQuaternionFunctionWeighted(type))
-        return EditDistance::twed(q_in, q_ref, nu, lambda, weightFunctions[type - 4]);
-    if (isVectorFunction(type))
-        return EditDistance::twed(v_in, v_ref, nu, lambda, selectVecFunctions[type - 8]);
-    return EditDistance::twed(v_in, v_ref, nu, lambda, weightVecFunctions[type - 18]);
+std::pair<float, std::vector<int>>
+AlgorithmExecutor::perform_TWED_Quat(const std::vector<Vec3D *> &v_in, const std::vector<Vec3D *> &v_ref,
+                                     const std::vector<Quaternion_ *> &q_in,
+                                     const std::vector<Quaternion_ *> &q_ref,
+                                     const std::vector<EulerAngles *> &e_in,
+                                     const std::vector<EulerAngles *> &e_ref, Distances type, float nu,
+                                     float lambda) {
+    if (isEulerFunction(type)) {
+        float *D = EditDistance::twed(e_in, e_ref, nu, lambda, type == PHI_1_WEIGHTED);
+        const auto &[cost, path] = EditDistance::get_path_and_cost(D, e_in.size(), e_ref.size());
+        free(D);
+        return {cost, path};
+    }
+    if (isQuaternionFunction(type)) {
+        float *D = EditDistance::twed(q_in, q_ref, nu, lambda, selectFunctions[type]);
+        const auto &[cost, path] = EditDistance::get_path_and_cost(D, q_in.size(), q_ref.size());
+        free(D);
+        return {cost, path};
+    }
+    if (isQuaternionFunctionWeighted(type)) {
+        float *D = EditDistance::twed(q_in, q_ref, nu, lambda, weightFunctions[type - 4]);
+        const auto &[cost, path] = EditDistance::get_path_and_cost(D, q_in.size(), q_ref.size());
+        free(D);
+        return {cost, path};
+    }
+    if (isVectorFunction(type)) {
+        float *D = EditDistance::twed(v_in, v_ref, nu, lambda, selectVecFunctions[type - 8]);
+        const auto &[cost, path] = EditDistance::get_path_and_cost(D, v_in.size(), v_ref.size());
+        free(D);
+        return {cost, path};
+    }
+
+    float *D = EditDistance::twed(v_in, v_ref, nu, lambda, weightVecFunctions[type - 18]);
+    const auto &[cost, path] = EditDistance::get_path_and_cost(D, v_in.size(), v_ref.size());
+    free(D);
+    return {cost, path};
 }
 
 //Perform LCSS on all Joint angles

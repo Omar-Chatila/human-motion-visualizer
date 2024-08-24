@@ -63,9 +63,9 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Execution)(benchmark::State &state) {
 BENCHMARK_REGISTER_F(MotionFileFixture, DTW_Execution)
         ->Name("Dynamic Time Warping")
         ->ArgsProduct({
-            benchmark::CreateDenseRange(START1, END1, STEP1),
-            benchmark::CreateDenseRange(START2, END2, STEP2)
-        })
+                              benchmark::CreateDenseRange(START1, END1, STEP1),
+                              benchmark::CreateDenseRange(START2, END2, STEP2)
+                      })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -89,9 +89,9 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_SSC1_Execution)(benchmark::State &stat
 BENCHMARK_REGISTER_F(MotionFileFixture, DTW_SSC1_Execution)
         ->Name("DTW - Step-size-condition 1")
         ->ArgsProduct({
-            benchmark::CreateDenseRange(START1, END1, STEP1),
-            benchmark::CreateDenseRange(START2, END2, STEP2)
-        })
+                              benchmark::CreateDenseRange(START1, END1, STEP1),
+                              benchmark::CreateDenseRange(START2, END2, STEP2)
+                      })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -115,9 +115,9 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_SSC2_Execution)(benchmark::State &stat
 BENCHMARK_REGISTER_F(MotionFileFixture, DTW_SSC2_Execution)
         ->Name("DTW - Step-size-condition 2")
         ->ArgsProduct({
-            benchmark::CreateDenseRange(START1, END1, STEP1),
-            benchmark::CreateDenseRange(START2, END2, STEP2)
-        })
+                              benchmark::CreateDenseRange(START1, END1, STEP1),
+                              benchmark::CreateDenseRange(START2, END2, STEP2)
+                      })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -141,9 +141,9 @@ BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Local_Weights_Execution)(benchmark::St
 BENCHMARK_REGISTER_F(MotionFileFixture, DTW_Local_Weights_Execution)
         ->Name("DTW_Local-Weights (2, 1, 1)")
         ->ArgsProduct({
-            benchmark::CreateDenseRange(START1, END1, STEP1),
-            benchmark::CreateDenseRange(START2, END2, STEP2)
-        })
+                              benchmark::CreateDenseRange(START1, END1, STEP1),
+                              benchmark::CreateDenseRange(START2, END2, STEP2)
+                      })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -166,9 +166,9 @@ BENCHMARK_DEFINE_F(MotionFileFixture, LCSS_Execution)(benchmark::State &state) {
 BENCHMARK_REGISTER_F(MotionFileFixture, LCSS_Execution)
         ->Name("LCSS")
         ->ArgsProduct({
-            benchmark::CreateDenseRange(START1, END1, STEP1),
-            benchmark::CreateDenseRange(START2, END2, STEP2)
-        })
+                              benchmark::CreateDenseRange(START1, END1, STEP1),
+                              benchmark::CreateDenseRange(START2, END2, STEP2)
+                      })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -191,9 +191,9 @@ BENCHMARK_DEFINE_F(MotionFileFixture, FRECHET_Execution)(benchmark::State &state
 BENCHMARK_REGISTER_F(MotionFileFixture, FRECHET_Execution)
         ->Name("Frechet")
         ->ArgsProduct({
-            benchmark::CreateDenseRange(START1, END1, STEP1),
-            benchmark::CreateDenseRange(START2, END2, STEP2)
-        })
+                              benchmark::CreateDenseRange(START1, END1, STEP1),
+                              benchmark::CreateDenseRange(START2, END2, STEP2)
+                      })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -216,9 +216,9 @@ BENCHMARK_DEFINE_F(MotionFileFixture, EDR_Execution)(benchmark::State &state) {
 BENCHMARK_REGISTER_F(MotionFileFixture, EDR_Execution)
         ->Name("EDR")
         ->ArgsProduct({
-            benchmark::CreateDenseRange(START1, END1, STEP1),
-            benchmark::CreateDenseRange(START2, END2, STEP2)
-        })
+                              benchmark::CreateDenseRange(START1, END1, STEP1),
+                              benchmark::CreateDenseRange(START2, END2, STEP2)
+                      })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
@@ -233,7 +233,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, TWED_Execution)(benchmark::State &state) {
     std::vector<Quaternion_ *> v2(ref_quat_frames.begin(), ref_quat_frames.end() - r_size + r_index);
 
     for (const auto _: state) {
-        float res = EditDistance::twed(v1, v2, 0.3f, 1.0f, selectFunctions[PHI_4]);
+        auto res = EditDistance::twed(v1, v2, 0.3f, 1.0f, selectFunctions[PHI_4]);
         benchmark::DoNotOptimize(res);
     }
 }
@@ -241,9 +241,9 @@ BENCHMARK_DEFINE_F(MotionFileFixture, TWED_Execution)(benchmark::State &state) {
 BENCHMARK_REGISTER_F(MotionFileFixture, TWED_Execution)
         ->Name("TWED")
         ->ArgsProduct({
-            benchmark::CreateDenseRange(START1, END1, STEP1),
-            benchmark::CreateDenseRange(START2, END2, STEP2)
-        })
+                              benchmark::CreateDenseRange(START1, END1, STEP1),
+                              benchmark::CreateDenseRange(START2, END2, STEP2)
+                      })
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);

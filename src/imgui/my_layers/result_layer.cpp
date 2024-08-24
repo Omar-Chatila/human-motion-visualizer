@@ -57,14 +57,14 @@ void calculateCorrelations(const std::vector<std::vector<float> > &costs, Eigen:
 
 void plotCorrelationMatrix(const Eigen::MatrixXf &correlationMatrix) {
     const char *algorithmNames[] = {
-        "DTW", "WDTW", "WDDTW", "SSC1 DTW", "SSC2 DTW", "LW DTW", "LC_FRECHET", "EDR", "TWED", "FRECHET",
-        "FRECHET_QUAT",
-        "LCSS"
+            "DTW", "WDTW", "WDDTW", "SSC1 DTW", "SSC2 DTW", "LW DTW", "LC_FRECHET", "EDR", "TWED",
+            "FRECHET",
+            "LCSS"
     };
     // cheap fix for reversed y-Axis...
     const char *algorithmNames_r[] = {
-        "LCSS", "FRECHET_QUAT", "FRECHET", "TWED", "EDR", "LC_FRECHET", "LW DTW", "SSC2 DTW", "SSC1 DTW",
-        "WDDTW", "WDTW", "DTW"
+            "LCSS", "FRECHET", "TWED", "EDR", "LC_FRECHET", "LW DTW", "SSC2 DTW", "SSC1 DTW",
+            "WDDTW", "WDTW", "DTW"
     };
 
     int numAlgorithms = correlationMatrix.cols();
@@ -94,7 +94,7 @@ void plotCorrelationMatrix(const Eigen::MatrixXf &correlationMatrix) {
 
 void ResultLayer::onRender() {
     ImGui::Begin("Results");
-    if (ImGui::BeginTable("TrajectoryCosts", 13, ImGuiTableFlags_Borders)) {
+    if (ImGui::BeginTable("TrajectoryCosts", 12, ImGuiTableFlags_Borders)) {
         ImGui::TableSetupColumn("File", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("DTW", ImGuiTableColumnFlags_None);
         // ImGui::TableSetupColumn("STAND. DTW", ImGuiTableColumnFlags_None);
@@ -104,10 +104,9 @@ void ResultLayer::onRender() {
         ImGui::TableSetupColumn("SSC2 DTW", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("LW DTW", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("LC_FRECHET", ImGuiTableColumnFlags_None);
-        ImGui::TableSetupColumn("EDR", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("TWED", ImGuiTableColumnFlags_None);
+        ImGui::TableSetupColumn("EDR", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("FRECHET", ImGuiTableColumnFlags_None);
-        ImGui::TableSetupColumn("FRECHET_QUAT", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("LCSS", ImGuiTableColumnFlags_None);
 
         // Draw sorting buttons
@@ -130,14 +129,19 @@ void ResultLayer::onRender() {
 
         // Find the top 3 costs for each column (excluding filename and LCSS)
         std::vector<std::vector<float> > top3Costs(ALGO_COUNT);
+        std::vector<std::vector<float> > top3Scores(ALGO_COUNT);
         for (int i = 0; i < ALGO_COUNT - 1; i++) {
             std::vector<float> costs;
+            std::vector<float> scores;
             for (const auto &info: data->motionFileProcessor->trajectoryInfos) {
                 costs.push_back(info.costs[i]);
+                scores.push_back(info.scores[i]);
             }
             std::sort(costs.begin(), costs.end());
+            std::sort(scores.rbegin(), scores.rend());
             for (int j = 0; j < 3 && j < costs.size(); j++) {
                 top3Costs[i].push_back(costs[j]);
+                top3Scores[i].push_back(scores[j]);
             }
         }
 
@@ -162,7 +166,9 @@ void ResultLayer::onRender() {
             for (int i = 0; i < ALGO_COUNT; i++) {
                 ImGui::TableNextColumn();
                 float cost = info.costs[i];
+                float score = info.scores[i];
                 ImVec4 color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f); // Default color
+                ImVec4 scoreColor = ImVec4(1.0f, 1.0f, 1.0f, 1.0f); // Default color
 
                 if (std::find(top3Costs[i].begin(), top3Costs[i].end(), cost) != top3Costs[i].end()) {
                     // Determine the color based on the rank
@@ -180,15 +186,41 @@ void ResultLayer::onRender() {
                             break; // Yellow for 3rd
                     }
                 }
+
+                if (std::find(top3Scores[i].begin(), top3Scores[i].end(), score) != top3Scores[i].end()) {
+                    // Determine the color based on the rank
+                    int rank = std::distance(top3Scores[i].begin(),
+                                             std::find(top3Scores[i].begin(), top3Scores[i].end(), score));
+                    switch (rank) {
+                        case 0:
+                            scoreColor = ImVec4(0.0f, 1.0f, 0.0f, 1.0f);
+                            break; // Green for 1st
+                        case 1:
+                            scoreColor = ImVec4(0.5f, 1.0f, 0.0f, 1.0f);
+                            break; // Light Green for 2nd
+                        case 2:
+                            scoreColor = ImVec4(1.0f, 1.0f, 0.0f, 1.0f);
+                            break; // Yellow for 3rd
+                    }
+                }
                 ImGui::PushStyleColor(ImGuiCol_Text, color);
                 ImGui::Text("%.2f", cost);
                 ImGui::PopStyleColor();
+
+                if (score != 0.0f) {
+                    ImGui::SameLine();
+                    ImGui::Text(" | ");
+                    ImGui::SameLine();
+                    ImGui::PushStyleColor(ImGuiCol_Text, scoreColor);
+                    ImGui::Text("%.2f%%", score);
+                    ImGui::PopStyleColor();
+
+                }
             }
         }
 
         ImGui::EndTable();
     }
-
     // Plot correlations
     Eigen::MatrixXf correlationMatrix;
     std::vector<std::vector<float> > costs;

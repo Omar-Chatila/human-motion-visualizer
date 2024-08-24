@@ -21,6 +21,7 @@ enum Activity {
 struct TrajectoryInfo {
     std::string reference;
     std::vector<float> costs;
+    std::vector<float> scores;
     TrajectoryAnalysisManager *manager;
 
     TrajectoryInfo() : manager(nullptr) {

@@ -108,13 +108,13 @@ int Renderer::display() {
 // Add a depth value of 1.0f to push the background to the furthest depth.
     float backgroundVertices[] = {
             // positions         // texture coords
-            -1.0f,  1.0f,  1.0f, 0.0f, 1.0f,
-            -1.0f, -1.0f,  1.0f, 0.0f, 0.0f,
-            1.0f, -1.0f,  1.0f, 1.0f, 0.0f,
+            -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+            -1.0f, -1.0f, 1.0f, 0.0f, 0.0f,
+            1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
 
-            -1.0f,  1.0f,  1.0f, 0.0f, 1.0f,
-            1.0f, -1.0f,  1.0f, 1.0f, 0.0f,
-            1.0f,  1.0f,  1.0f, 1.0f, 1.0f
+            -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+            1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
+            1.0f, 1.0f, 1.0f, 1.0f, 1.0f
     };
 
 
@@ -125,7 +125,8 @@ int Renderer::display() {
 
 // Load the image using your preferred method (e.g., stb_image)
     int bgWidth, bgHeight, bgNrChannels;
-    unsigned char *bgImageData = stbi_load("../resources/images/ref_backgroung.jpg", &bgWidth, &bgHeight, &bgNrChannels, 0);
+    unsigned char *bgImageData = stbi_load("../resources/images/ref_backgroung.jpg", &bgWidth, &bgHeight, &bgNrChannels,
+                                           0);
 
     if (bgImageData) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, bgWidth, bgHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, bgImageData);
@@ -151,10 +152,10 @@ int Renderer::display() {
     glBindBuffer(GL_ARRAY_BUFFER, backgroundVBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(backgroundVertices), backgroundVertices, GL_STATIC_DRAW);
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *) 0);
     glEnableVertexAttribArray(0);
 
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *) (3 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
     glBindVertexArray(0);
@@ -265,11 +266,11 @@ int Renderer::display() {
 
         if (data->mainLayerContext->aligned) {
             // TODO: Das hier nur ein mal getten
-            auto alignment = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath;
+            auto alignment = data->bestMatch->matching_algorithms[DTW_VARIANT]->alignmentPath;
             IM_ASSERT(!alignment.empty());
             int mapping = alignment[map_index % alignment.size()];
             int m = ref_frms.size();
-            if (DTW_VARIANT == LC_DFM) {
+            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
                 COL = m;
             } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
                 COL = m + 1;
@@ -280,7 +281,7 @@ int Renderer::display() {
             }
             int in = mapping / (COL) - 1;
             int ref = mapping % (COL) - 1;
-            if (DTW_VARIANT == LC_DFM) {
+            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
                 in++;
                 ref++;
             }
@@ -491,7 +492,7 @@ Renderer::update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector
     int m = ref_frames.size();
     int in;
     int ref;
-    if (DTW_VARIANT == LC_DFM) {
+    if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
         in = mapping / (m);
         ref = mapping % (m);
     } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {

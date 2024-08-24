@@ -1,4 +1,5 @@
 #include "motion_file_processor.h"
+#include "segment_eval.h"
 #include <imgui.h>
 #include <input_parser.h>
 
@@ -51,7 +52,7 @@ void MotionFileProcessor::processAllFiles() {
 
     auto processFileLambda = [this](size_t &processedFiles, size_t totalFiles, const std::string &file, bool isInput) {
         std::cout << "Processing " << (isInput ? "input" : "reference") << " file "
-                << ++processedFiles << " of " << totalFiles << ": " << file << std::endl;
+                  << ++processedFiles << " of " << totalFiles << ": " << file << std::endl;
 
         auto *parser = new Input_parser(file.c_str());
         std::vector<Frame> frames = parser->get_frames();
@@ -87,8 +88,8 @@ void MotionFileProcessor::createTrajectoryAnalysisManagers() {
             Trajectories *inputTrajectories = *input_trajectories[inputFile].begin();
             Trajectories *refTrajectories = *reference_trajectories[refFile].begin();
             trajectoryManagers[{inputFile, refFile}] = new TrajectoryAnalysisManager(inputFile, refFile,
-                inputTrajectories,
-                refTrajectories);
+                                                                                     inputTrajectories,
+                                                                                     refTrajectories);
         }
     }
 }
@@ -108,15 +109,30 @@ void MotionFileProcessor::processInputFile(const std::string &input) {
         TrajectoryAnalysisManager *manager = it->second;
         info.manager = manager;
         manager->performAnalysis();
-
+        manager->setSegmentsAndMatchings();
         std::vector<float> costs;
+        std::vector<float> scores;
         for (int i = 0; i < ALGO_COUNT; i++) {
+            float score;
+            if (static_cast<Algorithm>(i) <= LC_FRECHET || static_cast<Algorithm>(i) == TWED) {
+                std::array<int, 10> values = manager->matching_algorithms[i]->squat_segments;
+                static int data_reg[10];
+                std::array<int, 5> inAl{};
+                std::array<int, 5> reAl{};
+                calculateIntervals(values, inAl, reAl);
+                PrepareData(values, data_reg);
+                score = alignmentScore(inAl, reAl) * 100.0f;
+            } else
+                score = 0.0f;
+
             float cost = manager->getAlgorithmResult(static_cast<Algorithm>(i));
             costs.push_back(cost);
+            scores.push_back(score);
         }
 
         std::lock_guard<std::mutex> lock(mutex);
         info.costs = costs;
+        info.scores = scores;
         trajectoryInfos.push_back(info);
     };
 

@@ -8,7 +8,7 @@
 #include <tuple>
 #include <iostream>
 
-static constexpr int ALGO_COUNT = 12;
+static constexpr int ALGO_COUNT = 11;
 
 enum Algorithm {
     DTW,
@@ -18,19 +18,17 @@ enum Algorithm {
     SSC2_DTW,
     LW_DTW,
     LC_FRECHET,
-    EDR,
     TWED,
+    EDR,
     FRECHET,
-    FRECHET_QUAT,
     LCSS
 };
 
 static const Algorithm AllAlgorithms[] = {
-    DTW,/*STANDARDIZED_DTW,*/WDTW, WDDTW, SSC1_DTW, SSC2_DTW, LW_DTW, EDR, TWED,
-    FRECHET, FRECHET_QUAT, LC_FRECHET, LCSS
+        DTW,/*STANDARDIZED_DTW,*/WDTW, WDDTW, SSC1_DTW, SSC2_DTW, LW_DTW, EDR, TWED, FRECHET, LC_FRECHET, LCSS
 };
 
-constexpr int MATCHING_COUNT = 7;
+constexpr int MATCHING_COUNT = 8;
 
 enum MatchingType {
     CDTW,
@@ -39,27 +37,23 @@ enum MatchingType {
     SS_CONDITION1DTW,
     SS_CONDITION2DTW,
     LOCAL_WEIGHTS_DTW,
-    LCD_FRECHET
+    LCD_FRECHET,
+    TWEDM
 };
 
 struct Matching {
     MatchingType matchingType;
-    float *distMatrix;
     std::vector<int> alignmentPath;
     std::array<int, 10> squat_segments;
     int n, m;
     float alignmentCost;
 
-    Matching(MatchingType p_type, float *p_dist_matrix, const std::vector<int> &p_alignmentPath,
+    Matching(MatchingType p_type, const std::vector<int> &p_alignmentPath,
              const std::array<int, 10> &p_squat_segments,
              int p_n, int p_m,
-             float p_alignmentCost) : matchingType(p_type), distMatrix(p_dist_matrix), alignmentPath(p_alignmentPath),
+             float p_alignmentCost) : matchingType(p_type), alignmentPath(p_alignmentPath),
                                       squat_segments(p_squat_segments), n(p_n), m(p_m),
                                       alignmentCost(p_alignmentCost) {
-    }
-
-    ~Matching() {
-        free(distMatrix);
     }
 };
 
@@ -100,4 +94,5 @@ private:
     std::tuple<float, std::vector<int>, float *> lw_alignment;
     std::tuple<float, std::vector<int>, float *> standard_DTW_alignment;
     std::tuple<float, std::vector<int>, float *> lc_frechet_alignment;
+    std::pair<float, std::vector<int>> twed_alignment;
 };

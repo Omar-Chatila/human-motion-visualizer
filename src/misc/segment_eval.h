@@ -4,6 +4,15 @@
 #include <vector>
 #include <array>
 
+inline void PrepareData(const std::array<int, 10> &values, int *data_reg) {
+    for (int i = 0; i < 10; i++) {
+        data_reg[i] = std::max(values[i], 0);
+    }
+    for (int i = 2; i < 10; i++) {
+        data_reg[i] -= values[i - 2];
+    }
+}
+
 inline void
 calculateIntervals(const std::array<int, 10> &values, std::array<int, 5> &input, std::array<int, 5> &reference) {
     for (size_t i = 0; i < 5; ++i) {
