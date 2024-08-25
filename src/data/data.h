@@ -20,6 +20,7 @@ enum DTW_Variant {
     SSC2DTW,
     LWDTW,
     LC_DFM,
+    MSMV,
     TWEDV
 };
 
@@ -98,9 +99,9 @@ public:
     }
 
     std::map<DTW_Variant, Algorithm> dtwMap = {
-            {CLASSIC,             DTW},
-            {WEIGHTED,            WDTW},
-            {WEIGHTED_DERIVATIVE, WDDTW}
+        {CLASSIC, DTW},
+        {WEIGHTED, WDTW},
+        {WEIGHTED_DERIVATIVE, WDDTW}
     };
 
 

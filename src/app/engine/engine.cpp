@@ -72,12 +72,11 @@ void Renderer::init_fbo() {
 }
 
 int Renderer::display() {
-
     unsigned int floorTexture;
     glGenTextures(1, &floorTexture);
     glBindTexture(GL_TEXTURE_2D, floorTexture);
-// Load the image using your preferred method (e.g., stb_image)
-// Assume the image is loaded into imageData with dimensions width and height
+    // Load the image using your preferred method (e.g., stb_image)
+    // Assume the image is loaded into imageData with dimensions width and height
     int width, height, nrChannels;
     unsigned char *imageData = stbi_load("../resources/images/pxfuel.jpg", &width, &height, &nrChannels, 0);
 
@@ -105,16 +104,16 @@ int Renderer::display() {
     Sphere sphere(0.04f, 256, 128);
 
     // Background vertices (quad covering the entire screen)
-// Add a depth value of 1.0f to push the background to the furthest depth.
+    // Add a depth value of 1.0f to push the background to the furthest depth.
     float backgroundVertices[] = {
-            // positions         // texture coords
-            -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
-            -1.0f, -1.0f, 1.0f, 0.0f, 0.0f,
-            1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
+        // positions         // texture coords
+        -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f, 0.0f, 0.0f,
+        1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
 
-            -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
-            1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
-            1.0f, 1.0f, 1.0f, 1.0f, 1.0f
+        -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+        1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 1.0f, 1.0f, 1.0f
     };
 
 
@@ -123,7 +122,7 @@ int Renderer::display() {
     glGenTextures(1, &backgroundTexture);
     glBindTexture(GL_TEXTURE_2D, backgroundTexture);
 
-// Load the image using your preferred method (e.g., stb_image)
+    // Load the image using your preferred method (e.g., stb_image)
     int bgWidth, bgHeight, bgNrChannels;
     unsigned char *bgImageData = stbi_load("../resources/images/ref_backgroung.jpg", &bgWidth, &bgHeight, &bgNrChannels,
                                            0);
@@ -142,7 +141,7 @@ int Renderer::display() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-// Set up background vertex array
+    // Set up background vertex array
     unsigned int backgroundVAO, backgroundVBO;
     glGenVertexArrays(1, &backgroundVAO);
     glGenBuffers(1, &backgroundVBO);
@@ -163,15 +162,15 @@ int Renderer::display() {
 
     // Create floor vertex data
     float floorVertices[] = {
-            // positions          // normals      // texture coords
-            -3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-            3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-            3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-            -3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
+        // positions          // normals      // texture coords
+        -3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+        3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+        -3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
     };
     unsigned int floorIndices[] = {
-            0, 1, 2,
-            0, 2, 3
+        0, 1, 2,
+        0, 2, 3
     };
 
     unsigned int floorVAO, floorVBO, floorEBO;
@@ -270,7 +269,7 @@ int Renderer::display() {
             IM_ASSERT(!alignment.empty());
             int mapping = alignment[map_index % alignment.size()];
             int m = ref_frms.size();
-            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
+            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) {
                 COL = m;
             } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
                 COL = m + 1;
@@ -281,7 +280,7 @@ int Renderer::display() {
             }
             int in = mapping / (COL) - 1;
             int ref = mapping % (COL) - 1;
-            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
+            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) {
                 in++;
                 ref++;
             }
@@ -329,7 +328,7 @@ int Renderer::display() {
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glEnable(GL_DEPTH_TEST);
 
-// Render spheres
+        // Render spheres
         sphereShader.use();
         sphereShader.setUniformMat4("view", view2);
         sphereShader.setUniformMat4("projection", projection2);
@@ -337,10 +336,10 @@ int Renderer::display() {
         sphereShader.setUniformVec3("viewPos", glm::vec3(3.0f, 3.0f, 3.0f));
         sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
 
-// Assuming sphere VAO is already bound in your draw_objects function
+        // Assuming sphere VAO is already bound in your draw_objects function
         draw_scene(input_spherePositions, sphere, sphereShader, false);
 
-// Render floor
+        // Render floor
         floorShader.use();
         floorShader.setUniformMat4("view", view2);
         floorShader.setUniformMat4("projection", projection2);
@@ -373,7 +372,7 @@ int Renderer::display() {
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glEnable(GL_DEPTH_TEST);
 
-// Render spheres
+        // Render spheres
         sphereShader.use();
         sphereShader.setUniformMat4("view", view2);
         sphereShader.setUniformMat4("projection", projection2);
@@ -381,10 +380,10 @@ int Renderer::display() {
         sphereShader.setUniformVec3("viewPos", glm::vec3(3.0f, 3.0f, 3.0f));
         sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
 
-// Assuming sphere VAO is already bound in your draw_objects function
+        // Assuming sphere VAO is already bound in your draw_objects function
         draw_scene(ref_spherePositions, sphere, sphereShader, true);
 
-// Render floor
+        // Render floor
         floorShader.use();
         floorShader.setUniformMat4("view", view);
         floorShader.setUniformMat4("projection", projection);
@@ -492,7 +491,7 @@ Renderer::update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector
     int m = ref_frames.size();
     int in;
     int ref;
-    if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
+    if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) {
         in = mapping / (m);
         ref = mapping % (m);
     } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {

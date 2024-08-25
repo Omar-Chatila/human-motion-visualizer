@@ -1,5 +1,7 @@
 #include "algorithm_executor.h"
 
+#include "msm.h"
+
 std::tuple<float, std::vector<int>, float *>
 AlgorithmExecutor::perform_DTW(const std::vector<Vec3D *> &v_in, const std::vector<Vec3D *> &v_ref,
                                const std::vector<Quaternion_ *> &inp_traj, const std::vector<Quaternion_ *> &ref_traj,
@@ -80,7 +82,7 @@ float AlgorithmExecutor::perform_EDR_Quat(const std::vector<Vec3D *> &v_in, cons
 }
 
 //Perform TWED on all Joint angles
-std::pair<float, std::vector<int>>
+std::pair<float, std::vector<int> >
 AlgorithmExecutor::perform_TWED_Quat(const std::vector<Vec3D *> &v_in, const std::vector<Vec3D *> &v_ref,
                                      const std::vector<Quaternion_ *> &q_in,
                                      const std::vector<Quaternion_ *> &q_ref,
@@ -168,6 +170,38 @@ AlgorithmExecutor::perform_LCDFM(const std::vector<Vec3D *> &v_in, const std::ve
         return Frechet::locally_correct_matching(v_in, v_ref, selectVecFunctions[dist - 8]);
     return Frechet::locally_correct_matching(v_in, v_ref, weightVecFunctions[dist - 18]);
 }
+
+std::pair<float, std::vector<int> > AlgorithmExecutor::perform_MSM(const std::vector<Vec3D *> &v_in,
+                                                                   const std::vector<Vec3D *> &v_ref,
+                                                                   const std::vector<Quaternion_ *> &q_in,
+                                                                   const std::vector<Quaternion_ *> &q_ref,
+                                                                   const std::vector<EulerAngles *> &e_in,
+                                                                   const std::vector<EulerAngles *> &e_ref,
+                                                                   Distances dist) {
+    if (isEulerFunction(dist)) {
+        return {};
+    }
+    if (isQuaternionFunction(dist)) {
+        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, selectFunctions[dist]);
+        const auto path = MSM::getAlignment(q_in.size(), q_ref.size(), matrix);
+        return {cost, path};
+    }
+
+    if (isQuaternionFunctionWeighted(dist)) {
+        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, weightFunctions[dist - 4]);
+        const auto path = MSM::getAlignment(q_in.size(), q_ref.size(), matrix);
+        return {cost, path};
+    }
+    if (isVectorFunction(dist)) {
+        const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, selectVecFunctions[dist - 8]);
+        const auto path = MSM::getAlignment(v_in.size(), v_ref.size(), matrix);
+        return {cost, path};
+    }
+    const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, weightVecFunctions[dist - 18]);
+    const auto path = MSM::getAlignment(v_in.size(), v_ref.size(), matrix);
+    return {cost, path};
+}
+
 
 std::tuple<float, std::vector<int>, float *>
 AlgorithmExecutor::perform_SSC1_DTW(const std::vector<Vec3D *> &v_in, const std::vector<Vec3D *> &v_ref,

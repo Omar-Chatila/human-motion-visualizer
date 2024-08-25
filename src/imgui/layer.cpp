@@ -21,7 +21,7 @@ void Layer::precomputeDeviation(MatrixContext &context) {
     values2.reset();
     int n = context.n;
     int m = context.m;
-    if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
+    if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) {
         COL = m;
     } else if (DTW_VARIANT != SSC1DTW && DTW_VARIANT != SSC2DTW) {
         COL = m + 1;
@@ -39,7 +39,7 @@ void Layer::precomputeDeviation(MatrixContext &context) {
     const auto *reT = data->bestMatch->refTrajectories;
     float *costMatrix;
     auto dist = AlgoSettings::getInstance().dtw_distance;
-    if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
+    if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) {
         if (isEulerFunction(dist)) // TODO: Euler dist func
             costMatrix = Frechet::getCostMatrix(inT->get_quatTrajectories(), reT->get_quatTrajectories(),
                                                 selectFunctions[dist]);
@@ -80,23 +80,23 @@ void Layer::precomputeDeviation(MatrixContext &context) {
 
     for (int i = 0; i <= n; i++) {
         for (int j = 0; j <= m; j++) {
-            if ((DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) && (i == n || j == m)) continue;
+            if ((DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) && (i == n || j == m)) continue;
             float minCostToPath;
             int r = 0;
             for (auto num: context.align_path) {
-                if ((DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) && num / m >= n) goto END;
+                if ((DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) && num / m >= n) goto END;
                 if (num / COL == i && num % COL == j) {
                     r = num;
                     break;
                 }
             }
 
-            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
+            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) {
                 minCostToPath = std::abs(costMatrix[i * (m) + j] - costMatrix[r]);
             } else {
                 minCostToPath = std::abs(costMatrix[i * (m + 1) + j] - costMatrix[r]);
             }
-            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
+            if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) {
                 costM[i][j] = minCostToPath;
             } else {
                 if (i > 0 && j > 0) {
@@ -105,6 +105,9 @@ void Layer::precomputeDeviation(MatrixContext &context) {
             }
         }
     END:
+
+
+
     }
 
     for (int i = 0; i < n; i++) {

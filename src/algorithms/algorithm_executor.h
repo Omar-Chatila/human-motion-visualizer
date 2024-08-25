@@ -57,7 +57,7 @@ public:
                                   const std::vector<EulerAngles *> &e_ref,
                                   Distances type, float epsilon);
 
-    static std::pair<float, std::vector<int>>
+    static std::pair<float, std::vector<int> >
     perform_TWED_Quat(const std::vector<Vec3D *> &v_in, const std::vector<Vec3D *> &v_ref,
                       const std::vector<Quaternion_ *> &q_in, const std::vector<Quaternion_ *> &q_ref,
                       const std::vector<EulerAngles *> &e_in, const std::vector<EulerAngles *> &e_ref,
@@ -79,6 +79,12 @@ public:
                   const std::vector<Quaternion_ *> &q_in, const std::vector<Quaternion_ *> &q_ref,
                   const std::vector<EulerAngles *> &e_in, const std::vector<EulerAngles *> &e_ref,
                   Distances dist);
+
+    static std::pair<float, std::vector<int> >
+    perform_MSM(const std::vector<Vec3D *> &v_in, const std::vector<Vec3D *> &v_ref,
+                const std::vector<Quaternion_ *> &q_in, const std::vector<Quaternion_ *> &q_ref,
+                const std::vector<EulerAngles *> &e_in, const std::vector<EulerAngles *> &e_ref,
+                Distances dist);
 };
 
 #endif

@@ -57,14 +57,13 @@ void calculateCorrelations(const std::vector<std::vector<float> > &costs, Eigen:
 
 void plotCorrelationMatrix(const Eigen::MatrixXf &correlationMatrix) {
     const char *algorithmNames[] = {
-            "DTW", "WDTW", "WDDTW", "SSC1 DTW", "SSC2 DTW", "LW DTW", "LC_FRECHET", "EDR", "TWED",
-            "FRECHET",
-            "LCSS"
+        "DTW", "WDTW", "WDDTW", "SSC1 DTW", "SSC2 DTW", "LW DTW", "LC_FRECHET", "MSM", "TWED", "EDR",
+        "FRECHET", "LCSS"
     };
     // cheap fix for reversed y-Axis...
     const char *algorithmNames_r[] = {
-            "LCSS", "FRECHET", "TWED", "EDR", "LC_FRECHET", "LW DTW", "SSC2 DTW", "SSC1 DTW",
-            "WDDTW", "WDTW", "DTW"
+        "LCSS", "FRECHET", "EDR", "TWED", "MSM", "LC_FRECHET", "LW DTW", "SSC2 DTW", "SSC1 DTW",
+        "WDDTW", "WDTW", "DTW"
     };
 
     int numAlgorithms = correlationMatrix.cols();
@@ -94,7 +93,7 @@ void plotCorrelationMatrix(const Eigen::MatrixXf &correlationMatrix) {
 
 void ResultLayer::onRender() {
     ImGui::Begin("Results");
-    if (ImGui::BeginTable("TrajectoryCosts", 12, ImGuiTableFlags_Borders)) {
+    if (ImGui::BeginTable("TrajectoryCosts", 13, ImGuiTableFlags_Borders)) {
         ImGui::TableSetupColumn("File", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("DTW", ImGuiTableColumnFlags_None);
         // ImGui::TableSetupColumn("STAND. DTW", ImGuiTableColumnFlags_None);
@@ -104,6 +103,7 @@ void ResultLayer::onRender() {
         ImGui::TableSetupColumn("SSC2 DTW", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("LW DTW", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("LC_FRECHET", ImGuiTableColumnFlags_None);
+        ImGui::TableSetupColumn("MSM", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("TWED", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("EDR", ImGuiTableColumnFlags_None);
         ImGui::TableSetupColumn("FRECHET", ImGuiTableColumnFlags_None);
@@ -214,7 +214,6 @@ void ResultLayer::onRender() {
                     ImGui::PushStyleColor(ImGuiCol_Text, scoreColor);
                     ImGui::Text("%.2f%%", score);
                     ImGui::PopStyleColor();
-
                 }
             }
         }

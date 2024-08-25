@@ -105,7 +105,6 @@ std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment(float *cost_matr
     int index = INDEX(n, m);
     std::vector<int> alignment;
     float cost = cost_matrix[index];
-
     while (index > 0) {
         alignment.push_back(index);
         int next_index;

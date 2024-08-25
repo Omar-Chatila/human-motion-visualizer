@@ -25,7 +25,7 @@ void ClassifierLayer::errorPlot() {
     this->currentFrame = data->mainLayerContext->c_frame;
     std::vector<Frame> inp_frames = data->bestMatch->getInputFrames();
     int num_frames = static_cast<int>(data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->
-            alignmentPath.size());
+        alignmentPath.size());
 
     int c_t = this->currentFrame;
     static std::vector<float> x_data;
@@ -40,9 +40,9 @@ void ClassifierLayer::errorPlot() {
 
     for (int frame_idx = 0; frame_idx < num_frames; ++frame_idx) {
         int align_index = data->bestMatch->matching_algorithms[data->mainLayerContext->dtwVariant]->alignmentPath[
-                frame_idx];
+            frame_idx];
         int inp_index;
-        if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV) {
+        if (DTW_VARIANT == LC_DFM || DTW_VARIANT == TWEDV || DTW_VARIANT == MSMV) {
             inp_index = align_index / (m);
         } else {
             inp_index = align_index / (m + 1) - 1;
@@ -127,8 +127,8 @@ void ClassifierLayer::segmentPlot() {
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "%s", score_str.c_str());
     static const char *labels_reg[] = {
-            "Squat preparation", "Squat going down", "Squat is down", "Squat going up",
-            "Squat wrap up"
+        "Squat preparation", "Squat going down", "Squat is down", "Squat going up",
+        "Squat wrap up"
     };
 
     SetupPlot("Movement Segments aligned", politicians, data_reg, labels_reg, Liars);
@@ -162,8 +162,8 @@ void ClassifierLayer::segmentPlotUnAligned() {
     static int data_reg2[10];
     PrepareUnalignedData(in_values, ref_values, data_reg2);
     static const char *labels_reg2[] = {
-            "Squat preparation", "Squat going down", "Squat is down", "Squat going up",
-            "Squat wrap up"
+        "Squat preparation", "Squat going down", "Squat is down", "Squat going up",
+        "Squat wrap up"
     };
 
     SetupPlot("Movement Segments not aligned", politicians2, data_reg2, labels_reg2, Liars2);

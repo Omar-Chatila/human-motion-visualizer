@@ -52,7 +52,7 @@ void MotionFileProcessor::processAllFiles() {
 
     auto processFileLambda = [this](size_t &processedFiles, size_t totalFiles, const std::string &file, bool isInput) {
         std::cout << "Processing " << (isInput ? "input" : "reference") << " file "
-                  << ++processedFiles << " of " << totalFiles << ": " << file << std::endl;
+                << ++processedFiles << " of " << totalFiles << ": " << file << std::endl;
 
         auto *parser = new Input_parser(file.c_str());
         std::vector<Frame> frames = parser->get_frames();
@@ -88,8 +88,8 @@ void MotionFileProcessor::createTrajectoryAnalysisManagers() {
             Trajectories *inputTrajectories = *input_trajectories[inputFile].begin();
             Trajectories *refTrajectories = *reference_trajectories[refFile].begin();
             trajectoryManagers[{inputFile, refFile}] = new TrajectoryAnalysisManager(inputFile, refFile,
-                                                                                     inputTrajectories,
-                                                                                     refTrajectories);
+                inputTrajectories,
+                refTrajectories);
         }
     }
 }
@@ -114,7 +114,7 @@ void MotionFileProcessor::processInputFile(const std::string &input) {
         std::vector<float> scores;
         for (int i = 0; i < ALGO_COUNT; i++) {
             float score;
-            if (static_cast<Algorithm>(i) <= LC_FRECHET || static_cast<Algorithm>(i) == TWED) {
+            if (static_cast<Algorithm>(i) <= TWED) {
                 std::array<int, 10> values = manager->matching_algorithms[i]->squat_segments;
                 static int data_reg[10];
                 std::array<int, 5> inAl{};

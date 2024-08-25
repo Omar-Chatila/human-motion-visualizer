@@ -8,7 +8,7 @@
 #include <tuple>
 #include <iostream>
 
-static constexpr int ALGO_COUNT = 11;
+static constexpr int ALGO_COUNT = 12;
 
 enum Algorithm {
     DTW,
@@ -18,6 +18,7 @@ enum Algorithm {
     SSC2_DTW,
     LW_DTW,
     LC_FRECHET,
+    MSM,
     TWED,
     EDR,
     FRECHET,
@@ -25,10 +26,10 @@ enum Algorithm {
 };
 
 static const Algorithm AllAlgorithms[] = {
-        DTW,/*STANDARDIZED_DTW,*/WDTW, WDDTW, SSC1_DTW, SSC2_DTW, LW_DTW, EDR, TWED, FRECHET, LC_FRECHET, LCSS
+    DTW,/*STANDARDIZED_DTW,*/WDTW, WDDTW, SSC1_DTW, SSC2_DTW, LW_DTW, LC_FRECHET, MSM, TWED, EDR, FRECHET, LCSS
 };
 
-constexpr int MATCHING_COUNT = 8;
+constexpr int MATCHING_COUNT = 9;
 
 enum MatchingType {
     CDTW,
@@ -38,7 +39,8 @@ enum MatchingType {
     SS_CONDITION2DTW,
     LOCAL_WEIGHTS_DTW,
     LCD_FRECHET,
-    TWEDM
+    MSMM,
+    TWEDM,
 };
 
 struct Matching {
@@ -94,5 +96,6 @@ private:
     std::tuple<float, std::vector<int>, float *> lw_alignment;
     std::tuple<float, std::vector<int>, float *> standard_DTW_alignment;
     std::tuple<float, std::vector<int>, float *> lc_frechet_alignment;
-    std::pair<float, std::vector<int>> twed_alignment;
+    std::pair<float, std::vector<int> > twed_alignment;
+    std::pair<float, std::vector<int> > msm_alignment;
 };

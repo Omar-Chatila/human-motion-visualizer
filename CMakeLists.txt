@@ -6,13 +6,6 @@ set(CMAKE_CXX_STANDARD 23)
 # Add -O3 optimization flag
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
 
-# Set the path to your local Armadillo installation
-set(ARMADILLO_ROOT "include/armadillo-14.0.1")
-set(CMAKE_PREFIX_PATH ${ARMADILLO_ROOT})
-
-# Find and include Armadillo
-find_package(Armadillo REQUIRED)
-
 # Find and include Google Benchmark
 find_package(benchmark REQUIRED)
 
@@ -33,7 +26,7 @@ set(PROJ_SOURCES
         src/algorithms/dtw/ssc_dtw.cpp
         src/algorithms/dtw/wdtw.cpp
         src/algorithms/dtw/local_weights_dtw.cpp
-        src/algorithms/edit_distance.cpp
+        src/algorithms/ED/edit_distance.cpp
         src/algorithms/frechet/frechet.cpp
         src/algorithms/frechet/LCDFM.cpp
         src/algorithms/lcss.cpp
@@ -65,6 +58,9 @@ set(PROJ_SOURCES
         include/bim/remove_blendshapes.cpp
         src/benchmarks/time/mybenchmark.cpp
         src/tests/fft_example.h
+        src/algorithms/ED/twed.cpp
+        src/algorithms/msm/msm.cpp
+        src/algorithms/msm/msm.h
 )
 
 # Create the executable target
@@ -89,6 +85,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         src/data/
         src/benchmarks/time/
         src/algorithms/
+        src/algorithms/ED/
+        src/algorithms/msm/
         src/algorithms/dtw/
         src/algorithms/frechet/
         src/app/engine/
