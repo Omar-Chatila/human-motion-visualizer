@@ -55,6 +55,9 @@ public:
 
     void processInputFile(const std::string &input);
 
+    TrajectoryAnalysisManager *getTrajectoryAnalysisManager(const std::string &input,
+                                                            const std::string &reference) const;
+
     std::vector<TrajectoryAnalysisManager *>
     getKClosestMatches(int k, const std::string &input, enum Algorithm algorithm);
 
@@ -62,7 +65,6 @@ public:
 
     std::vector<TrajectoryInfo> trajectoryInfos;
 
-private:
     std::string adjustString(const std::string &input) const {
         std::string result = input;
         if (!input.contains("resources")) {

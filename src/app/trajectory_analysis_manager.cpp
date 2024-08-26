@@ -69,7 +69,7 @@ void TrajectoryAnalysisManager::performAnalysis() {
     algorithms_results[MSM] = msm_alignment.first / normal;
     algorithms_results[LCSS] = AlgorithmExecutor::perform_LCSS_Quat(v_in, v_ref, q_in, q_ref, e_in, e_ref,
                                                                     settings.lcss_distance, settings.lcss_epsilon,
-                                                                    settings.lcss_delta) / normal;
+                                                                    settings.lcss_delta);
     algorithms_results[FRECHET] = AlgorithmExecutor::perform_FRECHET_Quat(v_in, v_ref, q_in, q_ref, e_in, e_ref,
                                                                           settings.frechet_distance);
     algorithms_results[WDDTW] = std::get<float>(wddtw_alignment) / normal;

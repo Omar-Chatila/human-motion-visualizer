@@ -146,6 +146,15 @@ void MotionFileProcessor::processInputFile(const std::string &input) {
     }
 }
 
+TrajectoryAnalysisManager *MotionFileProcessor::getTrajectoryAnalysisManager(
+    const std::string &input, const std::string &reference) const {
+    auto key = std::make_pair(input, reference);
+    auto it = trajectoryManagers.find(key);
+    IM_ASSERT(it != trajectoryManagers.end());
+    return it->second;
+}
+
+
 std::vector<TrajectoryAnalysisManager *>
 MotionFileProcessor::getKClosestMatches(int k, const std::string &input, Algorithm algorithm) {
     std::string inputFile = adjustString(input);

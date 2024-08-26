@@ -11,8 +11,9 @@ Activity c_activity = SQUATS;
 const char *DEFAULT_FILE =
         c_activity == SQUATS ? "fb_21_pre_splitted_5.txt" : "mr_15_annotated_Tai_Chi_Push_003_annotated.txt";
 
-int main(int argc, char *argv[]) {10,
-    ios_base::sync_with_stdio(false);
+int main(int argc, char *argv[]) {
+    10,
+            ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 
     //fft_example();
@@ -45,7 +46,6 @@ int main(int argc, char *argv[]) {10,
     // Find best match based on DTW
     auto kNNResults = motionFileProcessor->getKClosestMatches(15, std::string(DEFAULT_FILE), DTW);
     TrajectoryAnalysisManager *manager = kNNResults.front();
-    manager->setSegmentsAndMatchings();
     Data *data = Data::getInstance(motionFileProcessor, manager);
 
     std::chrono::time_point<std::chrono::system_clock> cpu_end2 = std::chrono::system_clock::now();

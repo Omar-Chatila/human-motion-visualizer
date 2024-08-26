@@ -118,7 +118,7 @@ std::pair<float, std::vector<int> > Dtw::get_cost_and_alignment(float *cost_matr
         }
         index = next_index; // Move to the next index
     }
-    std::reverse(alignment.begin(), alignment.end());
+    std::ranges::reverse(alignment);
     free(cost_matrix);
     return {cost, alignment};
 }
@@ -132,10 +132,10 @@ float *Dtw::get_cost_matrix(const std::vector<Quaternion_ *> &inp_traj, const st
     float *S = (float *) calloc((n + 1) * (m + 1), sizeof(float));
     S[0] = 0;
     for (int i = 1; i <= n; ++i) {
-        S[i * (m + 1)] = 10.0f;
+        S[i * (m + 1)] = 100.0f;
     }
     for (int j = 1; j <= m; ++j) {
-        S[j] = 10.0f;
+        S[j] = 100.0f;
     }
 
     for (int i = 1; i <= n; ++i) {

@@ -3,18 +3,19 @@
 
 ResultLayer::ResultLayer(Data *p_data) : data(p_data) {
     currentSortIndex = 0;
+    sortCriteria = COST;
 }
 
-void ResultLayer::sortTrajectoryInfos() {
-    if (currentSortIndex == LCSS) {
+void ResultLayer::sortTrajectoryInfos(SortCriteria criteria) const {
+    if (criteria == COST) {
         std::sort(data->motionFileProcessor->trajectoryInfos.begin(), data->motionFileProcessor->trajectoryInfos.end(),
                   [this](const TrajectoryInfo &a, const TrajectoryInfo &b) {
-                      return a.costs[currentSortIndex] > b.costs[currentSortIndex]; // Sort in descending order
+                      return a.costs[currentSortIndex] < b.costs[currentSortIndex];
                   });
     } else {
         std::sort(data->motionFileProcessor->trajectoryInfos.begin(), data->motionFileProcessor->trajectoryInfos.end(),
                   [this](const TrajectoryInfo &a, const TrajectoryInfo &b) {
-                      return a.costs[currentSortIndex] < b.costs[currentSortIndex];
+                      return a.scores[currentSortIndex] > b.scores[currentSortIndex];
                   });
     }
 }
@@ -119,7 +120,8 @@ void ResultLayer::onRender() {
             ImGui::PushStyleColor(ImGuiCol_ButtonActive, (ImVec4) ImColor::HSV(i / 7.0f, 0.8f, 0.8f));
             if (ImGui::Button("Sort")) {
                 this->currentSortIndex = i;
-                sortTrajectoryInfos();
+                sortTrajectoryInfos(sortCriteria);
+                sortCriteria = sortCriteria == COST ? SCORE : COST;
             }
             ImGui::PopStyleColor(3);
             ImGui::PopID();
@@ -127,10 +129,10 @@ void ResultLayer::onRender() {
         }
         ImGui::TableHeadersRow();
 
-        // Find the top 3 costs for each column (excluding filename and LCSS)
+        // Find the top 3 costs for each column
         std::vector<std::vector<float> > top3Costs(ALGO_COUNT);
         std::vector<std::vector<float> > top3Scores(ALGO_COUNT);
-        for (int i = 0; i < ALGO_COUNT - 1; i++) {
+        for (int i = 0; i < ALGO_COUNT; i++) {
             std::vector<float> costs;
             std::vector<float> scores;
             for (const auto &info: data->motionFileProcessor->trajectoryInfos) {
@@ -145,23 +147,24 @@ void ResultLayer::onRender() {
             }
         }
 
-        // Handle LCSS column separately (find top 3 highest costs)
-        {
-            std::vector<float> costs;
-            for (const auto &info: data->motionFileProcessor->trajectoryInfos) {
-                costs.push_back(info.costs[LCSS]);
-            }
-            std::sort(costs.rbegin(), costs.rend()); // Sort in descending order
-            for (int j = 0; j < 3 && j < costs.size(); j++) {
-                top3Costs[LCSS].push_back(costs[j]);
-            }
-        }
-
         // Render best 3 costs with colors
         int fileIndex = 1;
         for (const auto &info: data->motionFileProcessor->trajectoryInfos) {
+            if (data->bestMatch->refFile == info.reference) {
+                selectedFileIndex = fileIndex;
+            }
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
+            if (ImGui::RadioButton(("##" + std::to_string(fileIndex)).c_str(), selectedFileIndex == fileIndex)) {
+                selectedFileIndex = fileIndex;
+                data->bestMatch = data->motionFileProcessor->getTrajectoryAnalysisManager(
+                    data->bestMatch->inputFile, info.reference);
+                pathCoordinates.clear();
+                data->mainLayerContext->reference_file = data->bestMatch->refFile;
+                data->mainLayerContext->input_file = data->bestMatch->inputFile;
+                precomputePathDeviation();
+            }
+            ImGui::SameLine();
             ImGui::Text("#%d: %s", fileIndex++, cropString(info.reference).c_str());
             for (int i = 0; i < ALGO_COUNT; i++) {
                 ImGui::TableNextColumn();

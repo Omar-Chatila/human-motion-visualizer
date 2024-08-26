@@ -46,7 +46,7 @@ LCSS::lcss(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_
     }
     const float result = L[INDEX(n, m)];
     delete[] L;
-    return result;
+    return 1 - result / static_cast<float>(std::min(n, m));
 }
 
 float
@@ -68,7 +68,7 @@ LCSS::lcss(const std::vector<Quaternion_ *> &inpF, const std::vector<Quaternion_
     }
     float result = L[INDEX(n, m)];
     delete[] L;
-    return result;
+    return 1 - result / static_cast<float>(std::min(n, m));
 }
 
 float
@@ -90,7 +90,7 @@ LCSS::lcss(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, f
     }
     const float result = L[INDEX(n, m)];
     delete[] L;
-    return result;
+    return 1 - result / static_cast<float>(std::min(n, m));
 }
 
 float
@@ -112,7 +112,7 @@ LCSS::lcss(const std::vector<Vec3D *> &inpF, const std::vector<Vec3D *> &refF, f
     }
     float result = L[INDEX(n, m)];
     delete[] L;
-    return result;
+    return 1 - result / static_cast<float>(std::min(n, m));
 }
 
 float LCSS::lcss(const std::vector<EulerAngles *> &inpF, const std::vector<EulerAngles *> &refF, const float epsilon,
@@ -134,6 +134,6 @@ float LCSS::lcss(const std::vector<EulerAngles *> &inpF, const std::vector<Euler
     }
     float result = L[INDEX(n, m)];
     delete[] L;
-    return result;
+    return 1 - result / static_cast<float>(std::min(n, m));
 }
 

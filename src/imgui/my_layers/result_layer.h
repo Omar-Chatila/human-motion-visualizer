@@ -9,17 +9,21 @@
 #include <algorithm>
 #include <numeric>
 
+enum SortCriteria { COST = 0, SCORE = 1 };
+
 class ResultLayer : public Layer {
 public:
     explicit ResultLayer(Data *p_data);
 
     void onRender() override;
 
-    void sortTrajectoryInfos();
+    void sortTrajectoryInfos(SortCriteria criterium) const;
 
 private:
     int currentSortIndex;
+    int selectedFileIndex;
     Data *data;
+    SortCriteria sortCriteria;
 };
 
 

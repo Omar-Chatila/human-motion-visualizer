@@ -335,7 +335,6 @@ void SetupLayer::applySettings() {
         data->bestMatch = knnResults.front();
         data->mainLayerContext->reference_file = data->bestMatch->refFile;
         data->mainLayerContext->input_file = data->bestMatch->inputFile;
-        data->bestMatch->setSegmentsAndMatchings();
         data->mainLayerContext->mousePos = {0.0f, 0.0f};
         precomputePathDeviation();
     }
