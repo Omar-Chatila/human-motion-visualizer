@@ -7,7 +7,7 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
                                           const std::vector<Vec3D *> &refF,
                                           const std::function<float(
                                               const Vec3D *, const Vec3D *,
-                                              const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
+                                              const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -54,7 +54,7 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
                                           std::function<float(
                                               const Vec3D *, const Vec3D *,
                                               const std::array<float, JOINT_COUNT> &
-                                              selectedJ)> &func) {
+                                              selectedJ)> &func, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -101,7 +101,7 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF
                                           std::function<float(
                                               const Quaternion_ *, const Quaternion_ *,
                                               const std::array<bool, JOINT_COUNT> &
-                                              selectedJ)> &func) {
+                                              selectedJ)> &func, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -148,7 +148,7 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF
                                           std::function<float(
                                               const Quaternion_ *, const Quaternion_ *,
                                               const std::array<float, JOINT_COUNT> &
-                                              selectedJ)> &func) {
+                                              selectedJ)> &func, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -193,7 +193,7 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF
 
 std::pair<float, int *> MSM::MSM_Distance(const std::vector<EulerAngles *> &inpF,
                                           const std::vector<EulerAngles *> &refF,
-                                          bool weighted) {
+                                          bool weighted, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));

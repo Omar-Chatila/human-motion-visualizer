@@ -52,17 +52,19 @@ public:
     float lcss_delta;
     Distances lcss_distance;
 
+    float msm_c;
+
     Distances frechet_distance;
 
 private:
     AlgoSettings()
-            : standardized(false), is_quaternion(true), is_joint_selection(true), dtw_distance(Distances::PHI_4),
-              edr_epsilon(0.3f), edr_distance(Distances::PHI_4),
-              wdtw_g(0.005f), wdtw_w_max(1.0f), wdtw_distance(Distances::PHI_4),
-              wddtw_g(0.005f), wddtw_w_max(1.0f), wddtw_distance(Distances::PHI_4),
-              twed_nu(0.692f), twed_lambda(2.378f), twed_distance(Distances::PHI_4),
-              lcss_epsilon(0.7f), lcss_delta(5.0f), lcss_distance(Distances::PHI_4),
-              frechet_distance(Distances::PHI_4), localWeights(Vec3D(1.4f, 1.0f, 1.0f)) {
+        : standardized(false), is_quaternion(true), is_joint_selection(true), dtw_distance(Distances::PHI_4),
+          edr_epsilon(0.3f), edr_distance(Distances::PHI_4),
+          wdtw_g(0.005f), wdtw_w_max(1.0f), wdtw_distance(Distances::PHI_4),
+          wddtw_g(0.005f), wddtw_w_max(1.0f), wddtw_distance(Distances::PHI_4),
+          twed_nu(0.692f), twed_lambda(2.378f), twed_distance(Distances::PHI_4),
+          lcss_epsilon(0.7f), lcss_delta(5.0f), lcss_distance(Distances::PHI_4),
+          frechet_distance(Distances::PHI_4), localWeights(Vec3D(1.4f, 1.0f, 1.0f)), msm_c(0.5f) {
         std::fill(selected_joints.begin(), selected_joints.end(), true);
         std::fill(joint_weights.begin(), joint_weights.end(), 1.0f);
     }

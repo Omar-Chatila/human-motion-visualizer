@@ -54,7 +54,8 @@ void TrajectoryAnalysisManager::performAnalysis() {
                                                           settings.twed_distance, settings.twed_nu,
                                                           settings.twed_lambda);
 
-    msm_alignment = AlgorithmExecutor::perform_MSM(v_in, v_ref, q_in, q_ref, e_in, e_ref, settings.dtw_distance);
+    msm_alignment = AlgorithmExecutor::perform_MSM(v_in, v_ref, q_in, q_ref, e_in, e_ref, settings.dtw_distance,
+                                                   settings.msm_c);
 
     algorithms_results[DTW] = std::get<0>(alignment) / normal;
     algorithms_results[SSC1_DTW] = std::get<float>(ssc1_alignment) / normal;

@@ -156,12 +156,14 @@ void ResultLayer::onRender() {
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
             if (ImGui::RadioButton(("##" + std::to_string(fileIndex)).c_str(), selectedFileIndex == fileIndex)) {
+                is_1NN = false;
                 selectedFileIndex = fileIndex;
                 data->bestMatch = data->motionFileProcessor->getTrajectoryAnalysisManager(
                     data->bestMatch->inputFile, info.reference);
                 pathCoordinates.clear();
                 data->mainLayerContext->reference_file = data->bestMatch->refFile;
                 data->mainLayerContext->input_file = data->bestMatch->inputFile;
+                data->mainLayerContext->mousePos = {0.0f, 0.0f};
                 precomputePathDeviation();
             }
             ImGui::SameLine();

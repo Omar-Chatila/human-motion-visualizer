@@ -13,6 +13,7 @@ ImGuiLayer::ImGuiLayer(Data *p_data) : data(p_data) {
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
     squat_sampleSize = this->data->squatsMotionInfo->size() - 15;
     taichi_sampleSize = this->data->taichiMotionInfo->size();
+    is_1NN = true;
     precomputePathDeviation();
 }
 
@@ -191,14 +192,6 @@ void ImGuiLayer::showCameraOptions() {
 }
 
 void ImGuiLayer::show_selectionTable() {
-    /*  Loading spinner example
-        const ImU32 col = ImGui::GetColorU32(ImGuiCol_ButtonHovered);
-        const ImU32 bg = ImGui::GetColorU32(ImGuiCol_Button);
-
-        ImGui::Spinner("##spinner", 15, 6, col);
-        ImGui::BufferingBar("##buffer_bar", 0.7f, ImVec2(400, 6), bg, col);
-        */
-
     // Options
     static ImGuiTableFlags flags =
             ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Hideable |
@@ -281,99 +274,108 @@ void ImGuiLayer::show_DTW_Options() {
             switch (selectedDtw) {
                 case 0: // Classic
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        DTW);
-                    this->data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = CLASSIC;
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            DTW);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
                 break;
                 case 3: // SSC1_DTW
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        SSC1_DTW);
-                    this->data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = SSC1DTW;
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            SSC1_DTW);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
                 break;
                 case 4: // SSC2_DTW
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        SSC2_DTW);
-                    this->data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = SSC2DTW;
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            SSC2_DTW);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
                 break;
                 case 5: // LW_DTW
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        LW_DTW);
-                    this->data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
                     this->data->mainLayerContext->dtwVariant = LWDTW;
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            LW_DTW);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
                 break;
                 case 1: // Weighted
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        WDTW);
                     this->data->mainLayerContext->dtwVariant = WEIGHTED;
-                    data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            WDTW);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
                 break;
                 case 2: // Weighted Derivative
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        WDDTW);
                     this->data->mainLayerContext->dtwVariant = WEIGHTED_DERIVATIVE;
-                    data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            WDDTW);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
                 break;
                 case 6: // LCDFM
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        LC_FRECHET);
                     this->data->mainLayerContext->dtwVariant = LC_DFM;
-                    data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            LC_FRECHET);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
                 break;
                 case 7: // MSM
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        MSM);
                     this->data->mainLayerContext->dtwVariant = MSMV;
-                    data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            MSM);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
                 break;
                 case 8: // TWED
                 {
-                    auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
-                        TWED);
                     this->data->mainLayerContext->dtwVariant = TWEDV;
-                    data->bestMatch = kNNResults.front();
-                    data->bestMatch->setSegmentsAndMatchings();
+                    if (is_1NN) {
+                        auto kNNResults = data->motionFileProcessor->getKClosestMatches(15, data->bestMatch->inputFile,
+                            TWED);
+                        data->bestMatch = kNNResults.front();
+                    }
                     data->mainLayerContext->mousePos = {0.0f, 0.0f};
                     precomputePathDeviation();
                 }
@@ -381,7 +383,8 @@ void ImGuiLayer::show_DTW_Options() {
             }
         }
         ImGui::PopItemWidth();
-
+        ImGui::SameLine();
+        ImGui::Checkbox("Best Match", &is_1NN);
         if (data->mainLayerContext->aligned) {
             ImGui::SameLine();
             ImGuiStyle *style = &ImGui::GetStyle();

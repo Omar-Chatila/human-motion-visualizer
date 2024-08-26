@@ -177,27 +177,27 @@ std::pair<float, std::vector<int> > AlgorithmExecutor::perform_MSM(const std::ve
                                                                    const std::vector<Quaternion_ *> &q_ref,
                                                                    const std::vector<EulerAngles *> &e_in,
                                                                    const std::vector<EulerAngles *> &e_ref,
-                                                                   Distances dist) {
+                                                                   Distances dist, float c) {
     if (isEulerFunction(dist)) {
         return {};
     }
     if (isQuaternionFunction(dist)) {
-        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, selectFunctions[dist]);
+        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, selectFunctions[dist], 0.5f);
         const auto path = MSM::getAlignment(q_in.size(), q_ref.size(), matrix);
         return {cost, path};
     }
 
     if (isQuaternionFunctionWeighted(dist)) {
-        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, weightFunctions[dist - 4]);
+        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, weightFunctions[dist - 4], 0.5f);
         const auto path = MSM::getAlignment(q_in.size(), q_ref.size(), matrix);
         return {cost, path};
     }
     if (isVectorFunction(dist)) {
-        const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, selectVecFunctions[dist - 8]);
+        const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, selectVecFunctions[dist - 8], 0.5f);
         const auto path = MSM::getAlignment(v_in.size(), v_ref.size(), matrix);
         return {cost, path};
     }
-    const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, weightVecFunctions[dist - 18]);
+    const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, weightVecFunctions[dist - 18], 0.5f);
     const auto path = MSM::getAlignment(v_in.size(), v_ref.size(), matrix);
     return {cost, path};
 }

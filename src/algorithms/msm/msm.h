@@ -59,28 +59,28 @@ public:
                                                 const std::vector<Vec3D *> &refF,
                                                 const std::function<float(const Vec3D *, const Vec3D *,
                                                                           const std::array<bool, JOINT_COUNT> &
-                                                                          selectedJ)> &func);
+                                                                          selectedJ)> &func, float c);
 
     static std::pair<float, int *> MSM_Distance(const std::vector<Vec3D *> &inpF,
                                                 const std::vector<Vec3D *> &refF,
                                                 std::function<float(const Vec3D *, const Vec3D *,
                                                                     const std::array<float, JOINT_COUNT> &
-                                                                    selectedJ)> &func);
+                                                                    selectedJ)> &func, float c);
 
     static std::pair<float, int *> MSM_Distance(const std::vector<Quaternion_ *> &inpF,
                                                 const std::vector<Quaternion_ *> &refF,
                                                 std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                                     const std::array<bool, JOINT_COUNT> &
-                                                                    selectedJ)> &func);
+                                                                    selectedJ)> &func, float c);
 
     static std::pair<float, int *> MSM_Distance(const std::vector<Quaternion_ *> &inpF,
                                                 const std::vector<Quaternion_ *> &refF,
                                                 std::function<float(const Quaternion_ *, const Quaternion_ *,
                                                                     const std::array<float, JOINT_COUNT> &
-                                                                    selectedJ)> &func);
+                                                                    selectedJ)> &func, float c);
 
     static std::pair<float, int *> MSM_Distance(const std::vector<EulerAngles *> &inpF,
-                                                const std::vector<EulerAngles *> &refF, bool weighted);
+                                                const std::vector<EulerAngles *> &refF, bool weighted, float c);
 
     static std::vector<int> getAlignment(int n, int m, const int Traceback[]);
 };

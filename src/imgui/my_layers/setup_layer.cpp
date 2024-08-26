@@ -309,6 +309,11 @@ void SetupLayer::showAlgorithmSettings() {
             settings.frechet_distance = static_cast<Distances>(frechet_distanceMetric + selectMode * 4);
         else
             settings.frechet_distance = static_cast<Distances>(8 + frechet_distanceMetric + selectMode * 10);
+
+        // LCSS
+        ImGui::Separator();
+        ImGui::Text("MSM Settings");
+        ImGui::SliderFloat("c##msm", &settings.msm_c, 0.0f, 1.0f);
         ImGui::EndChild();
     }
 }

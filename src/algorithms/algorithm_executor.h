@@ -84,7 +84,7 @@ public:
     perform_MSM(const std::vector<Vec3D *> &v_in, const std::vector<Vec3D *> &v_ref,
                 const std::vector<Quaternion_ *> &q_in, const std::vector<Quaternion_ *> &q_ref,
                 const std::vector<EulerAngles *> &e_in, const std::vector<EulerAngles *> &e_ref,
-                Distances dist);
+                Distances dist, float c);
 };
 
 #endif
