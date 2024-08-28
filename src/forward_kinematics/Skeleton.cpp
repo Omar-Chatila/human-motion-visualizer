@@ -19,7 +19,7 @@
 //== IMPLEMENTATION ===========================================================
 
 Skeleton::Skeleton()
-    : selected_joint_(-1) {
+        : selected_joint_(-1) {
     // init shaders
 }
 
@@ -36,10 +36,10 @@ Skeleton::~Skeleton() {
 void Skeleton::init() {
     bim::BIM_file file;
     std::filesystem::path currentPath = std::filesystem::current_path();
-    std::filesystem::path filePath = currentPath / "../src/forward_kinematics/mario.bim";
+    std::filesystem::path filePath = currentPath / "../resources/mario.bim";
 
     if (!file.read(filePath.string().c_str())) {
-        std::cerr << "Failed to load animation file." << std::endl;
+        std::cerr << "Failed to load BIM file." << std::endl;
         return;
     }
 
@@ -59,7 +59,7 @@ void Skeleton::init() {
         } else {
             lcl_transform = mat4::identity();
             std::cerr << "bim_skeleton_to_skeleton(): Transform has wrong size"
-                    << std::endl;
+                      << std::endl;
         }
 
         joint = new Joint_(file.skeleton_.joints_[i].c_str(), lcl_transform);

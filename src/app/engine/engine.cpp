@@ -100,20 +100,22 @@ int Renderer::display() {
     Shader_ floorShader(floor_vertex_shader_path, floor_fragment_shader_path); // New shader for the floor
     Shader_ backgroundShader(background_vertex_shader_path, background_fragment_shader_path);
 
+
     // Create a sphere
     Sphere sphere(0.04f, 256, 128);
 
+    std::cout << "Shaders loaded" << std::endl;
     // Background vertices (quad covering the entire screen)
     // Add a depth value of 1.0f to push the background to the furthest depth.
     float backgroundVertices[] = {
-        // positions         // texture coords
-        -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
-        -1.0f, -1.0f, 1.0f, 0.0f, 0.0f,
-        1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
+            // positions         // texture coords
+            -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+            -1.0f, -1.0f, 1.0f, 0.0f, 0.0f,
+            1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
 
-        -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
-        1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
-        1.0f, 1.0f, 1.0f, 1.0f, 1.0f
+            -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+            1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
+            1.0f, 1.0f, 1.0f, 1.0f, 1.0f
     };
 
 
@@ -133,6 +135,7 @@ int Renderer::display() {
     } else {
         std::cerr << "Failed to load background image" << std::endl;
     }
+
 
     stbi_image_free(bgImageData);
 
@@ -159,18 +162,19 @@ int Renderer::display() {
 
     glBindVertexArray(0);
 
+    std::cout << "Background image loaded" << std::endl;
 
     // Create floor vertex data
     float floorVertices[] = {
-        // positions          // normals      // texture coords
-        -3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-        3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-        3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-        -3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
+            // positions          // normals      // texture coords
+            -3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+            3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+            3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+            -3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
     };
     unsigned int floorIndices[] = {
-        0, 1, 2,
-        0, 2, 3
+            0, 1, 2,
+            0, 2, 3
     };
 
     unsigned int floorVAO, floorVBO, floorEBO;
@@ -216,9 +220,10 @@ int Renderer::display() {
     int lastRefIndex = -1;
 
     while (!glfwWindowShouldClose(window)) {
-        int width = 1920;
-        int height = 1080;
-        glfwGetWindowSize(window, &width, &height);
+        const GLFWvidmode *mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+        int window_width = mode->width;
+        int window_height = mode->height;
+        glfwGetWindowSize(window, &window_width, &window_height);
         glfwSwapInterval(data->mainLayerContext->vsync);
 
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)

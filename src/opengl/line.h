@@ -18,23 +18,23 @@ public:
     Line(glm::vec3 start, glm::vec3 end) {
         startPoint = start;
         endPoint = end;
-        lineColor = glm::vec3(1,1,1);
+        lineColor = glm::vec3(0.95294117, 0.898039, 0.670588);
         MVP = glm::mat4(1.0f);
 
         const char *vertexShaderSource = "#version 330 core\n"
-            "layout (location = 0) in vec3 aPos;\n"
-            "uniform mat4 MVP;\n"
-            "void main()\n"
-            "{\n"
-            "   gl_Position = MVP * vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-            "}\0";
+                                         "layout (location = 0) in vec3 aPos;\n"
+                                         "uniform mat4 MVP;\n"
+                                         "void main()\n"
+                                         "{\n"
+                                         "   gl_Position = MVP * vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+                                         "}\0";
         const char *fragmentShaderSource = "#version 330 core\n"
-            "out vec4 FragColor;\n"
-            "uniform vec3 color;\n"
-            "void main()\n"
-            "{\n"
-            "   FragColor = vec4(color, 1.0f);\n"
-            "}\n\0";
+                                           "out vec4 FragColor;\n"
+                                           "uniform vec3 color;\n"
+                                           "void main()\n"
+                                           "{\n"
+                                           "   FragColor = vec4(color, 1.0f);\n"
+                                           "}\n\0";
 
         // vertex shader
         int vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -76,10 +76,10 @@ public:
         glDeleteShader(fragmentShader);
 
         vertices = {
-             start.x, start.y, start.z,
-             end.x, end.y, end.z,
+                start.x, start.y, start.z,
+                end.x, end.y, end.z,
         };
-        
+
         glGenVertexArrays(1, &VAO);
         glGenBuffers(1, &VBO);
         glBindVertexArray(VAO);
@@ -87,11 +87,11 @@ public:
         glBindBuffer(GL_ARRAY_BUFFER, VBO);
         glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
 
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *) 0);
         glEnableVertexAttribArray(0);
 
-        glBindBuffer(GL_ARRAY_BUFFER, 0); 
-        glBindVertexArray(0); 
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glBindVertexArray(0);
     }
 
     int setLineWidth(float width) {

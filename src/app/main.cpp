@@ -2,7 +2,7 @@
 #include "motion_file_processor.h"
 #include "data.h"
 #include "../tests/tests.h"
-#include "AnalysisScript.h"
+//#include "AnalysisScript.h"
 #include <chrono>
 #include "fft_example.h"
 
@@ -12,8 +12,7 @@ const char *DEFAULT_FILE =
         c_activity == SQUATS ? "fb_21_pre_splitted_5.txt" : "mr_15_annotated_Tai_Chi_Push_003_annotated.txt";
 
 int main(int argc, char *argv[]) {
-    10,
-            ios_base::sync_with_stdio(false);
+    ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 
     //fft_example();

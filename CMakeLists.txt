@@ -3,16 +3,13 @@ project(DistanceMeasuresHMT)
 
 set(CMAKE_CXX_STANDARD 23)
 
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MT")
+
 # Add -O3 optimization flag
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
 
 # Find and include Google Benchmark
 find_package(benchmark REQUIRED)
-
-# Add the filesystem library for GCC and Clang
-if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -lstdc++fs")
-endif ()
 
 add_subdirectory(lib/glm)
 add_subdirectory(lib/glfw-3.4)
@@ -70,7 +67,6 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 # Specify include directories
 target_include_directories(${PROJECT_NAME} PUBLIC
         include/
-        include/GLFW/glfw3native.h
         include/GLFW/
         include/imgui/
         include/Eigen/
@@ -95,11 +91,10 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         src/parsing/
         src/misc/
         src/forward_kinematics/
-        ${ARMADILLO_INCLUDE_DIRS}
 )
 
 # Link against libraries
-target_link_libraries(${PROJECT_NAME} PRIVATE ${ARMADILLO_LIBRARIES} glfw OpenGL::GL GLEW::GLEW imgui ${CMAKE_DL_LIBS} benchmark::benchmark)
+target_link_libraries(${PROJECT_NAME} PRIVATE glfw OpenGL::GL imgui ${CMAKE_DL_LIBS} benchmark::benchmark)
 
 add_library(imgui STATIC
         # Main Imgui files
@@ -128,13 +123,34 @@ target_link_libraries(imgui
 # pmp
 ##############################################################################
 
-# Find FFTW
-find_package(FFTW3 REQUIRED)
+# Set GLFW to build as a static library
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)  # Build GLFW as static
 
-# Include directories
-include_directories(${FFTW3_INCLUDE_DIRS})
+# Link the static GLFW library to your project
+target_link_libraries(${PROJECT_NAME} PRIVATE glfw)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE ${FFTW3_LIBRARIES})
+# Additional link settings (OpenGL, GLEW, etc.)
+target_link_libraries(${PROJECT_NAME} PRIVATE OpenGL::GL glew ${CMAKE_DL_LIBS})
+
+
+# Define the GLEW static library
+set(GLEW_SOURCE_DIR "include/glew")
+include_directories(${GLEW_SOURCE_DIR}/include)
+add_definitions(-DGLEW_STATIC)
+add_library(glew STATIC
+        ${GLEW_SOURCE_DIR}/src/glew.c
+        ${GLEW_SOURCE_DIR}/include
+)
+
+# Link the static GLEW library to your project
+target_link_libraries(${PROJECT_NAME} PRIVATE glew)
+
+# Additional necessary libraries
+target_link_libraries(${PROJECT_NAME} PRIVATE ${CMAKE_DL_LIBS})
+
 
 set(PMP_SOURCE_DIR "include/pmp")
 include_directories(include)
@@ -146,10 +162,6 @@ target_include_directories(imgui PUBLIC include/imgui/)
 # Link against OpenGL libraries
 find_package(OpenGL REQUIRED)
 target_link_libraries(${PROJECT_NAME} PRIVATE OpenGL::GL)
-
-# Link against GLEW
-find_package(GLEW REQUIRED)
-target_link_libraries(${PROJECT_NAME} PRIVATE GLEW::GLEW)
 
 # Link ImGui to the main project
 target_link_libraries(${PROJECT_NAME} PRIVATE imgui)

@@ -29,9 +29,7 @@ void BenchmarkLayer::onRender() {
 }
 
 void BenchmarkLayer::setResults() {
-    std::string currentFilePath = __FILE__;
-    std::string directoryPath = currentFilePath.substr(0, currentFilePath.find_last_of("\\/"));
-    std::string resultsFilePath = directoryPath + "/results.txt";
+    std::string resultsFilePath = "../resources/results.txt";
     auto entries = algoResult(resultsFilePath.c_str());
     this->averagedResults = organizeAndAverageResults(entries);
 }
