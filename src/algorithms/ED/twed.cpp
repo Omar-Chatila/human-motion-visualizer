@@ -177,23 +177,23 @@ float *EditDistance::twed(const std::vector<EulerAngles *> &inpF, const std::vec
         for (unsigned int j = 1; j < arr2_lgt; j++) {
             float del_a = D[INDEX(i - 1, j)]
                           + (weighted
-                             ? ea_phi_1_w(inpF[i - 1], inpF[i], JOINT_WEIGHTS)
-                             : ea_phi_1(inpF[i - 1], inpF[i], JOINT_SELECTION))
+                                 ? ea_phi_1_w(inpF[i - 1], inpF[i], JOINT_WEIGHTS)
+                                 : ea_phi_1(inpF[i - 1], inpF[i], JOINT_SELECTION))
                           + nu
                           + lambda;
             float del_b = D[INDEX(i, j - 1)]
                           + (weighted
-                             ? ea_phi_1_w(refF[j - 1], refF[j], JOINT_WEIGHTS)
-                             : ea_phi_1(refF[j - 1], refF[j], JOINT_SELECTION))
+                                 ? ea_phi_1_w(refF[j - 1], refF[j], JOINT_WEIGHTS)
+                                 : ea_phi_1(refF[j - 1], refF[j], JOINT_SELECTION))
                           + nu
                           + lambda;
             float match = D[INDEX(i - 1, j - 1)]
                           + (weighted
-                             ? ea_phi_1_w(inpF[i], refF[j], JOINT_WEIGHTS)
-                             : ea_phi_1(inpF[i], refF[j], JOINT_SELECTION))
+                                 ? ea_phi_1_w(inpF[i], refF[j], JOINT_WEIGHTS)
+                                 : ea_phi_1(inpF[i], refF[j], JOINT_SELECTION))
                           + (weighted
-                             ? ea_phi_1_w(inpF[i - 1], refF[j - 1], JOINT_WEIGHTS)
-                             : ea_phi_1(inpF[i - 1], refF[j - 1], JOINT_SELECTION))
+                                 ? ea_phi_1_w(inpF[i - 1], refF[j - 1], JOINT_WEIGHTS)
+                                 : ea_phi_1(inpF[i - 1], refF[j - 1], JOINT_SELECTION))
                           + 2 * nu * (std::fabs((float) i / (float) arr1_lgt - (float) j / (float) arr2_lgt));
 
             D[INDEX(i, j)] = std::min({match, del_a, del_b});
@@ -202,7 +202,7 @@ float *EditDistance::twed(const std::vector<EulerAngles *> &inpF, const std::vec
     return D;
 }
 
-std::pair<float, vector<int>> EditDistance::get_path_and_cost(const float *D, const int arr1_lgt, const int arr2_lgt) {
+std::pair<float, vector<int> > EditDistance::get_path_and_cost(float *D, const int arr1_lgt, const int arr2_lgt) {
     int i = arr1_lgt - 1;
     int j = arr2_lgt - 1;
     float cost = D[INDEX(i, j)];
@@ -218,17 +218,21 @@ std::pair<float, vector<int>> EditDistance::get_path_and_cost(const float *D, co
         auto c2 = D[c2_ind];
         auto c3 = D[c3_ind];
 
-        if (c1 <= c2 && c1 <= c3) {     // Keep data points in both time series
+        if (c1 <= c2 && c1 <= c3) {
+            // Keep data points in both time series
             i = i - 1;
             j = j - 1;
-        } else if (c2 <= c3) {          // Deletion in A
+        } else if (c2 <= c3) {
+            // Deletion in A
             i = i - 1;
-        } else {                        // Deletion in B
+        } else {
+            // Deletion in B
             j = j - 1;
         }
     }
     path.push_back(INDEX(0, 0));
     assert(path.back() >= 0);
     std::ranges::reverse(path);
+    free(D);
     return {cost, path};
 }

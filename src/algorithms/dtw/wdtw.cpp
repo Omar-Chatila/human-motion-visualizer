@@ -274,6 +274,14 @@ float *Dtw::wddtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<
             S[i * (m + 1) + j] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
     }
+    for (const auto array: inp_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
+    }
+    for (const auto array: ref_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
+    }
     return S;
 }
 
@@ -309,6 +317,14 @@ float *Dtw::wddtw(const std::vector<Quaternion_ *> &inp_traj, const std::vector<
                          func(inp_traj_copy[i - 1], ref_traj_copy[j - 1], AlgoSettings::getInstance().joint_weights);
             S[i * (m + 1) + j] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
+    }
+    for (const auto array: inp_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
+    }
+    for (const auto array: ref_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
     }
     return S;
 }
@@ -346,6 +362,14 @@ float *Dtw::wddtw(const std::vector<Vec3D *> &inp_traj, const std::vector<Vec3D 
             S[i * (m + 1) + j] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
     }
+    for (const auto array: inp_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
+    }
+    for (const auto array: ref_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
+    }
     return S;
 }
 
@@ -381,6 +405,14 @@ float *Dtw::wddtw(const std::vector<Vec3D *> &inp_traj, const std::vector<Vec3D 
                          func(inp_traj_copy[i - 1], ref_traj_copy[j - 1], AlgoSettings::getInstance().joint_weights);
             S[i * (m + 1) + j] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
+    }
+    for (const auto array: inp_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
+    }
+    for (const auto array: ref_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
     }
     return S;
 }
@@ -441,9 +473,22 @@ float *Dtw::wddtw(const std::vector<EulerAngles *> &inp_traj, const std::vector<
         for (int j = 1; j <= m; ++j) {
             float weight = MLWF(i, j, g, w_max, m_c, ratio);
             float cost = weight *
-                         (weighted ? EULER_FUNC_W(i - 1, j - 1) : EULER_FUNC_S(i - 1, j - 1));
+                         (weighted
+                              ? ea_phi_1(inp_traj_copy[i - 1], ref_traj_copy[j - 1],
+                                         AlgoSettings::getInstance().selected_joints)
+                              : ea_phi_1_w(inp_traj_copy[i - 1], ref_traj_copy[j - 1],
+                                           AlgoSettings::getInstance().joint_weights));
             S[i * (m + 1) + j] = cost + std::min({S[ABOVE_INDEX], S[LEFT_INDEX], S[DIAG_LEFT_INDEX]});
         }
+    }
+
+    for (const auto array: inp_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
+    }
+    for (const auto array: ref_traj_copy) {
+        free(array);
+        inp_traj_copy.clear();
     }
     return S;
 }

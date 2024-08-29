@@ -81,7 +81,7 @@ public:
     twed(const std::vector<EulerAngles *> &inpF, const std::vector<EulerAngles *> &refF, float nu, float lambda,
          bool weighted);
 
-    static std::pair<float, std::vector<int> > get_path_and_cost(const float *D, int n, int m);
+    static std::pair<float, std::vector<int> > get_path_and_cost(float *D, int n, int m);
 };
 
 #endif

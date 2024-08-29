@@ -221,7 +221,7 @@ std::vector<Vec3D *> Dtw::deep_copy(const std::vector<Vec3D *> &original) {
     for (auto *q: original) {
         auto *joints = (Vec3D *) (malloc(JOINT_COUNT * sizeof(Vec3D)));
         for (int i = 0; i < JOINT_COUNT; i++) {
-            joints[i] = new Vec3D(q[i]);
+            joints[i] = Vec3D(q[i]);
         }
         copy.push_back(joints);
     }
@@ -234,7 +234,7 @@ std::vector<Quaternion_ *> Dtw::deep_copy(const std::vector<Quaternion_ *> &orig
     for (auto *q: original) {
         auto *joints = (Quaternion_ *) (malloc(JOINT_COUNT * sizeof(Quaternion_)));
         for (int i = 0; i < JOINT_COUNT; i++) {
-            joints[i] = new Quaternion_(q[i]);
+            joints[i] = Quaternion_(q[i]);
         }
         copy.push_back(joints);
     }
@@ -247,7 +247,7 @@ std::vector<EulerAngles *> Dtw::deep_copy(const std::vector<EulerAngles *> &orig
     for (auto *q: original) {
         auto *joints = (EulerAngles *) (malloc(JOINT_COUNT * sizeof(EulerAngles)));
         for (int i = 0; i < JOINT_COUNT; i++) {
-            joints[i] = new EulerAngles(q[i]);
+            joints[i] = EulerAngles(q[i]);
         }
         copy.push_back(joints);
     }

@@ -182,22 +182,22 @@ std::pair<float, std::vector<int> > AlgorithmExecutor::perform_MSM(const std::ve
         return {};
     }
     if (isQuaternionFunction(dist)) {
-        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, selectFunctions[dist], 0.5f);
+        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, selectFunctions[dist], c);
         const auto path = MSM::getAlignment(q_in.size(), q_ref.size(), matrix);
         return {cost, path};
     }
 
     if (isQuaternionFunctionWeighted(dist)) {
-        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, weightFunctions[dist - 4], 0.5f);
+        const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, weightFunctions[dist - 4], c);
         const auto path = MSM::getAlignment(q_in.size(), q_ref.size(), matrix);
         return {cost, path};
     }
     if (isVectorFunction(dist)) {
-        const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, selectVecFunctions[dist - 8], 0.5f);
+        const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, selectVecFunctions[dist - 8], c);
         const auto path = MSM::getAlignment(v_in.size(), v_ref.size(), matrix);
         return {cost, path};
     }
-    const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, weightVecFunctions[dist - 18], 0.5f);
+    const auto &[cost, matrix] = MSM::MSM_Distance(v_in, v_ref, weightVecFunctions[dist - 18], c);
     const auto path = MSM::getAlignment(v_in.size(), v_ref.size(), matrix);
     return {cost, path};
 }
@@ -220,8 +220,8 @@ AlgorithmExecutor::perform_SSC1_DTW(const std::vector<Vec3D *> &v_in, const std:
         c_matrix = Dtw::ss1_dtw(v_in, v_ref, selectVecFunctions[dist - 8]);
     else
         c_matrix = Dtw::ss1_dtw(v_in, v_ref, weightVecFunctions[dist - 18]);
-    auto pair = Dtw::get_cost_and_alignment_ss1(c_matrix, inp_traj.size(), ref_traj.size());
-    return {pair.first, pair.second, c_matrix};
+    auto [cost, alignment] = Dtw::get_cost_and_alignment_ss1(c_matrix, inp_traj.size(), ref_traj.size());
+    return {cost, alignment, c_matrix};
 }
 
 std::tuple<float, std::vector<int>, float *>
@@ -264,6 +264,6 @@ AlgorithmExecutor::perform_LW_DTW(const std::vector<Vec3D *> &v_in, const std::v
     else
         c_matrix = Dtw::local_weights_dtw(v_in, v_ref, weightVecFunctions[dist - 18], localWeights);
 
-    auto pair = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
-    return {pair.first, pair.second, c_matrix};
+    auto [costLW, alignmentLW] = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
+    return {costLW, alignmentLW, c_matrix};
 }
