@@ -150,8 +150,6 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
-    std::cout << cost << " - ";
-    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
     return result;
 }
 
@@ -174,8 +172,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple result = {cost, path, G};
-    std::cout << cost << " - ";
-    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
+    
     return result;
 }
 
@@ -193,8 +190,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
-    std::cout << cost << " - ";
-    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
+    
     return result;
 }
 
@@ -217,8 +213,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple result = {cost, path, G};
-    std::cout << cost << " - ";
-    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
+    
     return result;
 }
 
@@ -242,8 +237,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
-    std::cout << cost << " - ";
-    std::cout << path.size() << " - n: " << n << " - m: " << m << std::endl;
+    
     return result;
 }
 

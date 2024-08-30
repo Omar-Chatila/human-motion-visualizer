@@ -12,45 +12,45 @@
 class MSM {
 private:
     static float C(const Vec3D *new_point, const Vec3D *x, const Vec3D *y, const std::function<float(
-                       const Vec3D *, const Vec3D *,
-                       const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float c = 0.5) {
+            const Vec3D *, const Vec3D *,
+            const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float c) {
         const float dist_new_x = func(new_point, x, JOINT_SELECTION);
         const float dist_new_y = func(new_point, y, JOINT_SELECTION);
         return c + std::min(dist_new_x, dist_new_y);
     }
 
     static float C(const Vec3D *new_point, const Vec3D *x, const Vec3D *y, const std::function<float(
-                       const Vec3D *, const Vec3D *,
-                       const std::array<float, JOINT_COUNT> &selectedJ)> &func, float c = 0.5) {
+            const Vec3D *, const Vec3D *,
+            const std::array<float, JOINT_COUNT> &selectedJ)> &func, float c) {
         const float dist_new_x = func(new_point, x, JOINT_WEIGHTS);
         const float dist_new_y = func(new_point, y, JOINT_WEIGHTS);
         return c + std::min(dist_new_x, dist_new_y);
     }
 
     static float C(const Quaternion_ *new_point, const Quaternion_ *x, const Quaternion_ *y, const std::function<float(
-                       const Quaternion_ *, const Quaternion_ *,
-                       const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float c = 0.5) {
+            const Quaternion_ *, const Quaternion_ *,
+            const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float c) {
         const float dist_new_x = func(new_point, x, JOINT_SELECTION);
         const float dist_new_y = func(new_point, y, JOINT_SELECTION);
         return c + std::min(dist_new_x, dist_new_y);
     }
 
     static float C(const Quaternion_ *new_point, const Quaternion_ *x, const Quaternion_ *y, const std::function<float(
-                       const Quaternion_ *, const Quaternion_ *,
-                       const std::array<float, JOINT_COUNT> &selectedJ)> &func, float c = 0.5) {
+            const Quaternion_ *, const Quaternion_ *,
+            const std::array<float, JOINT_COUNT> &selectedJ)> &func, float c) {
         const float dist_new_x = func(new_point, x, JOINT_WEIGHTS);
         const float dist_new_y = func(new_point, y, JOINT_WEIGHTS);
         return c + std::min(dist_new_x, dist_new_y);
     }
 
     static float C(const EulerAngles *new_point, const EulerAngles *x, const EulerAngles *y, bool weighted,
-                   float c = 0.5) {
+                   float c) {
         const float dist_new_x = weighted
-                                     ? ea_phi_1_w(new_point, x, JOINT_WEIGHTS)
-                                     : ea_phi_1(new_point, x, JOINT_SELECTION);
+                                 ? ea_phi_1_w(new_point, x, JOINT_WEIGHTS)
+                                 : ea_phi_1(new_point, x, JOINT_SELECTION);
         const float dist_new_y = weighted
-                                     ? ea_phi_1_w(new_point, y, JOINT_WEIGHTS)
-                                     : ea_phi_1(new_point, y, JOINT_SELECTION);
+                                 ? ea_phi_1_w(new_point, y, JOINT_WEIGHTS)
+                                 : ea_phi_1(new_point, y, JOINT_SELECTION);
         return c + std::min(dist_new_x, dist_new_y);
     }
 
@@ -84,4 +84,5 @@ public:
 
     static std::vector<int> getAlignment(int n, int m, const int Traceback[]);
 };
+
 #endif

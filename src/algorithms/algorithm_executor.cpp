@@ -92,31 +92,26 @@ AlgorithmExecutor::perform_TWED_Quat(const std::vector<Vec3D *> &v_in, const std
     if (isEulerFunction(type)) {
         float *D = EditDistance::twed(e_in, e_ref, nu, lambda, type == PHI_1_WEIGHTED);
         const auto &[cost, path] = EditDistance::get_path_and_cost(D, e_in.size(), e_ref.size());
-        free(D);
         return {cost, path};
     }
     if (isQuaternionFunction(type)) {
         float *D = EditDistance::twed(q_in, q_ref, nu, lambda, selectFunctions[type]);
         const auto &[cost, path] = EditDistance::get_path_and_cost(D, q_in.size(), q_ref.size());
-        free(D);
         return {cost, path};
     }
     if (isQuaternionFunctionWeighted(type)) {
         float *D = EditDistance::twed(q_in, q_ref, nu, lambda, weightFunctions[type - 4]);
         const auto &[cost, path] = EditDistance::get_path_and_cost(D, q_in.size(), q_ref.size());
-        free(D);
         return {cost, path};
     }
     if (isVectorFunction(type)) {
         float *D = EditDistance::twed(v_in, v_ref, nu, lambda, selectVecFunctions[type - 8]);
         const auto &[cost, path] = EditDistance::get_path_and_cost(D, v_in.size(), v_ref.size());
-        free(D);
         return {cost, path};
     }
 
     float *D = EditDistance::twed(v_in, v_ref, nu, lambda, weightVecFunctions[type - 18]);
     const auto &[cost, path] = EditDistance::get_path_and_cost(D, v_in.size(), v_ref.size());
-    free(D);
     return {cost, path};
 }
 

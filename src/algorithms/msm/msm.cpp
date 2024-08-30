@@ -6,8 +6,8 @@
 std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
                                           const std::vector<Vec3D *> &refF,
                                           const std::function<float(
-                                              const Vec3D *, const Vec3D *,
-                                              const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float c) {
+                                                  const Vec3D *, const Vec3D *,
+                                                  const std::array<bool, JOINT_COUNT> &selectedJ)> &func, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -17,11 +17,11 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
     Cost[0] = func(inpF[0], refF[0], JOINT_SELECTION);
     Traceback[0] = 0;
     for (int i = 1; i < n; i++) {
-        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], func);
+        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], func, c);
         Traceback[i * m] = 1; // Up
     }
     for (int j = 1; j < m; j++) {
-        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], func);
+        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], func, c);
         Traceback[j] = 2; // Left
     }
 
@@ -29,8 +29,8 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
     for (int i = 1; i < n; i++) {
         for (int j = 1; j < m; j++) {
             const float d1 = Cost[(i - 1) * m + (j - 1)] + func(inpF[i], refF[j], JOINT_SELECTION);
-            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], func);
-            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], func);
+            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], func, c);
+            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], func, c);
 
             if (d1 <= d2 && d1 <= d3) {
                 Cost[i * m + j] = d1;
@@ -52,9 +52,9 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
 std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
                                           const std::vector<Vec3D *> &refF,
                                           std::function<float(
-                                              const Vec3D *, const Vec3D *,
-                                              const std::array<float, JOINT_COUNT> &
-                                              selectedJ)> &func, float c) {
+                                                  const Vec3D *, const Vec3D *,
+                                                  const std::array<float, JOINT_COUNT> &
+                                                  selectedJ)> &func, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -64,11 +64,11 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
     Cost[0] = func(inpF[0], refF[0], JOINT_WEIGHTS);
     Traceback[0] = 0;
     for (int i = 1; i < n; i++) {
-        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], func);
+        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], func, c);
         Traceback[i * m] = 1; // Up
     }
     for (int j = 1; j < m; j++) {
-        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], func);
+        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], func, c);
         Traceback[j] = 2; // Left
     }
 
@@ -76,8 +76,8 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
     for (int i = 1; i < n; i++) {
         for (int j = 1; j < m; j++) {
             const float d1 = Cost[(i - 1) * m + (j - 1)] + func(inpF[i], refF[j], JOINT_WEIGHTS);
-            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], func);
-            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], func);
+            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], func, c);
+            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], func, c);
 
             if (d1 <= d2 && d1 <= d3) {
                 Cost[i * m + j] = d1;
@@ -99,9 +99,9 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Vec3D *> &inpF,
 std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF,
                                           const std::vector<Quaternion_ *> &refF,
                                           std::function<float(
-                                              const Quaternion_ *, const Quaternion_ *,
-                                              const std::array<bool, JOINT_COUNT> &
-                                              selectedJ)> &func, float c) {
+                                                  const Quaternion_ *, const Quaternion_ *,
+                                                  const std::array<bool, JOINT_COUNT> &
+                                                  selectedJ)> &func, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -111,11 +111,11 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF
     Cost[0] = func(inpF[0], refF[0], JOINT_SELECTION);
     Traceback[0] = 0;
     for (int i = 1; i < n; i++) {
-        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], func);
+        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], func, c);
         Traceback[i * m] = 1; // Up
     }
     for (int j = 1; j < m; j++) {
-        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], func);
+        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], func, c);
         Traceback[j] = 2; // Left
     }
 
@@ -123,8 +123,8 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF
     for (int i = 1; i < n; i++) {
         for (int j = 1; j < m; j++) {
             const float d1 = Cost[(i - 1) * m + (j - 1)] + func(inpF[i], refF[j], JOINT_SELECTION);
-            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], func);
-            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], func);
+            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], func, c);
+            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], func, c);
 
             if (d1 <= d2 && d1 <= d3) {
                 Cost[i * m + j] = d1;
@@ -146,9 +146,9 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF
 std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF,
                                           const std::vector<Quaternion_ *> &refF,
                                           std::function<float(
-                                              const Quaternion_ *, const Quaternion_ *,
-                                              const std::array<float, JOINT_COUNT> &
-                                              selectedJ)> &func, float c) {
+                                                  const Quaternion_ *, const Quaternion_ *,
+                                                  const std::array<float, JOINT_COUNT> &
+                                                  selectedJ)> &func, float c) {
     const int n = inpF.size();
     const int m = refF.size();
     auto *Cost = static_cast<float *>(malloc(n * m * sizeof(float)));
@@ -158,11 +158,11 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF
     Cost[0] = func(inpF[0], refF[0], JOINT_WEIGHTS);
     Traceback[0] = 0;
     for (int i = 1; i < n; i++) {
-        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], func);
+        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], func, c);
         Traceback[i * m] = 1; // Up
     }
     for (int j = 1; j < m; j++) {
-        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], func);
+        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], func, c);
         Traceback[j] = 2; // Left
     }
 
@@ -170,8 +170,8 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<Quaternion_ *> &inpF
     for (int i = 1; i < n; i++) {
         for (int j = 1; j < m; j++) {
             const float d1 = Cost[(i - 1) * m + (j - 1)] + func(inpF[i], refF[j], JOINT_WEIGHTS);
-            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], func);
-            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], func);
+            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], func, c);
+            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], func, c);
 
             if (d1 <= d2 && d1 <= d3) {
                 Cost[i * m + j] = d1;
@@ -203,21 +203,20 @@ std::pair<float, int *> MSM::MSM_Distance(const std::vector<EulerAngles *> &inpF
     Cost[0] = weighted ? EULER_FUNC_W(0, 0) : EULER_FUNC_S(0, 0);
     Traceback[0] = 0;
     for (int i = 1; i < n; i++) {
-        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], weighted);
+        Cost[i * m] = Cost[(i - 1) * m] + C(inpF[i], inpF[i - 1], refF[0], weighted, c);
         Traceback[i * m] = 1; // Up
     }
     for (int j = 1; j < m; j++) {
-        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], weighted);
+        Cost[j] = Cost[j - 1] + C(refF[j], inpF[0], refF[j - 1], weighted, c);
         Traceback[j] = 2; // Left
     }
-
 
     // Main Loop
     for (int i = 1; i < n; i++) {
         for (int j = 1; j < m; j++) {
             const float d1 = Cost[(i - 1) * m + (j - 1)] + (weighted ? EULER_FUNC_W(i, j) : EULER_FUNC_S(i, j));
-            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], weighted);
-            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], weighted);
+            const float d2 = Cost[(i - 1) * m + j] + C(inpF[i], inpF[i - 1], refF[j], weighted, c);
+            const float d3 = Cost[i * m + (j - 1)] + C(refF[j], inpF[i], refF[j - 1], weighted, c);
 
             if (d1 <= d2 && d1 <= d3) {
                 Cost[i * m + j] = d1;

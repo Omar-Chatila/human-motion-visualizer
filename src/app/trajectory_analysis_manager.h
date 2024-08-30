@@ -26,7 +26,18 @@ enum Algorithm {
 };
 
 static const Algorithm AllAlgorithms[] = {
-    DTW,/*STANDARDIZED_DTW,*/WDTW, WDDTW, SSC1_DTW, SSC2_DTW, LW_DTW, LC_FRECHET, MSM, TWED, EDR, FRECHET, LCSS
+fix         DTW,
+        WDTW,
+        WDDTW,
+        SSC1_DTW,
+        SSC2_DTW,
+        LW_DTW,
+        LC_FRECHET,
+        MSM,
+        TWED,
+        EDR,
+        FRECHET,
+        LCSS
 };
 
 constexpr int MATCHING_COUNT = 9;
