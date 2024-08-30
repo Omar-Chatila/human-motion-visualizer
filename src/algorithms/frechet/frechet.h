@@ -78,6 +78,11 @@ public:
                                 const std::vector<EulerAngles *> &refF,
                                 std::function<float(const EulerAngles *, const EulerAngles *,
                                                     const std::array<float, JOINT_COUNT> &selectedJ)> &func);
+
+    static float *getCostMatrix(const std::vector<EulerAngles *> &inpF,
+                                const std::vector<EulerAngles *> &refF,
+                                std::function<float(const EulerAngles *, const EulerAngles *,
+                                                    const std::array<bool, JOINT_COUNT> &selectedJ)> &func);
 };
 
 

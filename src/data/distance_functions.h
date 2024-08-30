@@ -38,6 +38,10 @@ static std::function<float(const Quaternion_ *, const Quaternion_ *,
     q_phi_3,
     q_phi_4
 };
+
+static std::function eulerFunction = ea_phi_1;
+
+
 static std::function<float(const Quaternion_ *, const Quaternion_ *,
                            const std::array<float, JOINT_COUNT> &selectedJ)> weightFunctions[] = {
     q_phi_1_w,

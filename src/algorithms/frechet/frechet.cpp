@@ -172,7 +172,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple result = {cost, path, G};
-    
+
     return result;
 }
 
@@ -190,7 +190,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
-    
+
     return result;
 }
 
@@ -213,7 +213,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(c
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple result = {cost, path, G};
-    
+
     return result;
 }
 
@@ -237,7 +237,7 @@ std::tuple<float, std::vector<int>, float *> Frechet::locally_correct_matching(
     LCDFM frechet_matching(G, n, m);
     auto [path, cost] = frechet_matching.ComputeDiscreteLCFM();
     std::tuple<float, std::vector<int>, float *> result = {cost, path, G};
-    
+
     return result;
 }
 
@@ -306,6 +306,20 @@ float *Frechet::getCostMatrix(const std::vector<EulerAngles *> &inpF, const std:
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < m; ++j) {
             G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().joint_weights);
+        }
+    }
+    return G;
+}
+
+float *Frechet::getCostMatrix(const std::vector<EulerAngles *> &inpF, const std::vector<EulerAngles *> &refF,
+                              std::function<float(const EulerAngles *, const EulerAngles *,
+                                                  const std::array<bool, JOINT_COUNT> &selectedJ)> &func) {
+    const int n = inpF.size();
+    const int m = refF.size();
+    auto *G = static_cast<float *>(malloc(n * m * sizeof(float)));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            G[IDX(i, j)] = func(inpF[i], refF[j], AlgoSettings::getInstance().selected_joints);
         }
     }
     return G;

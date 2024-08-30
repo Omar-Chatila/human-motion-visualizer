@@ -7,22 +7,22 @@
 #include "fft_example.h"
 
 Data *Data::instance = nullptr;
-Activity c_activity = SQUATS;
+Activity DEFAULT_ACTIVITY = SQUATS;
 const char *DEFAULT_FILE =
-        c_activity == SQUATS ? "fb_21_pre_splitted_5.txt" : "mr_15_annotated_Tai_Chi_Push_003_annotated.txt";
+        DEFAULT_ACTIVITY == SQUATS ? "fb_21_pre_splitted_5.txt" : "mr_15_annotated_Tai_Chi_Push_003_annotated.txt";
 
-int main(int argc, char *argv[]) {
+int maingg(int argc, char *argv[]) {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    //runAnalysis();
-    //return 0;
+    runAnalysis();
+    return 0;
 
     // start time measurement
     std::chrono::time_point<std::chrono::system_clock> cpu_start = std::chrono::system_clock::now();
     std::cout << "Process all files..." << std::endl;
     // Parse all files
-    auto *motionFileProcessor = new MotionFileProcessor(c_activity);
+    auto *motionFileProcessor = new MotionFileProcessor(DEFAULT_ACTIVITY);
     motionFileProcessor->processAllFiles();
     std::chrono::time_point<std::chrono::system_clock> cpu_end = std::chrono::system_clock::now();
     auto cpu_total_time_ms = std::chrono::duration_cast<std::chrono::milliseconds>(cpu_end - cpu_start).count();
