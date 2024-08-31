@@ -657,4 +657,4 @@ BENCHMARK_REGISTER_F(MotionFileFixture, LCSS_Execution)
         ->Iterations(ITERATIONS);
 
 
-BENCHMARK_MAIN();
+//BENCHMARK_MAIN();

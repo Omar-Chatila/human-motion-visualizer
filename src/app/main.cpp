@@ -11,7 +11,7 @@ Activity DEFAULT_ACTIVITY = SQUATS;
 const char *DEFAULT_FILE =
         DEFAULT_ACTIVITY == SQUATS ? "fb_21_pre_splitted_5.txt" : "mr_15_annotated_Tai_Chi_Push_003_annotated.txt";
 
-int maingg(int argc, char *argv[]) {
+int main(int argc, char *argv[]) {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
 

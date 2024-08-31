@@ -35,7 +35,6 @@ inline map<Algorithm, string> algorithmMap = {
     {EDR, "EDR"},
     {FRECHET, "Frechet"},
     {LCSS, "LCSS"},
-    {MSM, "MSM"}
 };
 
 inline map<Distances, string> distanceMap = {
@@ -43,31 +42,32 @@ inline map<Distances, string> distanceMap = {
     {PHI_2, "PHI 2"},
     {PHI_3, "PHI 3"},
     {PHI_4, "PHI 4"},
-    /* {PHI_1_WEIGHTED,      "PHI 1 Weighted"},
-     {PHI_2_WEIGHTED,      "PHI 2 Weighted"},
-     {PHI_3_WEIGHTED,      "PHI 3 Weighted"},
-     {PHI_4_WEIGHTED,      "PHI 4 Weighted"}, */
+    {PHI_1_WEIGHTED, "PHI 1 Weighted"},
+    {PHI_2_WEIGHTED, "PHI 2 Weighted"},
+    {PHI_3_WEIGHTED, "PHI 3 Weighted"},
+    {PHI_4_WEIGHTED, "PHI 4 Weighted"},
     {EUCLID, "Euclid"},
     {MANHATTAN, "Manhattan"},
     {MINKOWSKI, "Minkowski"},
     {MAX_NORM, "Max Norm"},
     {MIN_DISTANCE, "Min Distance"},
     {CANBERRA, "Canberra"},
-    //{COS_SIMILARITY,      "Cosine Similarity"},
+    {COS_SIMILARITY, "Cosine Similarity"},
     {COS_DIST1, "Cosine Distance 1"},
-    // {COS_DIST2,           "Cosine Distance 2"},
-    // {HAMMING,             "Hamming"},
-    /*  {EUCLID_W,            "Euclid Weighted"},
-      {MANHATTAN_W,         "Manhattan Weighted"},
-      {MINKOWSKI_W,         "Minkowski Weighted"},
-      {MAX_NORM_W,          "Max Norm Weighted"},
-      {MIN_DISTANCE_W,      "Min Distance Weighted"},
-      {CANBERRA_W,          "Canberra Weighted"},
-      {COSINE_SIMILARITY_W, "Cosine Similarity Weighted"},
-      {COS_DISTANCE1_W,     "Cosine Distance 1 Weighted"},
-      {COS_DISTANCE2_W,     "Cosine Distance 2 Weighted"},
-      {HAMMING_W,           "Hamming Weighted"}*/
+    {COS_DIST2, "Cosine Distance 2"},
+    {HAMMING, "Hamming"},
+    {EUCLID_W, "Euclid Weighted"},
+    {MANHATTAN_W, "Manhattan Weighted"},
+    {MINKOWSKI_W, "Minkowski Weighted"},
+    {MAX_NORM_W, "Max Norm Weighted"},
+    {MIN_DISTANCE_W, "Min Distance Weighted"},
+    {CANBERRA_W, "Canberra Weighted"},
+    {COSINE_SIMILARITY_W, "Cosine Similarity Weighted"},
+    {COS_DISTANCE1_W, "Cosine Distance 1 Weighted"},
+    {COS_DISTANCE2_W, "Cosine Distance 2 Weighted"},
+    {HAMMING_W, "Hamming Weighted"}
 };
+
 
 static constexpr Distances AllFunctions[] = {
     PHI_1, PHI_2, PHI_3, PHI_4, PHI_1_WEIGHTED, PHI_2_WEIGHTED, PHI_3_WEIGHTED, PHI_4_WEIGHTED,
@@ -205,7 +205,7 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
     if (standard && dist != PHI_1) {
         inp_traj = inp_trajectories->get_normalized_Quaternion_s();
         ref_traj = ref_trajectories->get_normalized_Quaternion_s();
-    }
+    } else if (standard && dist == PHI_1) return;
 
     auto e_in = inp_trajectories->get_euler_trajectories();
     auto e_ref = ref_trajectories->get_euler_trajectories();
@@ -244,6 +244,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
             alignedSegments = calcSegmentsAligned(dtw_path, inputFrames, refFrames);
             calculateIntervals(alignedSegments, inAl, reAl);
             segmentScore = alignmentScore(inAl, reAl);
+            if (std::isnan(dtw_cost)) return;
+            if (std::isnan(segmentScore)) return;
             logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
                         algorithm] << ',' << distanceMap[dist]
                     << ',' << dtw_cost / normal
@@ -252,9 +254,9 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
         }
         break;
         case WDTW: {
-            float w_max = 1.0f;
             float *c_matrix;
             for (float g = 0.001f; g <= 0.005f; g += 0.001f) {
+                float w_max = 1.0f;
                 if (isEulerFunction(dist))
                     c_matrix = Dtw::wdtw(e_in, e_ref, dist == PHI_1_WEIGHTED, g, w_max);
                 else if (isQuaternionFunction(dist))
@@ -398,20 +400,19 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                 if (isEulerFunction(dist)) {
                     edr_cost = static_cast<float>(
                         EditDistance::edr(e_in, e_ref, epsilon, dist == PHI_1_WEIGHTED));
-                }
-                if (isQuaternionFunction(dist)) {
+                } else if (isQuaternionFunction(dist)) {
                     edr_cost = static_cast<float>(
                         EditDistance::edr(inp_traj, ref_traj, epsilon, selectFunctions[dist]));
-                }
-                if (isQuaternionFunctionWeighted(dist))
+                } else if (isQuaternionFunctionWeighted(dist))
                     edr_cost = static_cast<float>(
                         EditDistance::edr(inp_traj, ref_traj, epsilon, weightFunctions[dist - 4]));
-                if (isVectorFunction(dist))
+                else if (isVectorFunction(dist))
                     edr_cost = static_cast<float>(
                         EditDistance::edr(v_in, v_ref, epsilon, selectVecFunctions[dist - 8]));
                 else
                     edr_cost = static_cast<float>(EditDistance::edr(v_in, v_ref, epsilon,
                                                                     weightVecFunctions[dist - 18]));
+                if (std::isnan(edr_cost)) return;
                 logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
                             algorithm] << ','
                         << distanceMap[dist] << ','
@@ -442,13 +443,14 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                     }
                     const auto &[cost, path] = EditDistance::get_path_and_cost(
                         c_matrix, inp_traj.size(), ref_traj.size());
+                    twed_cost = cost;
                     alignedSegments = calcSegmentsAligned(path, inputFrames, refFrames);
                     calculateIntervals(alignedSegments, inAl, reAl);
                     segmentScore = alignmentScore(inAl, reAl);
                     logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' <<
                             algorithmMap[algorithm] << ','
                             << distanceMap[dist] << ','
-                            << cost / normal << ','
+                            << twed_cost / normal << ','
                             << segmentScore << ",N/A,N/A,N/A,N/A,N/A,N/A," << nu << "," << lambda << ",N/A,N/A,N/A," <<
                             subsetName << "," << st << '\n';
                 }
@@ -459,14 +461,15 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
             float f_cost;
             if (isEulerFunction(dist))
                 f_cost = Frechet::frechet(e_in, e_ref, false);
-            if (isQuaternionFunction(dist))
+            else if (isQuaternionFunction(dist))
                 f_cost = Frechet::frechet(inp_traj, ref_traj, selectFunctions[dist]);
-            if (isQuaternionFunctionWeighted(dist))
+            else if (isQuaternionFunctionWeighted(dist))
                 f_cost = Frechet::frechet(inp_traj, ref_traj, weightFunctions[dist - 4]);
-            if (isVectorFunction(dist))
+            else if (isVectorFunction(dist))
                 f_cost = Frechet::frechet(v_in, v_ref, selectVecFunctions[dist - 8]);
             else
                 f_cost = Frechet::frechet(v_in, v_ref, weightVecFunctions[dist - 18]);
+            if (std::isnan(f_cost)) return;
             logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
                         algorithm] << ',' << distanceMap[dist]
                     << ',' << f_cost
@@ -478,11 +481,11 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
             float f_cost;
             if (isEulerFunction(dist))
                 frechet_result = Frechet::locally_correct_matching(e_in, e_ref, dist == PHI_1_WEIGHTED);
-            if (isQuaternionFunction(dist))
+            else if (isQuaternionFunction(dist))
                 frechet_result = Frechet::locally_correct_matching(inp_traj, ref_traj, selectFunctions[dist]);
-            if (isQuaternionFunctionWeighted(dist))
+            else if (isQuaternionFunctionWeighted(dist))
                 frechet_result = Frechet::locally_correct_matching(inp_traj, ref_traj, weightFunctions[dist - 4]);
-            if (isVectorFunction(dist))
+            else if (isVectorFunction(dist))
                 frechet_result = Frechet::locally_correct_matching(v_in, v_ref, selectVecFunctions[dist - 8]);
             else
                 frechet_result = Frechet::locally_correct_matching(v_in, v_ref, weightVecFunctions[dist - 18]);
@@ -502,49 +505,46 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
         break;
         case LCSS: {
             float lcss_cost;
-            for (int stepEps = 3; stepEps <= 15; stepEps++) {
+            for (int stepEps = 1; stepEps <= 8; stepEps += 1) {
                 float epsilon = 0.1f * stepEps;
-                for (int stepD = 5; stepD <= 15; stepD++) {
+                for (int stepD = 10; stepD <= 50; stepD += 10) {
                     auto delta = static_cast<float>(stepD);
                     if (isEulerFunction(dist))
                         lcss_cost = LCSS::lcss(e_in, e_ref, epsilon, delta, dist == PHI_1_WEIGHTED);
-                    if (isQuaternionFunction(dist))
+                    else if (isQuaternionFunction(dist))
                         lcss_cost = LCSS::lcss(inp_traj, ref_traj, epsilon, delta, selectFunctions[dist]);
-                    if (isQuaternionFunctionWeighted(dist))
+                    else if (isQuaternionFunctionWeighted(dist))
                         lcss_cost = LCSS::lcss(inp_traj, ref_traj, epsilon, delta, weightFunctions[dist - 4]);
-                    if (isVectorFunction(dist))
+                    else if (isVectorFunction(dist))
                         lcss_cost = LCSS::lcss(v_in, v_ref, epsilon, delta, selectVecFunctions[dist - 8]);
                     else
                         lcss_cost = LCSS::lcss(v_in, v_ref, epsilon, delta, weightVecFunctions[dist - 18]);
 
+                    if (std::isnan(lcss_cost)) return;
                     logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' <<
                             algorithmMap[algorithm] << ','
                             << distanceMap[dist] << ','
-                            << lcss_cost / static_cast<float>((static_cast<float>(N), static_cast<float>(M))) << ','
-                            << segmentScore << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A," << epsilon << ',' << delta << ',' <<
-                            "N/A," <<
-                            subsetName
-                            << "," << st << '\n';
+                            << (lcss_cost) <<
+                            ','
+                            << "N/A" << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A," << epsilon << ',' << delta << ',' <<
+                            "N/A," << subsetName << "," << st << '\n';
                 }
             }
         }
         break;
         case MSM: {
-            for (int c = 0.0f; c <= 2.0f; c += 0.1f) {
+            for (float c = 0.0f; c <= 2.1f; c += 0.3f) {
                 float msm_cost;
                 vector<int> msm_path;
                 std::pair<float, int *> pair;
                 int *msm_costs;
                 if (isEulerFunction(dist)) {
-                }
-                if (isQuaternionFunction(dist)) {
+                    pair = MSM::MSM_Distance(e_in, e_ref, false, c);
+                } else if (isQuaternionFunction(dist)) {
                     pair = MSM::MSM_Distance(inp_traj, ref_traj, selectFunctions[dist], c);
-                }
-
-                if (isQuaternionFunctionWeighted(dist)) {
+                } else if (isQuaternionFunctionWeighted(dist)) {
                     pair = MSM::MSM_Distance(inp_traj, ref_traj, weightFunctions[dist - 4], c);
-                }
-                if (isVectorFunction(dist)) {
+                } else if (isVectorFunction(dist)) {
                     pair = MSM::MSM_Distance(v_in, v_ref, selectVecFunctions[dist - 8], c);
                 } else {
                     pair = MSM::MSM_Distance(v_in, v_ref, weightVecFunctions[dist - 18], c);
@@ -554,9 +554,11 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                 alignedSegments = calcSegmentsAligned(msm_path, inputFrames, refFrames);
                 calculateIntervals(alignedSegments, inAl, reAl);
                 segmentScore = alignmentScore(inAl, reAl);
+                if (std::isnan(msm_cost)) return;
+                if (std::isnan(segmentScore)) return;
                 logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
                             algorithm] << ',' << distanceMap[dist]
-                        << ',' << msm_cost
+                        << ',' << (msm_cost / normal)
                         << ',' << segmentScore
                         << ",N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A" << "," << c << "," << subsetName << "," << st <<
                         '\n';
@@ -573,14 +575,14 @@ inline void processInput(const string &inputFile, int tn) {
         for (int k = 0; k <= 1; ++k) {
             bool standard = k == 0;
             for (const auto algorithm: AllAlgorithms) {
-                if (!(algorithm == DTW || algorithm == FRECHET || algorithm == LCSS))
+                if (algorithm != LCSS)
+                    // !(algorithm == DTW || algorithm == FRECHET || algorithm == MSM || algorithm == LCSS))
                     continue;
                 for (int j = 0; j < jointSubSets.size(); j++) {
                     auto &jointSelection = jointSubSets[j];
                     AlgoSettings::getInstance().selected_joints = jointSelection;
                     for (const auto distFunc: AllFunctions) {
-                        if (distFunc >= PHI_1_WEIGHTED && distFunc <= PHI_4_WEIGHTED || distFunc == HAMMING ||
-                            distFunc == COS_DIST2 || distFunc == COS_SIMILARITY || distFunc >= EUCLID_W)
+                        if (distFunc >= PHI_1_WEIGHTED && distFunc <= PHI_4_WEIGHTED || distFunc >= EUCLID_W)
                             continue;
                         auto name = subsetMap[j];
                         performAlgorithm(inputFile, refFile, algorithm, distFunc, name, tn, standard);
@@ -596,7 +598,7 @@ inline void processInput(const string &inputFile, int tn) {
 
 
 inline void mergeCSVFiles(int numThreads, const int fold) {
-    std::ofstream outputFile("algorithm_results_" + std::to_string(fold) + ".csv");
+    std::ofstream outputFile("algorithm_results.csv");
     outputFile
             << "InputFile,ReferenceFile,N,M,Algorithm,DistanceFunction,Cost,SegmentScore,wdtw_g,wddtw_g,lw_x,lw_y,lw_z,edr_eps,nu,lambda,lcss_eps,lcss_delta,msm_c,joints_subset,normalized\n";
 
@@ -621,10 +623,13 @@ inline void runAnalysis(const int fold) {
 
     auto start = std::chrono::steady_clock::now();
 
-    for (int i = 0; i < LIMIT - 1; ++i) {
-        threads.emplace_back(processInput, input_files[i], i);
+    int i = 0;
+    while (threads.size() < LIMIT - 1) {
+        if (input_trajectories[input_files[i]]->size() > 650) continue;
+        threads.emplace_back(processInput, input_files[i], i++);
     }
 
+    std::cout << "here" << std::endl;
 
     std::string inputFile;
     for (auto file: input_files) {
@@ -635,7 +640,6 @@ inline void runAnalysis(const int fold) {
     }
 
     threads.emplace_back(processInput, inputFile, LIMIT - 1);
-    processInput(inputFile, LIMIT - 1);
 
     for (auto &thread: threads) {
         thread.join();

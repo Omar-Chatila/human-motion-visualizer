@@ -126,10 +126,22 @@ void ClassifierLayer::segmentPlot() {
     ImGui::Text("Segments Overlap - Aligned: ");
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "%s", score_str.c_str());
-    static const char *labels_reg[] = {
-        "Squat preparation", "Squat going down", "Squat is down", "Squat going up",
-        "Squat wrap up"
-    };
+
+    static const char *labels_reg[5];
+
+    if (Data::getInstance()->motionFileProcessor->getActivity() == SQUATS) {
+        labels_reg[0] = "Squat preparation";
+        labels_reg[1] = "Squat going down";
+        labels_reg[2] = "Squat is down";
+        labels_reg[3] = "Squat going up";
+        labels_reg[4] = "Squat wrap up";
+    } else {
+        labels_reg[0] = "Tai Chi Push Rest Preparation";
+        labels_reg[1] = "Tai Chi Push Preparation Push";
+        labels_reg[2] = "Tai Chi Push";
+        labels_reg[3] = "Tai Chi Push Return";
+        labels_reg[4] = "Tai Chi Push Return Rest";
+    }
 
     SetupPlot("Movement Segments aligned", politicians, data_reg, labels_reg, Liars);
 
@@ -161,10 +173,21 @@ void ClassifierLayer::segmentPlotUnAligned() {
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "%s", score_str.c_str());
     static int data_reg2[10];
     PrepareUnalignedData(in_values, ref_values, data_reg2);
-    static const char *labels_reg2[] = {
-        "Squat preparation", "Squat going down", "Squat is down", "Squat going up",
-        "Squat wrap up"
-    };
+    static const char *labels_reg2[5];
+
+    if (Data::getInstance()->motionFileProcessor->getActivity() == SQUATS) {
+        labels_reg2[0] = "Squat preparation";
+        labels_reg2[1] = "Squat going down";
+        labels_reg2[2] = "Squat is down";
+        labels_reg2[3] = "Squat going up";
+        labels_reg2[4] = "Squat wrap up";
+    } else {
+        labels_reg2[0] = "Tai Chi Push Rest Preparation";
+        labels_reg2[1] = "Tai Chi Push Preparation Push";
+        labels_reg2[2] = "Tai Chi Push";
+        labels_reg2[3] = "Tai Chi Push Return";
+        labels_reg2[4] = "Tai Chi Push Return Rest";
+    }
 
     SetupPlot("Movement Segments not aligned", politicians2, data_reg2, labels_reg2, Liars2);
 }
