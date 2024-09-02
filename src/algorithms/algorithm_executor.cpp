@@ -174,7 +174,9 @@ std::pair<float, std::vector<int> > AlgorithmExecutor::perform_MSM(const std::ve
                                                                    const std::vector<EulerAngles *> &e_ref,
                                                                    Distances dist, float c) {
     if (isEulerFunction(dist)) {
-        return {};
+        const auto &[cost, matrix] = MSM::MSM_Distance(e_in, e_ref, dist == PHI_1_WEIGHTED, c);
+        const auto path = MSM::getAlignment(e_in.size(), e_ref.size(), matrix);
+        return {cost, path};
     }
     if (isQuaternionFunction(dist)) {
         const auto &[cost, matrix] = MSM::MSM_Distance(q_in, q_ref, selectFunctions[dist], c);

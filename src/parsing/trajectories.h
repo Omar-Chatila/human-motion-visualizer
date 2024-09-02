@@ -12,6 +12,7 @@ private:
     std::vector<Vec3D *> positions_per_joint;
     std::vector<Quaternion_ *> Quaternion_s_per_joint;
     std::vector<Quaternion_ *> normalized_Quaternion_s;
+    std::vector<EulerAngles *> normalized_euler_angles;
     std::vector<EulerAngles *> angles_per_joint;
 
 public:
@@ -20,7 +21,8 @@ public:
                                                                 positions_per_joint{p_frames.size(), nullptr},
                                                                 Quaternion_s_per_joint{p_frames.size(), nullptr},
                                                                 normalized_Quaternion_s(p_frames.size(), nullptr),
-                                                                angles_per_joint{p_frames.size(), nullptr} {
+                                                                angles_per_joint{p_frames.size(), nullptr},
+                                                                normalized_euler_angles(p_frames.size(), nullptr) {
         for (int i = 0; i < length; i++) {
             positions_per_joint[i] = p_frames[i].joint_translations;
             Quaternion_s_per_joint[i] = p_frames[i].joint_rotations;
@@ -44,6 +46,24 @@ public:
             normalized_Quaternion_s[i] = Quaternion_s;
         }
         assert(Quaternion_s_per_joint.size() == angles_per_joint.size());
+
+        const auto min_max_ea = max_rotations(angles_per_joint);
+        for (int i = 0; i < length; i++) {
+            const auto EAs = angles_per_joint[i];
+            auto *eulerAngles = static_cast<EulerAngles *>(malloc(JOINT_COUNT * sizeof(EulerAngles)));
+            for (int j = 0; j < JOINT_COUNT; ++j) {
+                const float w = (EAs[j].roll - min_max_ea[j].first.roll) / (
+                                    min_max_ea[j].second.roll - min_max_ea[j].first.roll);
+                const float x = (EAs[j].pitch - min_max_ea[j].first.pitch) / (
+                                    min_max_ea[j].second.pitch - min_max_ea[j].first.pitch);
+                const float y = (EAs[j].yaw - min_max_ea[j].first.yaw) / (
+                                    min_max_ea[j].second.yaw - min_max_ea[j].first.yaw);
+
+                EulerAngles current = {w, x, y};
+                eulerAngles[j] = current;
+            }
+            normalized_euler_angles[i] = eulerAngles;
+        }
     }
 
     ~Trajectories() {
@@ -61,6 +81,10 @@ public:
 
     [[nodiscard]] const std::vector<Quaternion_ *> &get_normalized_Quaternion_s() const {
         return normalized_Quaternion_s;
+    }
+
+    [[nodiscard]] const std::vector<EulerAngles *> &get_normalized_euler_angles() const {
+        return normalized_euler_angles;
     }
 
     [[nodiscard]] const std::vector<EulerAngles *> &get_euler_trajectories() const {
@@ -100,6 +124,33 @@ public:
         }
 
         std::vector<std::pair<Quaternion_, Quaternion_> > range(JOINT_COUNT);
+        for (int joint = 0; joint < JOINT_COUNT; ++joint) {
+            range[joint] = {min[joint], max[joint]};
+        }
+        return range;
+    }
+
+    static std::vector<std::pair<EulerAngles, EulerAngles> >
+    max_rotations(const std::vector<EulerAngles *> &trajectory) {
+        std::vector<EulerAngles> max(JOINT_COUNT, EulerAngles(-std::numeric_limits<float>::infinity(),
+                                                              -std::numeric_limits<float>::infinity(),
+                                                              -std::numeric_limits<float>::infinity()));
+        std::vector<EulerAngles> min(JOINT_COUNT, EulerAngles(std::numeric_limits<float>::infinity(),
+                                                              std::numeric_limits<float>::infinity(),
+                                                              std::numeric_limits<float>::infinity()));
+        for (const auto &quat: trajectory) {
+            for (int joint = 0; joint < JOINT_COUNT; ++joint) {
+                max[joint].roll = std::max(max[joint].roll, quat[joint].roll);
+                max[joint].pitch = std::max(max[joint].pitch, quat[joint].pitch);
+                max[joint].yaw = std::max(max[joint].yaw, quat[joint].yaw);
+
+                min[joint].roll = std::min(min[joint].roll, quat[joint].roll);
+                min[joint].pitch = std::min(min[joint].pitch, quat[joint].pitch);
+                min[joint].yaw = std::min(min[joint].yaw, quat[joint].yaw);
+            }
+        }
+
+        std::vector<std::pair<EulerAngles, EulerAngles> > range(JOINT_COUNT);
         for (int joint = 0; joint < JOINT_COUNT; ++joint) {
             range[joint] = {min[joint], max[joint]};
         }

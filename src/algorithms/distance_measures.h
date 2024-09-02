@@ -58,11 +58,14 @@ inline float cosine_distance1(const Vec3D &a, const Vec3D &b) {
 }
 
 inline float cosine_distance2(const Vec3D &a, const Vec3D &b) {
-    return std::acos(cosine_similarity(a, b));
+    float cos_sim = cosine_similarity(a, b);
+    if (cos_sim < -1.0f) cos_sim = -1.0f;
+    else if (cos_sim > 1.0f) cos_sim = 1.0f;
+    return std::acos(cos_sim);
 }
 
 inline float hamming_distance(const Vec3D &a, const Vec3D &b) {
-    return a.x == b.x + a.y == b.y + a.z == b.z;
+    return static_cast<float>(((a.x - b.x) <= 0.1f) + ((a.y - b.y) <= 0.1f) + ((a.z - b.z) <= 0.1f));
 }
 
 constexpr float TWO_PI = 2.0f * PI;

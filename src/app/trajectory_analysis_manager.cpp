@@ -115,19 +115,19 @@ void TrajectoryAnalysisManager::setSegmentsAndMatchings() {
                                              std::get<0>(lw_alignment));
     this->matching_algorithms[LW_DTW] = lwdtw_matching;
 
-    const auto lcdfm_segments = calcSegmentsAlignedFrechet(std::get<1>(lc_frechet_alignment), inputFrames, refFrames);
+    const auto lcdfm_segments = calcSegmentsAlignedNoOffset(std::get<1>(lc_frechet_alignment), inputFrames, refFrames);
     const auto lcdfm_matching = new Matching(LCD_FRECHET,
                                              std::get<1>(lc_frechet_alignment), lcdfm_segments, n, m,
                                              std::get<float>(lc_frechet_alignment));
     this->matching_algorithms[LC_FRECHET] = lcdfm_matching;
 
-    const auto twed_segments = calcSegmentsAlignedFrechet(twed_alignment.second, inputFrames, refFrames);
+    const auto twed_segments = calcSegmentsAlignedNoOffset(twed_alignment.second, inputFrames, refFrames);
     const auto twed_matching = new Matching(TWEDM,
                                             twed_alignment.second, twed_segments, n, m,
                                             twed_alignment.first);
     this->matching_algorithms[TWEDM] = twed_matching;
 
-    const auto msm_segments = calcSegmentsAlignedFrechet(msm_alignment.second, inputFrames, refFrames);
+    const auto msm_segments = calcSegmentsAlignedNoOffset(msm_alignment.second, inputFrames, refFrames);
     const auto msm_matching = new Matching(MSMM,
                                            msm_alignment.second, msm_segments, n, m,
                                            msm_alignment.first);

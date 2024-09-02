@@ -437,8 +437,8 @@ calcSegmentsAligned(const std::vector<int> &alignmentPath, const std::vector<Fra
 }
 
 inline std::array<int, 10>
-calcSegmentsAlignedFrechet(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
-                           const std::vector<Frame> &ref_frames) {
+calcSegmentsAlignedNoOffset(const std::vector<int> &alignmentPath, const std::vector<Frame> &inp_frames,
+                            const std::vector<Frame> &ref_frames) {
     std::array<int, 5> inp_result = {0, 0, 0, 0, 0};
     std::array<int, 5> ref_result = {0, 0, 0, 0, 0};
     int m = ref_frames.size();

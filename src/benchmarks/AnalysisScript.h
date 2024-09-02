@@ -201,19 +201,19 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
     const float normal = static_cast<float>(N) / static_cast<float>(M);
 
     int st = standard;
+    auto e_in = inp_trajectories->get_euler_trajectories();
+    auto e_ref = ref_trajectories->get_euler_trajectories();
 
     if (standard && dist != PHI_1) {
         inp_traj = inp_trajectories->get_normalized_Quaternion_s();
         ref_traj = ref_trajectories->get_normalized_Quaternion_s();
-    } else if (standard && dist == PHI_1) return;
-
-    auto e_in = inp_trajectories->get_euler_trajectories();
-    auto e_ref = ref_trajectories->get_euler_trajectories();
+    } else if (standard && dist == PHI_1) {
+        e_in = inp_trajectories->get_normalized_euler_angles();
+        e_ref = ref_trajectories->get_normalized_euler_angles();
+    }
 
     float segmentScore = 0.0f;
     array<int, 10> alignedSegments;
-    std::array<int, 5> inAl{};
-    std::array<int, 5> reAl{};
 
     float n = static_cast<float>(max(inp_traj.size(), ref_traj.size()));
     float m = static_cast<float>(min(inp_traj.size(), ref_traj.size()));
@@ -242,6 +242,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
 
             const auto &[dtw_cost, dtw_path] = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
             alignedSegments = calcSegmentsAligned(dtw_path, inputFrames, refFrames);
+            std::array<int, 5> inAl{};
+            std::array<int, 5> reAl{};
             calculateIntervals(alignedSegments, inAl, reAl);
             float dtw_segmentScore = alignmentScore(inAl, reAl);
             if (std::isnan(dtw_cost)) return;
@@ -275,6 +277,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                     c_matrix, inp_traj.size(), ref_traj.size());
 
                 alignedSegments = calcSegmentsAligned(wdtw_path, inputFrames, refFrames);
+                std::array<int, 5> inAl{};
+                std::array<int, 5> reAl{};
                 calculateIntervals(alignedSegments, inAl, reAl);
                 float local_segmentScore = alignmentScore(inAl, reAl);
                 if (best_ss < local_segmentScore) {
@@ -311,6 +315,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                 const auto &[wddtw_cost, wddtw_path] = Dtw::get_cost_and_alignment(
                     wddtw_matrix, inp_traj.size(), ref_traj.size());
                 alignedSegments = calcSegmentsAligned(wddtw_path, inputFrames, refFrames);
+                std::array<int, 5> inAl{};
+                std::array<int, 5> reAl{};
                 calculateIntervals(alignedSegments, inAl, reAl);
                 segmentScore = alignmentScore(inAl, reAl);
                 logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
@@ -340,6 +346,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
             const auto &[costssc, ssc1_alignment] = Dtw::get_cost_and_alignment_ss1(
                 ssc1_matrix, inp_traj.size(), ref_traj.size());
             alignedSegments = calcSegmentsSSC1Aligned(ssc1_alignment, inputFrames, refFrames);
+            std::array<int, 5> inAl{};
+            std::array<int, 5> reAl{};
             calculateIntervals(alignedSegments, inAl, reAl);
             float segmentScore_ssc = alignmentScore(inAl, reAl);
             logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
@@ -365,6 +373,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
             const auto &[costssc2, alignment2] = Dtw::get_cost_and_alignment_ss1(
                 ssc2_matrix, inp_traj.size(), ref_traj.size());
             alignedSegments = calcSegmentsSSC1Aligned(alignment2, inputFrames, refFrames);
+            std::array<int, 5> inAl{};
+            std::array<int, 5> reAl{};
             calculateIntervals(alignedSegments, inAl, reAl);
             segmentScore = alignmentScore(inAl, reAl);
             logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
@@ -391,6 +401,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
 
                 auto [costLW, alignmentLW] = Dtw::get_cost_and_alignment(c_matrix, inp_traj.size(), ref_traj.size());
                 alignedSegments = calcSegmentsAligned(alignmentLW, inputFrames, refFrames);
+                std::array<int, 5> inAl{};
+                std::array<int, 5> reAl{};
                 calculateIntervals(alignedSegments, inAl, reAl);
                 segmentScore = alignmentScore(inAl, reAl);
                 logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
@@ -455,6 +467,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                         c_matrix, inp_traj.size(), ref_traj.size());
                     twed_cost = cost;
                     alignedSegments = calcSegmentsAligned(path, inputFrames, refFrames);
+                    std::array<int, 5> inAl{};
+                    std::array<int, 5> reAl{};
                     calculateIntervals(alignedSegments, inAl, reAl);
                     segmentScore = alignmentScore(inAl, reAl);
                     logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' <<
@@ -502,6 +516,8 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
             auto f_path = std::get<1>(frechet_result);
             f_cost = std::get<0>(frechet_result);
             alignedSegments = calcSegmentsAligned(f_path, inputFrames, refFrames);
+            std::array<int, 5> inAl{};
+            std::array<int, 5> reAl{};
             calculateIntervals(alignedSegments, inAl, reAl);
             segmentScore = alignmentScore(inAl, reAl);
 
@@ -543,29 +559,34 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
         }
         break;
         case MSM: {
-            float msm_cost;
+            float msm_cost = 0;
             float msm_score = 0;
             float best_c = 0;
             for (float c = 0.0f; c <= 1.2f; c += 0.1f) {
-                float local_cost;
+                float local_cost = 0.0f;
                 vector<int> msm_path;
                 std::pair<float, int *> pair;
-                int *msm_costs;
                 if (isEulerFunction(dist)) {
                     pair = MSM::MSM_Distance(e_in, e_ref, false, c);
+                    msm_path = MSM::getAlignment(e_in.size(), e_ref.size(), pair.second);
                 } else if (isQuaternionFunction(dist)) {
                     pair = MSM::MSM_Distance(inp_traj, ref_traj, selectFunctions[dist], c);
+                    msm_path = MSM::getAlignment(inp_traj.size(), ref_traj.size(), pair.second);
                 } else if (isQuaternionFunctionWeighted(dist)) {
                     pair = MSM::MSM_Distance(inp_traj, ref_traj, weightFunctions[dist - 4], c);
+                    msm_path = MSM::getAlignment(inp_traj.size(), ref_traj.size(), pair.second);
                 } else if (isVectorFunction(dist)) {
                     pair = MSM::MSM_Distance(v_in, v_ref, selectVecFunctions[dist - 8], c);
+                    msm_path = MSM::getAlignment(v_in.size(), v_ref.size(), pair.second);
                 } else {
                     pair = MSM::MSM_Distance(v_in, v_ref, weightVecFunctions[dist - 18], c);
+                    msm_path = MSM::getAlignment(v_in.size(), v_ref.size(), pair.second);
                 }
-                msm_path = MSM::getAlignment(v_in.size(), v_ref.size(), pair.second);
                 local_cost = pair.first;
-                alignedSegments = calcSegmentsAligned(msm_path, inputFrames, refFrames);
-                calculateIntervals(alignedSegments, inAl, reAl);
+                auto msm_segments = calcSegmentsAlignedNoOffset(msm_path, inputFrames, refFrames);
+                std::array<int, 5> inAl{};
+                std::array<int, 5> reAl{};
+                calculateIntervals(msm_segments, inAl, reAl);
                 float local_segmentScore = alignmentScore(inAl, reAl);
                 if (std::isnan(local_cost)) continue;
                 if (std::isnan(local_segmentScore)) continue;
@@ -575,6 +596,7 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
                     best_c = c;
                 }
             }
+            if (msm_score > 1.0f) std::exit(EXIT_FAILURE);
             logFile << cropString(input) << ',' << cropString(ref) << ',' << N << ',' << M << ',' << algorithmMap[
                         algorithm] << ',' << distanceMap[dist]
                     << ',' << (msm_cost / normal)
@@ -601,6 +623,7 @@ inline void processInput(const string &inputFile, int tn) {
                     for (const auto distFunc: AllFunctions) {
                         if (distFunc >= PHI_1_WEIGHTED && distFunc <= PHI_4_WEIGHTED || distFunc >= EUCLID_W)
                             continue;
+                        if (standard && distFunc > PHI_4) continue;
                         auto name = subsetMap[j];
                         performAlgorithm(inputFile, refFile, algorithm, distFunc, name, tn, standard);
                     }
