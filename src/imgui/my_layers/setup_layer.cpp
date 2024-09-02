@@ -126,6 +126,8 @@ void SetupLayer::jointParameters() {
                   settings.joint_weights[Joint::vt10]);
         addSlider("VC7", settings.selected_joints[Joint::vc7],
                   settings.joint_weights[Joint::vc7]);
+        addSlider("HumanoidRoot", settings.selected_joints[Joint::HumanoidRoot],
+                  settings.joint_weights[Joint::HumanoidRoot]);
 
         ImGui::SeparatorText("Left Arm");
         // Add sliders for left arm joints
