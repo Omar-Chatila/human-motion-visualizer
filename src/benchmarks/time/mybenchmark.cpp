@@ -3,15 +3,15 @@
 
 #include "msm.h"
 
-#define START1 10
-#define START2 10
+#define START1 20
+#define START2 20
 
-#define STEP1 10
-#define STEP2 10
+#define STEP1 20
+#define STEP2 20
 
-#define END1 200
-#define END2 200
-#define ITERATIONS 1
+#define END1 1000
+#define END2 1000
+#define ITERATIONS 5
 
 class MotionFileFixture : public benchmark::Fixture {
 public:
@@ -23,7 +23,7 @@ public:
     }
 };
 
-
+/*
 // Benchmark parsing process
 BENCHMARK_DEFINE_F(MotionFileFixture, MotionFile_Parsing)(benchmark::State &state) {
     int num_files = state.range(0);
@@ -36,6 +36,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, MotionFile_Parsing)(benchmark::State &stat
     }
     state.SetComplexityN(benchmark::oAuto);
 }
+*/
 
 /*
 BENCHMARK_REGISTER_F(MotionFileFixture, MotionFile_Parsing)
@@ -46,6 +47,7 @@ BENCHMARK_REGISTER_F(MotionFileFixture, MotionFile_Parsing)
 
  */
 
+/*
 // Benchmark Distance Functions
 BENCHMARK_DEFINE_F(MotionFileFixture, PHI1_Execution)(benchmark::State &state) {
     int i_index = state.range(0);
@@ -64,7 +66,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, PHI1_Execution)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, PHI1_Execution)
-        ->Name("Distance: PHI_1")
+        ->Name("PHI_1")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -87,7 +89,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, PHI2_Execution)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, PHI2_Execution)
-        ->Name("Distance: PHI_2")
+        ->Name("PHI_2")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -110,7 +112,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, PHI3_Execution)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, PHI3_Execution)
-        ->Name("Distance: PHI_3")
+        ->Name("PHI_3")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -133,12 +135,15 @@ BENCHMARK_DEFINE_F(MotionFileFixture, PHI4_Execution)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, PHI4_Execution)
-        ->Name("Distance: PHI_4")
+        ->Name("PHI_4")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
 
+*/
+
+/*
 
 BENCHMARK_DEFINE_F(MotionFileFixture, EUCLID_Execution)(benchmark::State &state) {
     int i_index = state.range(0);
@@ -157,7 +162,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, EUCLID_Execution)(benchmark::State &state)
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, EUCLID_Execution)
-        ->Name("Distance: Euclid")
+        ->Name("Euclid")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -180,7 +185,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, MANHATTAN_Execution)(benchmark::State &sta
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, MANHATTAN_Execution)
-        ->Name("Distance: Manhattan")
+        ->Name("Manhattan")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -203,7 +208,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, MINKOWSKI_Execution)(benchmark::State &sta
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, MINKOWSKI_Execution)
-        ->Name("Distance: Minkowski")
+        ->Name("Minkowski")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -226,7 +231,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, MAX_NORM)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, MAX_NORM)
-        ->Name("Distance: Max Norm")
+        ->Name("Max Norm")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -249,7 +254,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, MIN_NORM)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, MIN_NORM)
-        ->Name("Distance: Min Distance")
+        ->Name("Min Distance")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -272,7 +277,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, CANBERRA_NORM)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, CANBERRA_NORM)
-        ->Name("Distance: Canberra Distance")
+        ->Name("Canberra Distance")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -295,7 +300,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, COS_SIMILARITY)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, COS_SIMILARITY)
-        ->Name("Distance: Cosine Similarity")
+        ->Name("Cosine Similarity")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -318,7 +323,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, COS_DIST1)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, COS_DIST1)
-        ->Name("Distance: Cosine Distance 1")
+        ->Name("Cosine Distance 1")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -341,7 +346,7 @@ BENCHMARK_DEFINE_F(MotionFileFixture, COS_DIST2)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, COS_DIST2)
-        ->Name("Distance: Cosine Distance 2")
+        ->Name("Cosine Distance 2")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
@@ -364,12 +369,12 @@ BENCHMARK_DEFINE_F(MotionFileFixture, HAMMING)(benchmark::State &state) {
 }
 
 BENCHMARK_REGISTER_F(MotionFileFixture, HAMMING)
-        ->Name("Distance: Hamming")
+        ->Name("Hamming")
         ->DenseRange(START1, END1, STEP1)
         ->Unit(benchmark::kMillisecond)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
-
+*/
 // Benchmark Dynamic Time Warping
 BENCHMARK_DEFINE_F(MotionFileFixture, DTW_Execution)(benchmark::State &state) {
     int i_index = state.range(0);
@@ -656,5 +661,19 @@ BENCHMARK_REGISTER_F(MotionFileFixture, LCSS_Execution)
         ->Complexity(benchmark::oAuto)
         ->Iterations(ITERATIONS);
 
+
+int run_benchmarks() {
+    char arg0_default[] = "benchmark";
+    char *args_default = arg0_default;
+
+    auto argc = 1;
+    auto argv = &args_default;
+
+    ::benchmark::Initialize(&argc, argv);
+    if (::benchmark::ReportUnrecognizedArguments(argc, argv)) return 1;
+    ::benchmark::RunSpecifiedBenchmarks();
+    ::benchmark::Shutdown();
+    return 0;
+}
 
 //BENCHMARK_MAIN();

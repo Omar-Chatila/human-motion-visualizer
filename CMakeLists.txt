@@ -28,6 +28,7 @@ set(PROJ_SOURCES
         src/algorithms/frechet/LCDFM.cpp
         src/algorithms/lcss.cpp
         src/algorithms/algorithm_executor.cpp
+        src/benchmarks/time/mybenchmark.cpp
         src/app/main.cpp
         src/app/trajectory_analysis_manager.cpp
         src/app/motion_file_processor.cpp
@@ -53,11 +54,11 @@ set(PROJ_SOURCES
         include/stb_image_write.cpp
         include/bim/BIM_file.cpp
         include/bim/remove_blendshapes.cpp
-        src/benchmarks/time/mybenchmark.cpp
         src/tests/fft_example.h
         src/algorithms/ED/twed.cpp
         src/algorithms/msm/msm.cpp
         src/algorithms/msm/msm.h
+        src/app/program.h
 )
 
 # Create the executable target

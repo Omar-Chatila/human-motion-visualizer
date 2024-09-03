@@ -15,10 +15,10 @@
 using namespace std;
 
 inline Activity activity;
-constexpr const char *rootDirectory = "../resources/benchmark_files/";
+constexpr const char *rootDir = "../resources/benchmark_files/";
 
-inline vector<string> input_files;
-inline vector<string> ref_files;
+inline vector<string> in_files;
+inline vector<string> re_files;
 inline map<string, Trajectories *> input_trajectories;
 inline map<string, Trajectories *> reference_trajectories;
 
@@ -134,7 +134,7 @@ inline void initFilesLocations() {
         activity_folder = "taichi";
     }
 
-    string activity_path = filesystem::path(rootDirectory + activity_folder).generic_string();
+    string activity_path = filesystem::path(rootDir + activity_folder).generic_string();
     regex input_file_regex(".*\\.txt");
     regex ref_file_regex("expertise.*\\.txt");
 
@@ -143,19 +143,19 @@ inline void initFilesLocations() {
         string full_path = entry.path().generic_string(); // Ensure consistent path format
 
         if (regex_match(file_name, ref_file_regex)) {
-            ref_files.push_back(full_path);
+            re_files.push_back(full_path);
         } else if (regex_match(file_name, input_file_regex)) {
-            input_files.push_back(full_path);
+            in_files.push_back(full_path);
         }
     }
 }
 
 inline void createTrajectories() {
-    size_t totalFiles = input_files.size() + ref_files.size();
+    size_t totalFiles = in_files.size() + re_files.size();
     size_t processedFiles = 0;
 
     // Process input files
-    for (const auto &inputFile: input_files) {
+    for (const auto &inputFile: in_files) {
         cout << "Processing input file " << ++processedFiles << " of " << totalFiles << ": " << inputFile
                 << endl;
         auto *inputParser = new Input_parser(inputFile.c_str());
@@ -166,7 +166,7 @@ inline void createTrajectories() {
     }
 
     // Process reference files
-    for (const auto &refFile: ref_files) {
+    for (const auto &refFile: re_files) {
         cout << "Processing reference file " << ++processedFiles << " of " << totalFiles << ": " << refFile
                 << endl;
         auto *refParser = new Input_parser(refFile.c_str());
@@ -611,7 +611,7 @@ inline void performAlgorithm(const std::string &input, const std::string &ref, A
 
 inline void processInput(const string &inputFile, int tn) {
     int i = 0;
-    for (auto &refFile: ref_files) {
+    for (auto &refFile: re_files) {
         for (int k = 0; k <= 1; ++k) {
             bool standard = k == 0;
             for (const auto algorithm: AllAlgorithms) {
@@ -631,7 +631,7 @@ inline void processInput(const string &inputFile, int tn) {
             }
         }
         i++;
-        std::cout << "Thread " << tn << ": " << static_cast<float>(i) / static_cast<float>(ref_files.size()) *
+        std::cout << "Thread " << tn << ": " << static_cast<float>(i) / static_cast<float>(re_files.size()) *
                 100.0f << "%" << std::endl;
     }
 }
@@ -665,14 +665,14 @@ inline void runAnalysis(const int fold) {
 
     int i = 0;
     while (threads.size() < LIMIT - 1) {
-        if (input_trajectories[input_files[i]]->size() > 650) continue;
-        threads.emplace_back(processInput, input_files[i], i++);
+        if (input_trajectories[in_files[i]]->size() > 650) continue;
+        threads.emplace_back(processInput, in_files[i], i++);
     }
 
     std::cout << "here" << std::endl;
 
     std::string inputFile;
-    for (auto file: input_files) {
+    for (auto file: in_files) {
         if (file.contains("fb_21_pre_splitted_5")) {
             inputFile = file;
             break;
