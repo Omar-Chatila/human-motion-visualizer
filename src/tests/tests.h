@@ -3,6 +3,7 @@
 #include <iostream>
 #include <array>
 #include <cassert>
+#include "LCDFM.h"
 
 using namespace std;
 
@@ -13,6 +14,46 @@ void test2();
 void test_phi1();
 
 inline void test_phi1() {
+}
+
+constexpr int I(const int i, const int j, const int m) {
+    return i * m + j;
+}
+
+inline void test_LCDFM() {
+    vector<Vec3D> t1 = {
+            {1.5, 0, 0},
+            {1,   0, 0},
+            {3,   0, 0},
+            {5,   0, 0},
+            {3.4, 0, 0},
+    };
+    vector<Vec3D> t2 = {
+            {4,   0, 0},
+            {1.2, 0, 0},
+            {2.9, 0, 0},
+            {2.5, 0, 0},
+            {6.9, 0, 0},
+    };
+    float G[t1.size() * t2.size()];
+    int n = t1.size();
+    int m = t2.size();
+    for (int i = 0; i < t1.size(); i++)
+        for (int j = 0; j < t2.size(); j++)
+            G[I(i, j, m)] = std::abs(t1[i].x - t2[j].x);
+
+    for (int i = 0; i < t1.size(); i++) {
+        for (int j = 0; j < t2.size(); j++)
+            std::cout << G[I(i, j, m)] << ",";
+        std::cout << std::endl;
+    }
+
+    LCDFM lcdfm(G, t1.size(), t2.size());
+    const auto &[path, cost] = lcdfm.ComputeDiscreteLCFM();
+    for (auto &n: path) {
+        std::cout << n << std::endl;
+    }
+    std::cout << cost << std::endl;
 }
 
 inline void matrixToFile(int *S, size_t rows, size_t cols, const std::string &filename) {
@@ -64,10 +105,10 @@ int *ss1_dtw(const std::vector<int> &inp_traj, const std::vector<int> &ref_traj)
     for (int n = 2; n < N + 2; ++n) {
         for (int m = 2; m < M + 2; ++m) {
             S[INDEX4(n, m)] = std::min({
-                                  S[INDEX4(n - 1, m - 1)],
-                                  S[INDEX4(n - 2, m - 1)],
-                                  S[INDEX4(n - 1, m - 2)]
-                              }) + SELECT(inp_traj, ref_traj, n - 2, m - 2);
+                                               S[INDEX4(n - 1, m - 1)],
+                                               S[INDEX4(n - 2, m - 1)],
+                                               S[INDEX4(n - 1, m - 2)]
+                                       }) + SELECT(inp_traj, ref_traj, n - 2, m - 2);
         }
     }
 
@@ -95,19 +136,19 @@ inline float *ss1_dtw(const std::vector<EulerAngles *> &inp_traj, const std::vec
 
     S[INDEX4(0, 0)] = 0;
     S[INDEX4(1, 1)] = weighted
-                          ? EULER_FUNC_W(0, 0)
-                          : EULER_FUNC_S(0, 0);
+                      ? EULER_FUNC_W(0, 0)
+                      : EULER_FUNC_S(0, 0);
 
     for (int n = 2; n < N + 2; ++n) {
         for (int m = 2; m < M + 2; ++m) {
             float cost = weighted
-                             ? EULER_FUNC_W(n - 2, m - 2)
-                             : EULER_FUNC_S(n - 2, m - 2);
+                         ? EULER_FUNC_W(n - 2, m - 2)
+                         : EULER_FUNC_S(n - 2, m - 2);
             S[INDEX4(n, m)] = std::min({
-                                  S[INDEX4(n - 1, m - 1)],
-                                  S[INDEX4(n - 2, m - 1)],
-                                  S[INDEX4(n - 1, m - 2)]
-                              }) + cost;
+                                               S[INDEX4(n - 1, m - 1)],
+                                               S[INDEX4(n - 2, m - 1)],
+                                               S[INDEX4(n - 1, m - 2)]
+                                       }) + cost;
         }
     }
     return S;
@@ -168,12 +209,12 @@ int *ssc2_dtw(const vector<int> &inp_traj, const vector<int> &ref_traj) {
             int cost_n_2_m = n > 4 ? SELECT(inp_traj, ref_traj, n - 5, m - 3) : INFTY;
             int cost_n_m_2 = m > 4 ? SELECT(inp_traj, ref_traj, n - 3, m - 5) : INFTY;
             D[INDEX2(n, m, M)] = std::min({
-                D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
-                D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
-                D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
-                D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
-                D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
-            });
+                                                  D[INDEX2(n - 1, m - 1, M)] + cost_n_m,
+                                                  D[INDEX2(n - 2, m - 1, M)] + cost_n_1_m + cost_n_m,
+                                                  D[INDEX2(n - 1, m - 2, M)] + cost_n_m_1 + cost_n_m,
+                                                  D[INDEX2(n - 3, m - 1, M)] + cost_n_2_m + cost_n_1_m + cost_n_m,
+                                                  D[INDEX2(n - 1, m - 3, M)] + cost_n_m_2 + cost_n_m_1 + cost_n_m
+                                          });
             std::cout << "(" << n - 3 << ": " << m - 3 << ") " << D[INDEX2(n, m, M)] << "|";
         }
         std::cout << "\n";

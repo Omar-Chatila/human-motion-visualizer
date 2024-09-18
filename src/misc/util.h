@@ -29,11 +29,11 @@ namespace Joint {
     };
 
     static const Type All[] = {
-        HumanoidRoot, vl5, vt10, vc7, skullbase,
-        l_sternoclavicular, l_shoulder, l_elbow, l_wrist,
-        r_sternoclavicular, r_shoulder, r_elbow, r_wrist,
-        l_hip, l_knee, l_ankle,
-        r_hip, r_knee, r_ankle
+            HumanoidRoot, vl5, vt10, vc7, skullbase,
+            l_sternoclavicular, l_shoulder, l_elbow, l_wrist,
+            r_sternoclavicular, r_shoulder, r_elbow, r_wrist,
+            l_hip, l_knee, l_ankle,
+            r_hip, r_knee, r_ankle
     };
 }
 
@@ -49,7 +49,7 @@ struct Vec3D {
     Vec3D(const Vec3D &other) = default;
 
     Vec3D(const Vec3D *other)
-        : x(other->x), y(other->y), z(other->z) {
+            : x(other->x), y(other->y), z(other->z) {
     }
 
     friend std::ostream &operator<<(std::ostream &os, const Vec3D &vec) {
@@ -74,7 +74,7 @@ struct Quaternion_ {
     float w, x, y, z;
 
     Quaternion_(float w_, float x_, float y_, float z_)
-        : w(w_), x(x_), y(y_), z(z_) {
+            : w(w_), x(x_), y(y_), z(z_) {
     }
 
     Quaternion_() : w(0.0f), x(0.0f), y(0.0f), z(0.0f) {
@@ -84,7 +84,7 @@ struct Quaternion_ {
     Quaternion_(const Quaternion_ &other) = default;
 
     Quaternion_(const Quaternion_ *other)
-        : w(other->w), x(other->x), y(other->y), z(other->z) {
+            : w(other->w), x(other->x), y(other->y), z(other->z) {
     }
 
     friend std::ostream &operator<<(std::ostream &os, const Quaternion_ &quat) {
@@ -111,8 +111,8 @@ inline Quaternion_ operator/(const Quaternion_ &q1, const float divisor) {
 
 inline Quaternion_ operator/(const Quaternion_ &q1, const Quaternion_ &q2) {
     return {
-        q2.w != 0 ? q1.w / q2.w : q1.w, q2.x != 0 ? q1.x / q2.x : q1.x, q2.y != 0 ? q1.y / q2.y : q1.y,
-        q2.z != 0 ? q1.z / q2.z : q1.z
+            q2.w != 0 ? q1.w / q2.w : q1.w, q2.x != 0 ? q1.x / q2.x : q1.x, q2.y != 0 ? q1.y / q2.y : q1.y,
+            q2.z != 0 ? q1.z / q2.z : q1.z
     };
 }
 
@@ -127,7 +127,7 @@ struct EulerAngles {
 
     // Copy constructor
     EulerAngles(const EulerAngles *other)
-        : roll(other->roll), pitch(other->pitch), yaw(other->yaw) {
+            : roll(other->roll), pitch(other->pitch), yaw(other->yaw) {
     }
 };
 
@@ -141,8 +141,8 @@ inline EulerAngles operator-(const EulerAngles &ea1, const EulerAngles &ea2) {
 
 inline EulerAngles operator/(const EulerAngles &ea1, const EulerAngles &ea2) {
     return {
-        ea2.roll != 0 ? ea1.roll / ea2.roll : ea1.roll, ea2.pitch != 0 ? ea1.pitch / ea2.pitch : ea1.pitch,
-        ea2.yaw != 0 ? ea1.yaw / ea2.yaw : ea1.yaw
+            ea2.roll != 0 ? ea1.roll / ea2.roll : ea1.roll, ea2.pitch != 0 ? ea1.pitch / ea2.pitch : ea1.pitch,
+            ea2.yaw != 0 ? ea1.yaw / ea2.yaw : ea1.yaw
     };
 }
 
@@ -258,41 +258,41 @@ enum class TaichiError {
 };
 
 const std::unordered_map<MovementSegment, std::string> movementSegmentMap = {
-    {MovementSegment::SQUAT_PREPARATION, "Squat-preparation"},
-    {MovementSegment::SQUAT_GOING_DOWN, "Squat-going_down"},
-    {MovementSegment::SQUAT_IS_DOWN, "Squat-is_down"},
-    {MovementSegment::SQUAT_GOING_UP, "Squat-going_up"},
-    {MovementSegment::SQUAT_WRAP_UP, "Squat-wrap_up"},
+        {MovementSegment::SQUAT_PREPARATION, "Squat-preparation"},
+        {MovementSegment::SQUAT_GOING_DOWN,  "Squat-going_down"},
+        {MovementSegment::SQUAT_IS_DOWN,     "Squat-is_down"},
+        {MovementSegment::SQUAT_GOING_UP,    "Squat-going_up"},
+        {MovementSegment::SQUAT_WRAP_UP,     "Squat-wrap_up"},
 };
 
 const std::unordered_map<TaichiSegment, std::string> taichi_segment = {
-    {TaichiSegment::TAICHI_PUSH_REST_PREPARATION, "Tai_Chi_Push-rest_preparation"},
-    {TaichiSegment::TAICHI_PUSH_REST_PREPARATION_PUSH, "Tai_Chi_Push-preparation_push"},
-    {TaichiSegment::TAICHI_PUSH, "Tai_Chi_Push-push"},
-    {TaichiSegment::TAICHI_PUSH_RETURN, "Tai_Chi_Push-push_return"},
-    {TaichiSegment::TAICHI_PUSH_RETURN_RETURN_REST, "Tai_Chi_Push-return_rest"},
+        {TaichiSegment::TAICHI_PUSH_REST_PREPARATION,      "Tai_Chi_Push-rest_preparation"},
+        {TaichiSegment::TAICHI_PUSH_REST_PREPARATION_PUSH, "Tai_Chi_Push-preparation_push"},
+        {TaichiSegment::TAICHI_PUSH,                       "Tai_Chi_Push-push"},
+        {TaichiSegment::TAICHI_PUSH_RETURN,                "Tai_Chi_Push-push_return"},
+        {TaichiSegment::TAICHI_PUSH_RETURN_RETURN_REST,    "Tai_Chi_Push-return_rest"},
 };
 
 const std::unordered_map<ErrorPattern, std::string> errorPatternMap = {
-    {ErrorPattern::TOO_DEEP, "too-deep"},
-    {ErrorPattern::FEET_DISTANCE_NOT_SUFFICIENT, "feet-distance"},
-    {ErrorPattern::INCORRECT_WEIGHT_DISTRIBUTION, "weight-distribution"},
-    {ErrorPattern::HIPS_DONT_START, "hips-do-not-start"},
-    {ErrorPattern::WRONG_MOVEMENT_DYNAMICS, "movement-dynamics"},
-    {ErrorPattern::ARCHED_NECK, "arched_neck"},
-    {ErrorPattern::HOLLOW_BACK, "hollow-back"},
-    {ErrorPattern::KNEES_SIDEWAYS, "knees-sideways"},
-    {ErrorPattern::SYMMETRY, "symmetry"},
+        {ErrorPattern::TOO_DEEP,                      "too-deep"},
+        {ErrorPattern::FEET_DISTANCE_NOT_SUFFICIENT,  "feet-distance"},
+        {ErrorPattern::INCORRECT_WEIGHT_DISTRIBUTION, "weight-distribution"},
+        {ErrorPattern::HIPS_DONT_START,               "hips-do-not-start"},
+        {ErrorPattern::WRONG_MOVEMENT_DYNAMICS,       "movement-dynamics"},
+        {ErrorPattern::ARCHED_NECK,                   "arched_neck"},
+        {ErrorPattern::HOLLOW_BACK,                   "hollow-back"},
+        {ErrorPattern::KNEES_SIDEWAYS,                "knees-sideways"},
+        {ErrorPattern::SYMMETRY,                      "symmetry"},
 };
 
 const std::unordered_map<TaichiError, std::string> Taichi_errorPatternMap = {
-    {TaichiError::ARMS_RETURN_AT_CHEST_HEIGHT, "ArmsReturnAtChestHeight"},
-    {TaichiError::BACKMOST_FOOT_INCORRECTLY_ROTATED, "BackmostFootIncorrectlyRotated"},
-    {TaichiError::KNEE_TOO_MUCH_IN_FRONT, "KneeTooMuchInFront"},
-    {TaichiError::LEFT_LEG_MOVES_FORWARD, "LeftLegMovesForward"},
-    {TaichiError::INCORRECT_WEIGHT_DISTRIBUTION_TAICHI, "IncorrectWeightDistribution"},
-    {TaichiError::NON_UNIFORM_MOVEMENT, "NonUniformMovement"},
-    {TaichiError::ASYNCHRONOUS, "Asynchronous"},
+        {TaichiError::ARMS_RETURN_AT_CHEST_HEIGHT,          "ArmsReturnAtChestHeight"},
+        {TaichiError::BACKMOST_FOOT_INCORRECTLY_ROTATED,    "BackmostFootIncorrectlyRotated"},
+        {TaichiError::KNEE_TOO_MUCH_IN_FRONT,               "KneeTooMuchInFront"},
+        {TaichiError::LEFT_LEG_MOVES_FORWARD,               "LeftLegMovesForward"},
+        {TaichiError::INCORRECT_WEIGHT_DISTRIBUTION_TAICHI, "IncorrectWeightDistribution"},
+        {TaichiError::NON_UNIFORM_MOVEMENT,                 "NonUniformMovement"},
+        {TaichiError::ASYNCHRONOUS,                         "Asynchronous"},
 };
 
 struct Meta {

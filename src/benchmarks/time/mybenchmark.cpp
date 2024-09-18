@@ -9,9 +9,9 @@
 #define STEP1 20
 #define STEP2 20
 
-#define END1 1000
+#define END1 100
 #define END2 1000
-#define ITERATIONS 5
+#define ITERATIONS 1
 
 class MotionFileFixture : public benchmark::Fixture {
 public:
