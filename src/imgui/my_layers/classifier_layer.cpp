@@ -59,7 +59,7 @@ void ClassifierLayer::errorPlot() {
 
     int plot_frames = this->is_continuous ? c_t + 1 : num_frames;
     if (ImPlot::BeginPlot("Occurrence of each error pattern", ImVec2(-1, 200))) {
-        ImPlot::SetupAxes("Time [ms]", "Values", ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
+        ImPlot::SetupAxes("Frame", "Intensity", ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
         ImPlot::SetupAxisLimits(ImAxis_X1, 0, num_frames - 1, ImGuiCond_Always);
         ImPlot::SetupAxisLimits(ImAxis_Y1, -0.1f, 1.1f);
         ImPlot::SetupLegend(ImPlotLocation_South, ImPlotLegendFlags_Outside | ImPlotLegendFlags_Horizontal);
