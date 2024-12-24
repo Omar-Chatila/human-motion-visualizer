@@ -580,6 +580,13 @@ ImGuiIO &Renderer::init_imgui(GLFWwindow *p_window) {
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable; // Enable Docking
     io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; // Enable Multi-Viewport / Platform Windows
     io.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
+
+    ImFontConfig fontConfig;
+    fontConfig.OversampleH = 6;
+    fontConfig.OversampleV = 6;
+    io.Fonts->AddFontFromFileTTF("../resources/fonts/LatoLatin-Regular.ttf", 16, &fontConfig);
+    io.Fonts->Build();
+
     ImGui::StyleColorsDark();
     ImGuiStyle &style = ImGui::GetStyle();
     ImVec4* colors = ImGui::GetStyle().Colors;
