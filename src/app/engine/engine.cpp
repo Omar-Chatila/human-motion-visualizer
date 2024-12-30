@@ -78,7 +78,7 @@ int Renderer::display() {
     // Load the image using your preferred method (e.g., stb_image)
     // Assume the image is loaded into imageData with dimensions width and height
     int width, height, nrChannels;
-    unsigned char *imageData = stbi_load("../resources/images/pxfuel.jpg", &width, &height, &nrChannels, 0);
+    unsigned char *imageData = stbi_load("../resources/images/floore.jpg", &width, &height, &nrChannels, 0);
 
     if (imageData) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, imageData);
@@ -126,7 +126,7 @@ int Renderer::display() {
 
     // Load the image using your preferred method (e.g., stb_image)
     int bgWidth, bgHeight, bgNrChannels;
-    unsigned char *bgImageData = stbi_load("../resources/images/ref_backgroung.jpg", &bgWidth, &bgHeight, &bgNrChannels,
+    unsigned char *bgImageData = stbi_load("../resources/images/bl.jpg", &bgWidth, &bgHeight, &bgNrChannels,
                                            0);
 
     if (bgImageData) {
@@ -580,11 +580,39 @@ ImGuiIO &Renderer::init_imgui(GLFWwindow *p_window) {
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable; // Enable Docking
     io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; // Enable Multi-Viewport / Platform Windows
     io.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
+
+    ImFontConfig fontConfig;
+    fontConfig.OversampleH = 6;
+    fontConfig.OversampleV = 6;
+    io.Fonts->AddFontFromFileTTF("../resources/fonts/LatoLatin-Regular.ttf", 16, &fontConfig);
+    io.Fonts->Build();
+
     ImGui::StyleColorsDark();
     ImGuiStyle &style = ImGui::GetStyle();
+    ImVec4* colors = ImGui::GetStyle().Colors;
     if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {
         style.WindowRounding = 0.0f;
+        style.FrameRounding = 4.0f;
+        style.TabRounding = 3.0f;
+        style.ScrollbarRounding = 4.0f;
+        style.GrabRounding = 4.0f;
         style.Colors[ImGuiCol_WindowBg].w = 1.0f;
+        colors[ImGuiCol_WindowBg]               = ImVec4(0.02f, 0.04f, 0.16f, 1.00f);
+        colors[ImGuiCol_FrameBg]                = ImVec4(0.27f, 0.22f, 0.54f, 0.54f);
+        colors[ImGuiCol_TitleBg]                = ImVec4(0.20f, 0.10f, 0.38f, 0.81f);
+        colors[ImGuiCol_TitleBgActive]          = ImVec4(0.19f, 0.10f, 0.38f, 1.00f);
+        colors[ImGuiCol_CheckMark]              = ImVec4(0.58f, 0.98f, 0.26f, 1.00f);
+        colors[ImGuiCol_SliderGrab]             = ImVec4(0.51f, 0.86f, 0.25f, 0.82f);
+        colors[ImGuiCol_SliderGrabActive]       = ImVec4(0.58f, 0.98f, 0.26f, 0.85f);
+        colors[ImGuiCol_Button]                 = ImVec4(0.14f, 0.54f, 0.17f, 0.83f);
+        colors[ImGuiCol_ButtonHovered]          = ImVec4(0.26f, 0.98f, 0.49f, 0.56f);
+        colors[ImGuiCol_ButtonActive]           = ImVec4(0.42f, 0.67f, 0.22f, 1.00f);
+        colors[ImGuiCol_Header]                 = ImVec4(0.57f, 0.52f, 0.96f, 0.26f);
+        colors[ImGuiCol_HeaderHovered]          = ImVec4(0.70f, 0.67f, 0.95f, 0.31f);
+        colors[ImGuiCol_HeaderActive]           = ImVec4(0.41f, 0.33f, 0.56f, 1.00f);
+        colors[ImGuiCol_Tab]                    = ImVec4(0.22f, 0.43f, 0.47f, 0.83f);
+        colors[ImGuiCol_TabSelected]            = ImVec4(0.18f, 0.59f, 0.67f, 0.84f);
+        colors[ImGuiCol_DockingEmptyBg]         = ImVec4(0.11f, 0.00f, 0.37f, 1.00f);
     }
     ImGui_ImplGlfw_InitForOpenGL(p_window, true);
     ImGui_ImplOpenGL3_Init("#version 330");

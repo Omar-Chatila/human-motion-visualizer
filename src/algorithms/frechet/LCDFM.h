@@ -20,7 +20,7 @@ struct Node {
     }
 
     friend std::ostream &operator<<(std::ostream &os, const Node &node) {
-        os << node.value;
+        os << node.value << " - ";
         if (node.parent != nullptr)
             os << "P: " << node.parent->value;
         if (node.right != nullptr)

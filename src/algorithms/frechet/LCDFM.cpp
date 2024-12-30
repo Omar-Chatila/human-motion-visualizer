@@ -57,6 +57,7 @@ std::pair<std::vector<int>, float> LCDFM::ComputeDiscreteLCFM() {
         path.emplace_back(cI);
     }
     std::reverse(path.begin(), path.end());
+    cost += Nodes[0]->value;
     return {path, cost};
 }
 

@@ -49,7 +49,7 @@ private:
 
     GLFWwindow *init_window();
 
-    ImGuiIO &init_imgui(GLFWwindow *p_window);
+    static ImGuiIO &init_imgui(GLFWwindow *p_window);
 
     void
     update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int in,

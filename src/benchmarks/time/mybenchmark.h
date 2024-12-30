@@ -21,7 +21,7 @@
 #include "edit_distance.h"
 #include "trajectories.h"
 
-inline int run_benchmarks();
+int run_benchmarks();
 
 inline constexpr const char *rootDirectory = "../resources/motion_data/";
 inline std::vector<std::string> input_files;
