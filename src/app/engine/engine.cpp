@@ -108,14 +108,14 @@ int Renderer::display() {
     // Background vertices (quad covering the entire screen)
     // Add a depth value of 1.0f to push the background to the furthest depth.
     float backgroundVertices[] = {
-            // positions         // texture coords
-            -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
-            -1.0f, -1.0f, 1.0f, 0.0f, 0.0f,
-            1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
+        // positions         // texture coords
+        -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+        -1.0f, -1.0f, 1.0f, 0.0f, 0.0f,
+        1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
 
-            -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
-            1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
-            1.0f, 1.0f, 1.0f, 1.0f, 1.0f
+        -1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+        1.0f, -1.0f, 1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 1.0f, 1.0f, 1.0f
     };
 
 
@@ -154,7 +154,7 @@ int Renderer::display() {
     glBindBuffer(GL_ARRAY_BUFFER, backgroundVBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(backgroundVertices), backgroundVertices, GL_STATIC_DRAW);
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *) 0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), nullptr);
     glEnableVertexAttribArray(0);
 
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *) (3 * sizeof(float)));
@@ -166,15 +166,15 @@ int Renderer::display() {
 
     // Create floor vertex data
     float floorVertices[] = {
-            // positions          // normals      // texture coords
-            -3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-            3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-            3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-            -3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
+        // positions          // normals      // texture coords
+        -3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+        3.0f, -0.2f, -3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+        -3.0f, -0.2f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
     };
     unsigned int floorIndices[] = {
-            0, 1, 2,
-            0, 2, 3
+        0, 1, 2,
+        0, 2, 3
     };
 
     unsigned int floorVAO, floorVBO, floorEBO;
@@ -257,20 +257,13 @@ int Renderer::display() {
         glm::mat4 projection2 = glm::perspective(glm::radians(data->inputView->fov),
                                                  data->inputView->aspectRatio, 0.1f, 100.0f);
 
-        sphereShader.use();
-        sphereShader.setUniformMat4("view", view);
-        sphereShader.setUniformMat4("projection", projection);
-        sphereShader.setUniformVec3("lightPos", glm::vec3(1.2f, 1.0f, 2.0f));
-        sphereShader.setUniformVec3("viewPos", glm::vec3(3.0f, 3.0f, 3.0f));
-        sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-
-        auto ref_frms = data->bestMatch->getRefFrames();
-        auto in_frms = data->bestMatch->getInputFrames();
-        int COL;
+        const auto &ref_frms = data->bestMatch->getRefFrames();
+        const auto &in_frms = data->bestMatch->getInputFrames();
 
         if (data->mainLayerContext->aligned) {
+            int COL;
             // TODO: Das hier nur ein mal getten
-            auto alignment = data->bestMatch->matching_algorithms[DTW_VARIANT]->alignmentPath;
+            auto &alignment = data->bestMatch->matching_algorithms[DTW_VARIANT]->alignmentPath;
             IM_ASSERT(!alignment.empty());
             int mapping = alignment[map_index % alignment.size()];
             int m = ref_frms.size();
@@ -333,14 +326,6 @@ int Renderer::display() {
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glEnable(GL_DEPTH_TEST);
 
-        // Render spheres
-        sphereShader.use();
-        sphereShader.setUniformMat4("view", view2);
-        sphereShader.setUniformMat4("projection", projection2);
-        sphereShader.setUniformVec3("lightPos", glm::vec3(1.2f, 1.0f, 2.0f));
-        sphereShader.setUniformVec3("viewPos", glm::vec3(3.0f, 3.0f, 3.0f));
-        sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-
         // Assuming sphere VAO is already bound in your draw_objects function
         draw_scene(input_spherePositions, sphere, sphereShader, false);
 
@@ -376,14 +361,6 @@ int Renderer::display() {
         glBindTexture(GL_TEXTURE_2D, backgroundTexture);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glEnable(GL_DEPTH_TEST);
-
-        // Render spheres
-        sphereShader.use();
-        sphereShader.setUniformMat4("view", view2);
-        sphereShader.setUniformMat4("projection", projection2);
-        sphereShader.setUniformVec3("lightPos", glm::vec3(1.2f, 1.0f, 2.0f));
-        sphereShader.setUniformVec3("viewPos", glm::vec3(3.0f, 3.0f, 3.0f));
-        sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
 
         // Assuming sphere VAO is already bound in your draw_objects function
         draw_scene(ref_spherePositions, sphere, sphereShader, true);
@@ -451,7 +428,7 @@ Renderer::draw_scene(const std::vector<glm::vec3> &spherePositions, Sphere &sphe
     sphereShader.setUniformMat4("projection", projection);
     sphereShader.setUniformVec3("lightPos", glm::vec3(1.2f, 1.0f, 2.0f));
     sphereShader.setUniformVec3("viewPos", glm::vec3(3.0f, 3.0f, 3.0f));
-    sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+    sphereShader.setUniformVec3("lightColor", glm::vec3(1.0f, 0.5f, 1.0f));
 
     for (size_t i = 0; i < JOINT_COUNT; i++) {
         glm::vec3 position = spherePositions[i];
@@ -479,7 +456,7 @@ Renderer::draw_scene(const std::vector<glm::vec3> &spherePositions, Sphere &sphe
 }
 
 
-void Renderer::update_SpherePos_noAlign(Frame &ref_frame, Frame &inp_frame) {
+void Renderer::update_SpherePos_noAlign(const Frame &ref_frame, const Frame &inp_frame) {
     for (int i = 0; i < JOINT_COUNT; i++) {
         ref_spherePositions[i].x = ref_frame.joint_translations[i].x - 0.5;
         ref_spherePositions[i].y = ref_frame.joint_translations[i].y;
@@ -492,7 +469,8 @@ void Renderer::update_SpherePos_noAlign(Frame &ref_frame, Frame &inp_frame) {
 }
 
 void
-Renderer::update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int mapping) {
+Renderer::update_SpherePos_Aligned(const std::vector<Frame> &input_frames, const std::vector<Frame> &ref_frames,
+                                   int mapping) {
     int m = ref_frames.size();
     int in;
     int ref;
@@ -513,7 +491,7 @@ Renderer::update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector
 }
 
 void
-Renderer::update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int in,
+Renderer::update_SpherePos_Aligned(const std::vector<Frame> &input_frames, const std::vector<Frame> &ref_frames, int in,
                                    int ref) {
     for (int i = 0; i < JOINT_COUNT; i++) {
         ref_spherePositions[i].x = ref_frames[ref].joint_translations[i].x - 0.5;
@@ -589,7 +567,7 @@ ImGuiIO &Renderer::init_imgui(GLFWwindow *p_window) {
 
     ImGui::StyleColorsDark();
     ImGuiStyle &style = ImGui::GetStyle();
-    ImVec4* colors = ImGui::GetStyle().Colors;
+    ImVec4 *colors = ImGui::GetStyle().Colors;
     if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {
         style.WindowRounding = 0.0f;
         style.FrameRounding = 4.0f;
@@ -597,22 +575,22 @@ ImGuiIO &Renderer::init_imgui(GLFWwindow *p_window) {
         style.ScrollbarRounding = 4.0f;
         style.GrabRounding = 4.0f;
         style.Colors[ImGuiCol_WindowBg].w = 1.0f;
-        colors[ImGuiCol_WindowBg]               = ImVec4(0.02f, 0.04f, 0.16f, 1.00f);
-        colors[ImGuiCol_FrameBg]                = ImVec4(0.27f, 0.22f, 0.54f, 0.54f);
-        colors[ImGuiCol_TitleBg]                = ImVec4(0.20f, 0.10f, 0.38f, 0.81f);
-        colors[ImGuiCol_TitleBgActive]          = ImVec4(0.19f, 0.10f, 0.38f, 1.00f);
-        colors[ImGuiCol_CheckMark]              = ImVec4(0.58f, 0.98f, 0.26f, 1.00f);
-        colors[ImGuiCol_SliderGrab]             = ImVec4(0.51f, 0.86f, 0.25f, 0.82f);
-        colors[ImGuiCol_SliderGrabActive]       = ImVec4(0.58f, 0.98f, 0.26f, 0.85f);
-        colors[ImGuiCol_Button]                 = ImVec4(0.14f, 0.54f, 0.17f, 0.83f);
-        colors[ImGuiCol_ButtonHovered]          = ImVec4(0.26f, 0.98f, 0.49f, 0.56f);
-        colors[ImGuiCol_ButtonActive]           = ImVec4(0.42f, 0.67f, 0.22f, 1.00f);
-        colors[ImGuiCol_Header]                 = ImVec4(0.57f, 0.52f, 0.96f, 0.26f);
-        colors[ImGuiCol_HeaderHovered]          = ImVec4(0.70f, 0.67f, 0.95f, 0.31f);
-        colors[ImGuiCol_HeaderActive]           = ImVec4(0.41f, 0.33f, 0.56f, 1.00f);
-        colors[ImGuiCol_Tab]                    = ImVec4(0.22f, 0.43f, 0.47f, 0.83f);
-        colors[ImGuiCol_TabSelected]            = ImVec4(0.18f, 0.59f, 0.67f, 0.84f);
-        colors[ImGuiCol_DockingEmptyBg]         = ImVec4(0.11f, 0.00f, 0.37f, 1.00f);
+        colors[ImGuiCol_WindowBg] = ImVec4(0.02f, 0.04f, 0.16f, 1.00f);
+        colors[ImGuiCol_FrameBg] = ImVec4(0.27f, 0.22f, 0.54f, 0.54f);
+        colors[ImGuiCol_TitleBg] = ImVec4(0.20f, 0.10f, 0.38f, 0.81f);
+        colors[ImGuiCol_TitleBgActive] = ImVec4(0.19f, 0.10f, 0.38f, 1.00f);
+        colors[ImGuiCol_CheckMark] = ImVec4(0.58f, 0.98f, 0.26f, 1.00f);
+        colors[ImGuiCol_SliderGrab] = ImVec4(0.51f, 0.86f, 0.25f, 0.82f);
+        colors[ImGuiCol_SliderGrabActive] = ImVec4(0.58f, 0.98f, 0.26f, 0.85f);
+        colors[ImGuiCol_Button] = ImVec4(0.14f, 0.54f, 0.17f, 0.83f);
+        colors[ImGuiCol_ButtonHovered] = ImVec4(0.26f, 0.98f, 0.49f, 0.56f);
+        colors[ImGuiCol_ButtonActive] = ImVec4(0.42f, 0.67f, 0.22f, 1.00f);
+        colors[ImGuiCol_Header] = ImVec4(0.57f, 0.52f, 0.96f, 0.26f);
+        colors[ImGuiCol_HeaderHovered] = ImVec4(0.70f, 0.67f, 0.95f, 0.31f);
+        colors[ImGuiCol_HeaderActive] = ImVec4(0.41f, 0.33f, 0.56f, 1.00f);
+        colors[ImGuiCol_Tab] = ImVec4(0.22f, 0.43f, 0.47f, 0.83f);
+        colors[ImGuiCol_TabSelected] = ImVec4(0.18f, 0.59f, 0.67f, 0.84f);
+        colors[ImGuiCol_DockingEmptyBg] = ImVec4(0.11f, 0.00f, 0.37f, 1.00f);
     }
     ImGui_ImplGlfw_InitForOpenGL(p_window, true);
     ImGui_ImplOpenGL3_Init("#version 330");

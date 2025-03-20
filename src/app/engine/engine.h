@@ -43,16 +43,17 @@ private:
     GLuint fbo1, fboTexture1, rbo1;
     GLuint fbo2, fboTexture2, rbo2;
 
-    void update_SpherePos_noAlign(Frame &ref_frame, Frame &inp_frame);
+    void update_SpherePos_noAlign(const Frame &ref_frame, const Frame &inp_frame);
 
-    void update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int mapping);
+    void update_SpherePos_Aligned(const std::vector<Frame> &input_frames, const std::vector<Frame> &ref_frames,
+                                  int mapping);
 
     GLFWwindow *init_window();
 
     static ImGuiIO &init_imgui(GLFWwindow *p_window);
 
     void
-    update_SpherePos_Aligned(std::vector<Frame> &input_frames, std::vector<Frame> &ref_frames, int in,
+    update_SpherePos_Aligned(const std::vector<Frame> &input_frames, const std::vector<Frame> &ref_frames, int in,
                              int ref);
 
     void init_fbo();

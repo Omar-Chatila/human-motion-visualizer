@@ -65,7 +65,7 @@ public:
 
     ~LCDFM();
 
-    std::pair<std::vector<int>, float> ComputeDiscreteLCFM();
+    [[nodiscard]] std::pair<std::vector<int>, float> ComputeDiscreteLCFM() const;
 
 private:
     float *G;

@@ -14,7 +14,7 @@ LCDFM::~LCDFM() {
     free(G);
 }
 
-std::pair<std::vector<int>, float> LCDFM::ComputeDiscreteLCFM() {
+std::pair<std::vector<int>, float> LCDFM::ComputeDiscreteLCFM() const {
     Nodes[I(0, 0)] = new Node(G[I(0, 0)]);
     Node *current = Nodes[I(0, 0)];
     for (int i = 1; i < n; ++i) {
@@ -66,13 +66,9 @@ void LCDFM::AddToTree(const int i, const int j, Node *toAdd) const {
     Node *c2 = Nodes[I(i - 1, j - 1)];
     Node *c3 = Nodes[I(i, j - 1)];
 
-    Node *lca_c1c2 = Node::LCA(c1, c2);
-    Node *lca_c1c3 = Node::LCA(c1, c3);
-    Node *lca_c2c3 = Node::LCA(c2, c3);
-
-    auto [cost1_2, cost2_1] = Node::getPathCost(c1, c2, lca_c1c2);
-    auto [cost1_3, cost3_1] = Node::getPathCost(c1, c3, lca_c1c3);
-    auto [cost2_3, cost3_2] = Node::getPathCost(c2, c3, lca_c2c3);
+    const auto &[cost1_2, cost2_1] = Node::getPathCost(c1, c2, Node::LCA(c1, c2));
+    const auto &[cost1_3, cost3_1] = Node::getPathCost(c1, c3, Node::LCA(c1, c3));
+    const auto &[cost2_3, cost3_2] = Node::getPathCost(c2, c3, Node::LCA(c2, c3));
 
     const float max_c1 = std::max(cost1_2, cost1_3);
     const float max_c2 = std::max(cost2_1, cost2_3);
