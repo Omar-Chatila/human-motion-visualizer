@@ -12,7 +12,7 @@ void ImGUI_Layers::startup() {
 
 }
 
-void ImGUI_Layers::activate() {
+void ImGUI_Layers::activate() const {
     for (auto& layer : layer_stack)
 		layer->onRender();
 }

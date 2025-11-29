@@ -27,6 +27,6 @@ public:
 		layer_stack.emplace_back(std::make_shared<T>(std::forward<Args>(args)...))->onAttach();
 	}
 	void startup();
-	void activate();
+	void activate() const;
 	void shutdown();
 };

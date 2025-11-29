@@ -8,21 +8,21 @@ ResultLayer::ResultLayer(Data *p_data) : data(p_data) {
 
 void ResultLayer::sortTrajectoryInfos(SortCriteria criteria) const {
     if (criteria == COST) {
-        std::sort(data->motionFileProcessor->trajectoryInfos.begin(), data->motionFileProcessor->trajectoryInfos.end(),
-                  [this](const TrajectoryInfo &a, const TrajectoryInfo &b) {
-                      return a.costs[currentSortIndex] < b.costs[currentSortIndex];
-                  });
+        std::ranges::sort(data->motionFileProcessor->trajectoryInfos,
+                          [this](const TrajectoryInfo &a, const TrajectoryInfo &b) {
+                              return a.costs[currentSortIndex] < b.costs[currentSortIndex];
+                          });
     } else {
-        std::sort(data->motionFileProcessor->trajectoryInfos.begin(), data->motionFileProcessor->trajectoryInfos.end(),
-                  [this](const TrajectoryInfo &a, const TrajectoryInfo &b) {
-                      return a.scores[currentSortIndex] > b.scores[currentSortIndex];
-                  });
+        std::ranges::sort(data->motionFileProcessor->trajectoryInfos,
+                          [this](const TrajectoryInfo &a, const TrajectoryInfo &b) {
+                              return a.scores[currentSortIndex] > b.scores[currentSortIndex];
+                          });
     }
 }
 
 float pearsonCorrelation(const std::vector<float> &x, const std::vector<float> &y) {
-    float mean_x = std::accumulate(x.begin(), x.end(), 0.0f) / static_cast<float>(x.size());
-    float mean_y = std::accumulate(y.begin(), y.end(), 0.0f) / static_cast<float>(y.size());
+    const float mean_x = std::accumulate(x.begin(), x.end(), 0.0f) / static_cast<float>(x.size());
+    const float mean_y = std::accumulate(y.begin(), y.end(), 0.0f) / static_cast<float>(y.size());
 
     float numerator = 0.0f, denom_x = 0.0f, denom_y = 0.0f;
     for (size_t i = 0; i < x.size(); ++i) {
@@ -192,7 +192,7 @@ void ResultLayer::onRender() {
                     }
                 }
 
-                if (std::find(top3Scores[i].begin(), top3Scores[i].end(), score) != top3Scores[i].end()) {
+                if (std::ranges::find(top3Scores[i], score) != top3Scores[i].end()) {
                     // Determine the color based on the rank
                     int rank = std::distance(top3Scores[i].begin(),
                                              std::find(top3Scores[i].begin(), top3Scores[i].end(), score));

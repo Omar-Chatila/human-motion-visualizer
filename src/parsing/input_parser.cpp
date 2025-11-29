@@ -24,25 +24,24 @@ Frame Input_parser::line_to_frame(Skeleton &skeleton, std::string &line, int tim
     const float x = std::stof(root_string[0]);
     const float y = std::stof(root_string[1]);
     const float z = std::stof(root_string[2]);
-    Vec3D root_translation{x, y, z};
+    const Vec3D root_translation{x, y, z};
 
     // delete timeframe part
     parts.erase(parts.begin());
     //delete root translation part
     parts.erase(parts.begin());
 
-    int joint_index = 0;
     auto *joint_rotations = static_cast<Quaternion_ *>(malloc(JOINT_COUNT * sizeof(Quaternion_)));
     auto *joint_translations = static_cast<Vec3D *>(malloc(JOINT_COUNT * sizeof(Vec3D)));
 
     // Extract joint rotations
-    for (; joint_index < JOINT_COUNT; joint_index++) {
-        std::string component = parts[joint_index];
+    for (int joint_index = 0; joint_index < JOINT_COUNT; joint_index++) {
+        const std::string& component = parts[joint_index];
         std::vector<std::string> coords = split(component, ' ');
-        float w = std::stof(coords[0]);
-        float x1 = std::stof(coords[1]);
-        float y1 = std::stof(coords[2]);
-        float z1 = std::stof(coords[3]);
+        const float w = std::stof(coords[0]);
+        const float x1 = std::stof(coords[1]);
+        const float y1 = std::stof(coords[2]);
+        const float z1 = std::stof(coords[3]);
         joint_rotations[joint_index] = Quaternion_{w, x1, y1, z1};
     }
 
@@ -54,10 +53,10 @@ Frame Input_parser::line_to_frame(Skeleton &skeleton, std::string &line, int tim
 
     std::vector<std::string> meta_data;
     // MovementSegment
-    std::string metaData = parts_and_meta[1];
-    MovementSegment currentSegment;
-    std::vector<std::string> labels = split(metaData, ',');
-    std::string segment = labels[0];
+    const std::string& metaData = parts_and_meta[1];
+    MovementSegment currentSegment = {};
+    const std::vector<std::string> labels = split(metaData, ',');
+    const std::string& segment = labels[0];
 
     for (const auto &[segIndex, segType]: movementSegmentMap) {
         if (segment.find(segType) != std::string::npos) {
@@ -69,14 +68,14 @@ Frame Input_parser::line_to_frame(Skeleton &skeleton, std::string &line, int tim
     std::array<Vec3D, ERROR_COUNT> parameters;
 
     // PSPS
-    std::string errors = labels[1];
+    const std::string& errors = labels[1];
     // Single errors~2~2~2
     std::vector<std::string> errors_n_confidences = split(errors, ' ');
-    std::string not_active = "not-active";
+    const std::string not_active = "not-active";
 
     for (auto &single_error: errors_n_confidences) {
         for (const auto &[errPattern, errType]: errorPatternMap) {
-            int errIndex = static_cast<int>(errPattern);
+            const int errIndex = static_cast<int>(errPattern);
             if (single_error.find(errType) != std::string::npos && single_error.find(not_active) == std::string::npos) {
                 root_string = split(single_error, '~');
                 const float confidence = std::stof(root_string[1]);

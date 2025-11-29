@@ -26,7 +26,7 @@ public:
 
     void onRender() override;
 
-    void inputProcessIndicator();
+    void inputProcessIndicator() const;
 
     void referenceProcessIndicator();
 

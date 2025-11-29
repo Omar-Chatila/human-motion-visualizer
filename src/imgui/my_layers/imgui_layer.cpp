@@ -456,7 +456,7 @@ void ImGuiLayer::onRender() {
     referenceProcessIndicator();
 }
 
-void ImGuiLayer::inputProcessIndicator() {
+void ImGuiLayer::inputProcessIndicator() const {
     ImGui::Begin("Input Progress Indicator");
     int32_t currentFrame;
     if (mode == PICK)
